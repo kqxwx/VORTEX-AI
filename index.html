@@ -33,7 +33,7 @@
       <div class="sidebar-bottom">
         <div class="status-card"><span class="status-light"></span><div><b>Система активна</b><small>Все модули на связи</small></div></div>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Настройки</button>
-        <div class="profile-mini"><div class="avatar" id="sideAvatar">V</div><div><b id="sideName">Мой профиль</b><small>Личный аккаунт</small></div><span class="more">···</span></div>
+        <div class="profile-mini"><div class="avatar github-avatar" id="sideAvatar" aria-label="GitHub avatar">V</div><div><b id="sideName">Мой профиль</b><small>Личный аккаунт</small></div><span class="more">···</span></div>
       </div>
     </aside>
 
@@ -41,7 +41,7 @@
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-symbol"><i></i><i></i><i></i></span><b>VORTEX<span>AI</span></b></div>
         <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">Обзор</b></div>
-        <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления">♧<em></em></button><button class="top-avatar" id="topAvatar">V</button></div>
+        <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления">♧<em></em></button><button class="top-avatar github-avatar" id="topAvatar" aria-label="GitHub avatar">V</button></div>
       </header>
 
       <section class="view active" id="view-home">
@@ -57,7 +57,7 @@
           <button class="tool-card" data-view="play"><span class="tool-top"><span class="tool-icon green">◈</span><span class="tool-arrow">↗</span></span><span class="tool-title">Развлечения</span><span class="tool-desc">Игры и идеи для перезагрузки</span><span class="tool-meta">Время для себя</span></button>
         </div>
 
-        <div class="bottom-grid"><div class="panel focus-panel"><div class="panel-head"><div><span class="eyebrow">ТВОЙ РИТМ</span><h3>Пространство для роста</h3></div><span class="panel-mark">✧</span></div><p>Собирай идеи, пробуй инструменты и превращай планы в результат.</p><button class="text-action" data-view="planner">Открыть планировщик <span>→</span></button><div class="focus-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="panel activity-panel"><div class="panel-head"><div><span class="eyebrow">ТВОЙ ПРОФИЛЬ</span><h3>Личное пространство</h3></div><span class="profile-orbit">◉</span></div><div class="profile-row"><div class="avatar large" id="profileAvatar">V</div><div><b id="profileName">Пользователь VORTEX</b><small>Рады видеть тебя здесь</small></div></div><div class="profile-foot"><span>Аккаунт готов к настройке</span><button class="text-action" data-view="settings">Настроить →</button></div></div></div>
+        <div class="bottom-grid"><div class="panel focus-panel"><div class="panel-head"><div><span class="eyebrow">ТВОЙ РИТМ</span><h3>Пространство для роста</h3></div><span class="panel-mark">✧</span></div><p>Собирай идеи, пробуй инструменты и превращай планы в результат.</p><button class="text-action" data-view="planner">Открыть планировщик <span>→</span></button><div class="focus-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="panel activity-panel"><div class="panel-head"><div><span class="eyebrow">ТВОЙ ПРОФИЛЬ</span><h3>Личное пространство</h3></div><span class="profile-orbit">◉</span></div><div class="profile-row"><div class="avatar large github-avatar" id="profileAvatar" aria-label="GitHub avatar">V</div><div><b id="profileName">Пользователь VORTEX</b><small>Рады видеть тебя здесь</small></div></div><div class="profile-foot"><span>Аккаунт готов к настройке</span><button class="text-action" data-view="settings">Настроить →</button></div></div></div>
         <footer>VORTEX AI <span>•</span> ТВОЁ ПРОСТРАНСТВО БЕЗ ГРАНИЦ</footer>
       </section>
 
@@ -73,7 +73,23 @@
 
       <section class="view subview" id="view-play"><div class="page-intro"><span class="eyebrow">ПЕРЕЗАГРУЗКА</span><h1>Зона <span class="gradient-text">отдыха</span></h1><p>Небольшая пауза тоже часть продуктивности.</p></div><div class="module-grid"><article class="module-card game-card"><span class="tool-icon green">◈</span><h3>Генератор идей</h3><p id="ideaText">Нажми кнопку — получи случайный импульс для вдохновения.</p><button class="outline-action" id="ideaBtn">Новая идея ✦</button></article><article class="module-card game-card"><span class="tool-icon cyan">◷</span><h3>Фокус-сессия</h3><p id="timerText">25:00 · время сосредоточиться</p><button class="outline-action" id="timerBtn">Запустить таймер</button></article></div></section>
 
-      <section class="view subview" id="view-settings"><div class="page-intro"><span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1>Настройки <span class="gradient-text">профиля</span></h1><p>Настрой отображение своего пространства.</p></div><div class="settings-panel"><label class="setting-row"><span><b>Имя профиля</b><small>Как к тебе обращаться в приложении</small></span><input id="nameInput" maxlength="24" placeholder="Твоё имя"></label><div class="setting-row"><span><b>Интерфейс</b><small>Тёмная тема VORTEX</small></span><span class="setting-value">Активна</span></div><div class="setting-row"><span><b>Платформа</b><small>Режим запуска</small></span><span class="setting-value" id="platformValue">Web</span></div><button class="primary-action" id="saveProfile">Сохранить настройки</button></div></section>
+      <section class="view subview" id="view-settings"><div class="page-intro"><span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1>Настройки <span class="gradient-text">профиля</span></h1><p>Настрой отображение своего пространства.</p></div><div class="settings-layout">
+<div class="settings-panel"><div class="settings-section-head"><div><span class="eyebrow">PERSONAL ID</span><h2>Профиль</h2></div><span class="settings-chip">LOCAL</span></div><label class="setting-row"><span><b>Имя профиля</b><small>Как к тебе обращаться</small></span><input id="nameInput" maxlength="24" placeholder="Твоё имя"></label><div class="setting-row"><span><b>Платформа</b><small>Режим запуска</small></span><span class="setting-value" id="platformValue">Web</span></div><button class="primary-action" id="saveProfile">Сохранить профиль</button></div>
+<div class="settings-panel theme-panel"><div class="settings-section-head"><div><span class="eyebrow">APPEARANCE ENGINE</span><h2>Твоя тема</h2><p>Меняй настроение VORTEX. Твои настройки сохраняются отдельно.</p></div><span class="theme-glyph">◈</span></div>
+<div class="theme-presets">
+<button class="theme-preset selected" data-theme="vortex"><span class="preset-swatch vortex-swatch"></span><b>Vortex</b><small>Фиолетовый / синий</small></button>
+<button class="theme-preset" data-theme="ocean"><span class="preset-swatch ocean-swatch"></span><b>Ocean</b><small>Голубой / бирюза</small></button>
+<button class="theme-preset" data-theme="matrix"><span class="preset-swatch matrix-swatch"></span><b>Matrix</b><small>Неоновый зелёный</small></button>
+<button class="theme-preset" data-theme="sunset"><span class="preset-swatch sunset-swatch"></span><b>Sunset</b><small>Розовый / оранжевый</small></button>
+<button class="theme-preset" data-theme="crimson"><span class="preset-swatch crimson-swatch"></span><b>Crimson</b><small>Красный / бордо</small></button>
+<button class="theme-preset" data-theme="mono"><span class="preset-swatch mono-swatch"></span><b>Monochrome</b><small>Серый / белый</small></button></div>
+<div class="customizer-title"><b>СОБСТВЕННАЯ ПАЛИТРА</b><span>Настрой цвета вручную</span></div>
+<div class="color-controls"><label class="color-control"><span>Акцентный цвет</span><input type="color" id="accentColor" value="#9b7bff"></label><label class="color-control"><span>Второй цвет</span><input type="color" id="secondaryColor" value="#5be3f5"></label><label class="color-control"><span>Цвет фона</span><input type="color" id="backgroundColor" value="#070914"></label></div>
+<div class="range-control"><div><b>Яркость свечения</b><output id="glowValue">35%</output></div><input id="glowRange" type="range" min="0" max="100" value="35"></div>
+<div class="range-control"><div><b>Размер интерфейса</b><output id="scaleValue">100%</output></div><input id="scaleRange" type="range" min="90" max="115" value="100" step="5"></div>
+<label class="toggle-row"><span><b>Анимации</b><small>Эффекты движения и свечения</small></span><input type="checkbox" id="motionToggle" checked></label>
+<div class="theme-actions"><button class="primary-action" id="saveTheme">Сохранить тему</button><button class="reset-action" id="resetTheme">Сбросить</button></div>
+<div class="theme-preview"><span class="preview-dot"></span><span><b>Твоя палитра активна</b><small>Предпросмотр применяется сразу</small></span><span class="preview-bars"><i></i><i></i><i></i></span></div></div></div></section>
     </main>
     <nav class="mobile-nav"><button class="active" data-view="home">⌂<small>Главная</small></button><button data-view="assistant">✳<small>AI</small></button><button data-view="planner">▦<small>План</small></button><button data-view="play">◈<small>Игры</small></button><button data-view="settings">⚙<small>Профиль</small></button></nav>
   </div>
