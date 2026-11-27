@@ -785,3 +785,28 @@ body .ambient{opacity:.035!important;filter:blur(65px)!important}
  .color-controls{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  .design-extra-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* V4: visible, responsive controls and compact graphite surfaces */
+:root{--panel:rgba(16,21,32,.98);--line:rgba(151,169,201,.15);--text:#e9edf7;--muted:#929db2}
+html,body{background:#090d16}
+body{background-color:#090d16!important}
+.settings-layout>[data-settings-panel]:not([hidden]){width:100%;max-width:1220px}
+.theme-panel{background:#101620!important;border:1px solid rgba(151,169,201,.16)!important}
+.range-control output{display:inline-flex;align-items:center;justify-content:flex-end;min-width:56px;padding:4px 8px;border:1px solid color-mix(in srgb,var(--accent-2) 28%,transparent);border-radius:6px;background:color-mix(in srgb,var(--accent-2) 9%,transparent);font-weight:800;letter-spacing:.02em;transition:color .18s,border-color .18s,background .18s}
+.range-control input[type=range]{height:6px;border-radius:99px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,var(--accent) 0%,var(--accent-2) var(--range-progress,0%),rgba(255,255,255,.13) var(--range-progress,0%),rgba(255,255,255,.13) 100%);outline:none}
+.range-control input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#f4f6ff;border:3px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent);cursor:grab}
+.range-control input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#f4f6ff;border:3px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent);cursor:grab}
+.theme-preset{background:#141c29!important}
+.theme-preset.selected{background:color-mix(in srgb,var(--accent) 14%,#101620)!important}
+.color-control,.setting-row,.toggle-row{background:transparent}
+@media(max-width:760px){
+ .main-content{padding-left:14px!important;padding-right:14px!important}
+ .settings-layout>[data-settings-panel]:not([hidden]){max-width:none}
+ .theme-panel{padding:14px!important}
+ .theme-presets{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .range-control{padding:13px 0}
+ .range-control b{font-size:12px}
+ .range-control output{font-size:12px;min-width:58px}
+ .design-extra-grid{grid-template-columns:1fr}
+}
