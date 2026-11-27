@@ -1,6 +1,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
@@ -9,6 +10,23 @@ const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
+const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),days:new Map()};
+function dayKey(){return new Date().toISOString().slice(0,10)}
+function dayStats(){const key=dayKey();if(!analytics.days.has(key))analytics.days.set(key,{botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set()});return analytics.days.get(key)}
+function recordBotStart(userId){const id=String(userId);analytics.botStarts++;analytics.botUsers.add(id);const day=dayStats();day.botStarts++;day.botUsers.add(id)}
+function recordPanelOpen(userId){const id=String(userId);analytics.panelOpens++;analytics.panelUsers.add(id);const day=dayStats();day.panelOpens++;day.panelUsers.add(id)}
+function verifyTelegramInitData(initData){
+ if(!TELEGRAM_TOKEN||typeof initData!=="string"||!initData||initData.length>8192)return null;
+ const params=new URLSearchParams(initData);const received=params.get("hash");if(!received||!/^[a-f0-9]{64}$/i.test(received))return null;
+ params.delete("hash");const check=[...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
+ const secret=crypto.createHmac("sha256","WebAppData").update(TELEGRAM_TOKEN).digest();
+ const calculated=crypto.createHmac("sha256",secret).update(check).digest("hex");
+ const a=Buffer.from(calculated,"hex"),b=Buffer.from(received,"hex");if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return null;
+ const authDate=Number(params.get("auth_date"));if(!Number.isFinite(authDate)||Date.now()/1000-authDate>86400||authDate>Date.now()/1000+60)return null;
+ let user;try{user=JSON.parse(params.get("user")||"{}")}catch{return null}
+ if(!user.id||user.is_bot)return null;
+ return user;
+}
 
 function send(res, status, data) {
   res.writeHead(status, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff" });
@@ -164,6 +182,21 @@ const server = http.createServer(async (req,res) => {
     return res.end();
   }
   const pathname = new URL(req.url,"http://localhost").pathname;
+  if (pathname === "/api/analytics/open") {
+    if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
+    let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Invalid request"})}
+    const user=verifyTelegramInitData(body.initData);
+    if(!user)return send(res,401,{error:"Telegram session is not verified"});
+    if(body.event==="panel_open")recordPanelOpen(user.id);
+    return send(res,200,{ok:true,admin:String(user.username||"").toLowerCase()==="paxexe"});
+  }
+  if (pathname === "/api/admin/stats") {
+    if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
+    const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));
+    if(!user||String(user.username||"").toLowerCase()!=="paxexe")return send(res,403,{error:"Доступ закрыт"});
+    const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setUTCDate(d.getUTCDate()-i);const key=d.toISOString().slice(0,10);const value=analytics.days.get(key);days.push({date:key,botStarts:value?.botStarts||0,botUsers:value?.botUsers.size||0,panelOpens:value?.panelOpens||0,panelUsers:value?.panelUsers.size||0})}
+    return send(res,200,{botStarts:analytics.botStarts,botUsers:analytics.botUsers.size,panelOpens:analytics.panelOpens,panelUsers:analytics.panelUsers.size,days,period:"С момента последнего запуска сервера",updatedAt:new Date().toISOString()});
+  }
   if (pathname === "/api/chat") return chat(req,res);
   if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),providers:["gemini","openai"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS]});
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end("Method not allowed"); }
@@ -271,6 +304,7 @@ async function telegramHandleUpdate(update) {
       chat:["chat","💬 Обычный режим общения включён."]
     };
     if (name === "start" || name === "help") {
+      if(name==="start")recordBotStart(message.from.id);
       telegramModes.set(String(chatId),"chat");
       await telegramSend(chatId,
         "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂");
