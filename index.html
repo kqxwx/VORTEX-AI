@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070914">
+  <meta name="description" content="VORTEX AI — your personal digital space">
+  <title>VORTEX AI — Digital Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-view="home" aria-label="VORTEX AI home">
+        <span class="brand-symbol"><i></i><i></i><i></i></span>
+        <span class="brand-name">VORTEX<span>AI</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Обзор</button>
+        <button class="nav-item" data-view="assistant"><span class="nav-icon">✳</span>AI Ассистент <span class="nav-dot"></span></button>
+        <button class="nav-item" data-view="study"><span class="nav-icon">▤</span>Обучение</button>
+        <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span>Планировщик</button>
+        <button class="nav-item" data-view="translate"><span class="nav-icon">文</span>Переводчик</button>
+        <button class="nav-item" data-view="documents"><span class="nav-icon">▧</span>Документы</button>
+        <button class="nav-item" data-view="play"><span class="nav-icon">◈</span>Развлечения</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-card"><span class="status-light"></span><div><b>Система активна</b><small>Все модули на связи</small></div></div>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Настройки</button>
+        <div class="profile-mini"><div class="avatar" id="sideAvatar">V</div><div><b id="sideName">Мой профиль</b><small>Личный аккаунт</small></div><span class="more">···</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-symbol"><i></i><i></i><i></i></span><b>VORTEX<span>AI</span></b></div>
+        <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">Обзор</b></div>
+        <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления">♧<em></em></button><button class="top-avatar" id="topAvatar">V</button></div>
+      </header>
+
+      <section class="view active" id="view-home">
+        <div class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span>ТВОЁ ЦИФРОВОЕ ПРОСТРАНСТВО</div><h1>Добро пожаловать<br><span class="gradient-text" id="welcomeName">в VORTEX AI</span></h1><p class="welcome-copy">Всё необходимое для идей, задач и вдохновения — в одном месте.</p></div><div class="orb-wrap"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core"><span>V</span></div><div class="orb-spark spark-one"></div><div class="orb-spark spark-two"></div></div></div>
+
+        <div class="section-heading"><div><span class="eyebrow">БЫСТРЫЙ ДОСТУП</span><h2>Твои инструменты</h2></div><span class="section-note">Выбери, с чего начнём <b>↗</b></span></div>
+        <div class="tool-grid">
+          <button class="tool-card featured" data-view="assistant"><span class="card-glow"></span><span class="tool-top"><span class="tool-icon violet">✳</span><span class="tool-arrow">↗</span></span><span class="tool-title">AI Ассистент</span><span class="tool-desc">Идеи, ответы и помощь в любых задачах</span><span class="tool-meta"><i></i> Умный помощник</span></button>
+          <button class="tool-card" data-view="study"><span class="tool-top"><span class="tool-icon blue">⌘</span><span class="tool-arrow">↗</span></span><span class="tool-title">Обучение</span><span class="tool-desc">Разбирай сложное простыми словами</span><span class="tool-meta">Учись эффективнее</span></button>
+          <button class="tool-card" data-view="planner"><span class="tool-top"><span class="tool-icon cyan">▦</span><span class="tool-arrow">↗</span></span><span class="tool-title">Планировщик</span><span class="tool-desc">Задачи, планы и твой порядок</span><span class="tool-meta">Держи фокус</span></button>
+          <button class="tool-card" data-view="translate"><span class="tool-top"><span class="tool-icon pink">文</span><span class="tool-arrow">↗</span></span><span class="tool-title">Переводчик</span><span class="tool-desc">Общайся без языковых границ</span><span class="tool-meta">Много языков</span></button>
+          <button class="tool-card" data-view="documents"><span class="tool-top"><span class="tool-icon orange">▧</span><span class="tool-arrow">↗</span></span><span class="tool-title">Документы</span><span class="tool-desc">Работа с файлами и текстом</span><span class="tool-meta">Твои материалы</span></button>
+          <button class="tool-card" data-view="play"><span class="tool-top"><span class="tool-icon green">◈</span><span class="tool-arrow">↗</span></span><span class="tool-title">Развлечения</span><span class="tool-desc">Игры и идеи для перезагрузки</span><span class="tool-meta">Время для себя</span></button>
+        </div>
+
+        <div class="bottom-grid"><div class="panel focus-panel"><div class="panel-head"><div><span class="eyebrow">ТВОЙ РИТМ</span><h3>Пространство для роста</h3></div><span class="panel-mark">✧</span></div><p>Собирай идеи, пробуй инструменты и превращай планы в результат.</p><button class="text-action" data-view="planner">Открыть планировщик <span>→</span></button><div class="focus-lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="panel activity-panel"><div class="panel-head"><div><span class="eyebrow">ТВОЙ ПРОФИЛЬ</span><h3>Личное пространство</h3></div><span class="profile-orbit">◉</span></div><div class="profile-row"><div class="avatar large" id="profileAvatar">V</div><div><b id="profileName">Пользователь VORTEX</b><small>Рады видеть тебя здесь</small></div></div><div class="profile-foot"><span>Аккаунт готов к настройке</span><button class="text-action" data-view="settings">Настроить →</button></div></div></div>
+        <footer>VORTEX AI <span>•</span> ТВОЁ ПРОСТРАНСТВО БЕЗ ГРАНИЦ</footer>
+      </section>
+
+      <section class="view subview" id="view-assistant"><div class="page-intro"><span class="eyebrow">ИНТЕЛЛЕКТУАЛЬНЫЙ ИНСТРУМЕНТ</span><h1>AI <span class="gradient-text">Ассистент</span></h1><p>Место для вопросов, идей и совместной работы.</p></div><div class="workspace-panel"><div class="empty-state"><div class="empty-orb">✳</div><h2>С чего начнём?</h2><p>Здесь появится твой диалог с AI. Подключение модели и серверной части — следующий этап.</p><div class="suggestions"><button data-prompt="Помоги придумать идею для проекта">Придумать идею</button><button data-prompt="Объясни сложную тему простыми словами">Объяснить тему</button><button data-prompt="Помоги составить план">Составить план</button></div></div><form class="composer" id="chatForm"><input id="chatInput" placeholder="Напиши свой вопрос..." autocomplete="off"><button type="submit">↑</button></form></div></section>
+
+      <section class="view subview" id="view-study"><div class="page-intro"><span class="eyebrow">ЗНАНИЯ И ПРАКТИКА</span><h1>Центр <span class="gradient-text">обучения</span></h1><p>Разбирай темы, закрепляй знания и двигайся в своём темпе.</p></div><div class="module-grid"><article class="module-card"><span class="tool-icon blue">⌘</span><h3>Объяснить тему</h3><p>Разложить сложный материал на понятные шаги.</p><button class="outline-action" data-view="assistant">Перейти к ассистенту ↗</button></article><article class="module-card"><span class="tool-icon violet">▤</span><h3>Разбор задания</h3><p>Подготовить решение и разобрать ход рассуждений.</p><button class="outline-action" data-view="assistant">Открыть инструмент ↗</button></article></div></section>
+
+      <section class="view subview" id="view-planner"><div class="page-intro"><span class="eyebrow">ОРГАНИЗУЙ СВОЙ ДЕНЬ</span><h1>Твой <span class="gradient-text">план</span></h1><p>Добавляй задачи и отмечай выполненное. Список хранится на этом устройстве.</p></div><div class="planner-panel"><form id="taskForm" class="task-form"><input id="taskInput" placeholder="Например: закончить проект..." maxlength="100"><button type="submit">Добавить задачу +</button></form><div class="task-list" id="taskList"><div class="empty-task">Пока задач нет. Добавь первую ✦</div></div></div></section>
+
+      <section class="view subview" id="view-translate"><div class="page-intro"><span class="eyebrow">ЯЗЫКИ БЕЗ ГРАНИЦ</span><h1>Умный <span class="gradient-text">переводчик</span></h1><p>Подготовь текст для перевода. Для автоматического перевода потребуется подключить сервис.</p></div><div class="translator-panel"><div class="language-row"><span>Исходный текст</span><span class="language-pill">Автоопределение</span></div><textarea id="translateInput" placeholder="Введи текст для перевода..."></textarea><div class="language-row"><span>Перевод</span><span class="language-pill">Выбери язык после подключения</span></div><div class="translation-output" id="translationOutput">Здесь появится перевод</div><button class="primary-action" id="translateCopy">Скопировать исходный текст</button></div></section>
+
+      <section class="view subview" id="view-documents"><div class="page-intro"><span class="eyebrow">ТВОИ ФАЙЛЫ И МАТЕРИАЛЫ</span><h1>Работа с <span class="gradient-text">документами</span></h1><p>Выбери файл на устройстве. Пока доступен локальный просмотр имени файла.</p></div><div class="upload-panel"><div class="upload-symbol">⇧</div><h2>Добавить документ</h2><p>Выбери файл, чтобы подготовить его к обработке.</p><label class="upload-button">Выбрать файл<input type="file" id="fileInput" hidden></label><div class="file-result" id="fileResult">Файл не выбран</div></div></section>
+
+      <section class="view subview" id="view-play"><div class="page-intro"><span class="eyebrow">ПЕРЕЗАГРУЗКА</span><h1>Зона <span class="gradient-text">отдыха</span></h1><p>Небольшая пауза тоже часть продуктивности.</p></div><div class="module-grid"><article class="module-card game-card"><span class="tool-icon green">◈</span><h3>Генератор идей</h3><p id="ideaText">Нажми кнопку — получи случайный импульс для вдохновения.</p><button class="outline-action" id="ideaBtn">Новая идея ✦</button></article><article class="module-card game-card"><span class="tool-icon cyan">◷</span><h3>Фокус-сессия</h3><p id="timerText">25:00 · время сосредоточиться</p><button class="outline-action" id="timerBtn">Запустить таймер</button></article></div></section>
+
+      <section class="view subview" id="view-settings"><div class="page-intro"><span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1>Настройки <span class="gradient-text">профиля</span></h1><p>Настрой отображение своего пространства.</p></div><div class="settings-panel"><label class="setting-row"><span><b>Имя профиля</b><small>Как к тебе обращаться в приложении</small></span><input id="nameInput" maxlength="24" placeholder="Твоё имя"></label><div class="setting-row"><span><b>Интерфейс</b><small>Тёмная тема VORTEX</small></span><span class="setting-value">Активна</span></div><div class="setting-row"><span><b>Платформа</b><small>Режим запуска</small></span><span class="setting-value" id="platformValue">Web</span></div><button class="primary-action" id="saveProfile">Сохранить настройки</button></div></section>
+    </main>
+    <nav class="mobile-nav"><button class="active" data-view="home">⌂<small>Главная</small></button><button data-view="assistant">✳<small>AI</small></button><button data-view="planner">▦<small>План</small></button><button data-view="play">◈<small>Игры</small></button><button data-view="settings">⚙<small>Профиль</small></button></nav>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
