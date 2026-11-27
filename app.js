@@ -13,7 +13,7 @@ $('#nameInput').value=savedName;
 $('#platformValue').textContent=tg?'Telegram Mini App':'Web preview';
 $('#todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date());
 const modelSelector=$('#modelSelector');
-const savedModel=localStorage.getItem('vortex-model')||'gemini-3.6-flash';
+const savedModel=localStorage.getItem('vortex-model')||'gemini-3.8-flash';
 if(modelSelector){
   modelSelector.value=[...modelSelector.options].some(o=>o.value===savedModel)?savedModel:'gemini-3.8-flash';
   modelSelector.addEventListener('change',()=>{
@@ -48,12 +48,12 @@ async function sendToAI(textOverride){
  try{
   let imagePayload=null;
   if(image){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(image)});imagePayload={mimeType:image.type,data:String(dataUrl).split(',')[1]}}
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini-3.6-flash',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload})});
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini-3.8-flash',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||('Сервер ответил '+response.status));
   const answer=String(payload.text||'Модель вернула пустой ответ').trim();chatHistory.push({role:'model',text:answer});localStorage.setItem('vortex-chat',JSON.stringify(chatHistory.slice(-30)));renderChat();
  }catch(err){
-  const msg=err.message.includes('Failed to fetch')?'Сервер AI не найден. Сначала опубликуй проект на Vercel и добавь GEMINI_API_KEY.':err.message;
+  const msg=err.message.includes('Failed to fetch')?'AI-сервер пока не опубликован. После запуска VORTEX на Railway запросы заработают.':err.message;
   chatHistory.push({role:'model',text:'Не удалось получить ответ: '+msg});renderChat();toast('Ошибка AI-запроса');
  }finally{send.disabled=false;send.textContent='↑';}
 }
