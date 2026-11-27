@@ -7,7 +7,7 @@ const savedName=localStorage.getItem('vortex-name')||user?.first_name||'';
 const displayName=savedName||'Пользователь VORTEX';
 const initial=(displayName[0]||'V').toUpperCase();
 ['#sideName','#profileName'].forEach(s=>$(s).textContent=displayName);
-$('#welcomeName').textContent=savedName?'с возвращением, '+savedName:'в VORTEX AI';
+$('#welcomeName').textContent='VORTEX AI';
 ['#sideAvatar','#topAvatar','#profileAvatar'].forEach(s=>$(s).textContent=initial);
 $('#nameInput').value=savedName;
 $('#platformValue').textContent=tg?'Telegram Mini App':'Web preview';
@@ -25,7 +25,7 @@ if(modelSelector){
 }
 let toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
-const titles={home:'Обзор',assistant:'AI Ассистент',study:'Обучение',planner:'Планировщик',translate:'Переводчик',documents:'Документы',play:'Развлечения',settings:'Настройки'};
+const titles={home:'Обзор',assistant:'AI Ассистент',study:'Обучение',planner:'Планировщик',translate:'Переводчик',documents:'Документы',play:'Развлечения',settings:'Настройки',admin:'Админ-панель'};
 function navigate(view){if(!titles[view])return;if(view==='settings'&&typeof showSettingsTab==='function')showSettingsTab('design');$$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));$$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));$('#crumbCurrent').textContent=titles[view];window.scrollTo({top:0,behavior:'smooth'});if(tg)tg.BackButton[view==='home'?'hide':'show']()}
 document.addEventListener('click',e=>{const target=e.target.closest('[data-view]');if(target){e.preventDefault();navigate(target.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
@@ -86,6 +86,21 @@ function buildAIInstructions(){
 }
 try{if(aiPrefs.saveHistory){const stored=JSON.parse(localStorage.getItem('vortex-chat')||'[]');if(Array.isArray(stored))chatHistory.push(...stored.filter(m=>['user','model'].includes(m.role)&&typeof m.text==='string').slice(-30))}}catch(e){}
 renderChat();
+async function initVortexAnalytics(){
+ if(!tg?.initData)return;
+ try{const response=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/analytics/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_open',initData:tg.initData})});if(!response.ok)return;const data=await response.json();if(data.admin){$('#adminNavItem')?.removeAttribute('hidden');$('#adminNavItem')?.setAttribute('aria-hidden','false')}}catch(error){console.warn('Analytics unavailable')}
+}
+initVortexAnalytics();
+async function loadAdminStats(){
+ const root=$('#adminStatsContent');if(!root)return;root.innerHTML='<div class="admin-loading"><span class="admin-spinner"></span>Загружаем статистику…</div>';
+ try{const response=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/admin/stats',{headers:{'X-Telegram-Init-Data':tg?.initData||''},cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Нет доступа');
+ const max=Math.max(1,...data.days.map(d=>Math.max(d.botStarts,d.panelOpens)));
+ const bars=data.days.map(d=>'<div class="admin-chart-day" title="'+d.date+' · /start: '+d.botStarts+' · панель: '+d.panelOpens+'"><div class="admin-bars"><i style="height:'+Math.max(3,d.botStarts/max*100)+'%"></i><b style="height:'+Math.max(3,d.panelOpens/max*100)+'%"></b></div><small>'+d.date.slice(5)+'</small></div>').join('');
+ root.innerHTML='<div class="admin-stat-grid"><article class="admin-stat-card"><span>Запуски бота</span><strong>'+data.botStarts.toLocaleString('ru-RU')+'</strong><small>Команда /start</small></article><article class="admin-stat-card"><span>Уникальные в боте</span><strong>'+data.botUsers.toLocaleString('ru-RU')+'</strong><small>Уникальные Telegram ID</small></article><article class="admin-stat-card"><span>Открытия панели</span><strong>'+data.panelOpens.toLocaleString('ru-RU')+'</strong><small>Запуски Mini App</small></article><article class="admin-stat-card"><span>Уникальные в панели</span><strong>'+data.panelUsers.toLocaleString('ru-RU')+'</strong><small>Уникальные Telegram ID</small></article></div><section class="admin-chart-card"><div class="admin-card-heading"><div><span class="eyebrow">ПОСЛЕДНИЕ 14 ДНЕЙ</span><h3>Активность</h3></div><div class="admin-legend"><span><i></i>Бот</span><span><b></b>Панель</span></div></div><div class="admin-chart">'+bars+'</div></section><div class="admin-footnote"><span>Обновлено: '+new Date(data.updatedAt).toLocaleString('ru-RU')+'</span><span>'+data.period+'</span></div>';
+ }catch(error){root.innerHTML='<div class="admin-error">'+String(error.message||error)+'</div>'}
+}
+$('#adminRefresh')?.addEventListener('click',loadAdminStats);
+document.addEventListener('click',e=>{if(e.target.closest('#adminNavItem'))loadAdminStats()});
 const aiWorkspace=$('.workspace-panel');
 if(aiWorkspace&&!$('#aiToolbar')){const bar=document.createElement('div');bar.id='aiToolbar';bar.className='ai-toolbar';bar.innerHTML='<div class="ai-status"><span class="ai-status-dot"></span><span><b>VORTEX CORE</b><small id="aiConnectionState">Проверяем подключение…</small></span></div><button type="button" id="newAIChat">＋ Новый диалог</button>';aiWorkspace.insertBefore(bar,$('#chatMessages'))}
 async function checkAIConnection(){const state=$('#aiConnectionState');if(!state)return;try{const r=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/health',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error('API недоступен');const provider=(modelSelector?.value||'gemini:').split(':')[0];const ready=provider==='openai'?d.openaiConfigured:d.geminiConfigured;state.textContent=ready?'Подключено · '+(provider==='openai'?'OpenAI':'Gemini'):'Сервер доступен · нет ключа '+(provider==='openai'?'OpenAI':'Gemini');$('#aiToolbar').classList.toggle('is-ready',!!ready)}catch(e){state.textContent='Нет связи с AI-сервером';$('#aiToolbar')?.classList.remove('is-ready')}}
@@ -125,7 +140,7 @@ $('#fileInput').addEventListener('change',async e=>{
  catch(err){$('#fileResult').textContent=err.message;$('#analyzeFileBtn').disabled=true}
 });
 $('#analyzeFileBtn').addEventListener('click',()=>{if(!selectedDocumentText){toast('Не удалось прочитать файл');return}navigate('assistant');sendToAI('Проанализируй документ "'+selectedDocument.name+'". Сделай краткое содержание, выдели ключевые пункты и ответь, если есть важные выводы.\\n\\n'+selectedDocumentText.slice(0,18000))});
-$('#saveProfile').addEventListener('click',()=>{const name=$('#nameInput').value.trim().slice(0,24);localStorage.setItem('vortex-name',name);const label=name||'Пользователь VORTEX';['#sideName','#profileName'].forEach(s=>$(s).textContent=label);$('#welcomeName').textContent=name?'с возвращением, '+name:'в VORTEX AI';['#sideAvatar','#topAvatar','#profileAvatar'].forEach(s=>$(s).textContent=(name[0]||'V').toUpperCase());toast('Настройки сохранены')});
+$('#saveProfile').addEventListener('click',()=>{const name=$('#nameInput').value.trim().slice(0,24);localStorage.setItem('vortex-name',name);const label=name||'Пользователь VORTEX';['#sideName','#profileName'].forEach(s=>$(s).textContent=label);$('#welcomeName').textContent='VORTEX AI';['#sideAvatar','#topAvatar','#profileAvatar'].forEach(s=>$(s).textContent=(name[0]||'V').toUpperCase());toast('Настройки сохранены')});
 $('#notificationBtn').addEventListener('click',()=>toast('Новых уведомлений пока нет'));
 const ideas=['Попробуй посмотреть на привычную задачу под новым углом.','Запиши одну идею, которую давно откладывал.','Сделай маленький шаг к большому проекту.','Устрой себе 10 минут полного фокуса.','Изучи сегодня что-нибудь совершенно новое.','Преврати одну мысль в конкретный план.'];$('#ideaBtn').addEventListener('click',()=>$('#ideaText').textContent=ideas[Math.floor(Math.random()*ideas.length)]);
 let timer=1500,interval=null;function showTimer(){const m=String(Math.floor(timer/60)).padStart(2,'0'),s=String(timer%60).padStart(2,'0');$('#timerText').textContent=m+':'+s+' · '+(interval?'сессия идёт':'время сосредоточиться')}
