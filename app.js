@@ -14,7 +14,7 @@ $('#platformValue').textContent=tg?'Telegram Mini App':'Web preview';
 $('#todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date());
 let toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
-const titles={home:'Обзор',assistant:'AI Ассистент',study:'Обучение',planner:'Планировщик',translate:'Переводчик',documents:'Документы',play:'Развлечения',settings:'Настройки'};
+const titles={home:'Обзор',assistant:'AI Ассистент',study:'Обучение',planner:'Планировщик',translate:'Переводчик',documents:'Документы',play:'Развлечения',settings:'Настройки',images:'AI Изображения'};
 function navigate(view){if(!titles[view])return;$$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));$$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));$('#crumbCurrent').textContent=titles[view];window.scrollTo({top:0,behavior:'smooth'});if(tg)tg.BackButton[view==='home'?'hide':'show']()}
 document.addEventListener('click',e=>{const target=e.target.closest('[data-view]');if(target){e.preventDefault();navigate(target.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
@@ -44,5 +44,27 @@ $$('.theme-preset').forEach(b=>b.addEventListener('click',()=>{themeState={...th
 $('#saveTheme').addEventListener('click',()=>{themeState={...collectTheme(),theme:'custom'};localStorage.setItem('vortex-theme',JSON.stringify(themeState));toast('Твоя палитра сохранена')});
 $('#resetTheme').addEventListener('click',()=>{themeState={...themeDefaults};localStorage.setItem('vortex-theme',JSON.stringify(themeState));applyTheme(themeState);toast('Стандартная тема восстановлена')});
 applyTheme(themeState);
+
+
+/* Image Studio: Pollinations API key is kept in tab memory only. */
+const imageKeyInput=$('#imageApiKey');let imageSessionKey='';
+imageKeyInput.addEventListener('input',()=>{imageSessionKey=imageKeyInput.value.trim()});
+let lastImageBlob=null,lastImageUrl=null;
+const imageHistory=[];
+function renderImageGallery(){const gallery=$('#imageGallery');gallery.innerHTML='';if(!imageHistory.length){gallery.innerHTML='<div class="gallery-empty">Пока изображений нет — создай первое ✦</div>';return}imageHistory.forEach((item)=>{const b=document.createElement('button');b.className='gallery-thumb';b.type='button';b.title=item.prompt;const im=document.createElement('img');im.src=item.url;im.alt=item.prompt;b.append(im);b.addEventListener('click',()=>showImage(item.blob,item.prompt));gallery.prepend(b)})}
+function showImage(blob,prompt){if(lastImageUrl)URL.revokeObjectURL(lastImageUrl);lastImageBlob=blob;lastImageUrl=URL.createObjectURL(blob);const img=document.createElement('img');img.src=lastImageUrl;img.alt=prompt;$('#imageResult').replaceChildren(img);$('#downloadImage').href=lastImageUrl;$('#imageResultActions').hidden=false}
+$('#generateImageBtn').addEventListener('click',async()=>{const prompt=$('#imagePrompt').value.trim();const key=imageSessionKey;if(!prompt){toast('Сначала опиши изображение');return}if(!key){toast('Добавь Pollinations API key');$('#imageApiKey').focus();return}const [width,height]=$('#imageRatio').value.split('x').map(Number);const model=$('#imageModel').value;const fullPrompt=[prompt,$('#imageStyle').value].filter(Boolean).join(', ');const btn=$('#generateImageBtn');btn.disabled=true;btn.textContent='Создаю изображение…';$('#imageStatus').textContent='Модель генерирует изображение. Это может занять некоторое время.';try{const endpoint='https://gen.pollinations.ai/image/'+encodeURIComponent(fullPrompt)+'?model='+encodeURIComponent(model)+'&width='+width+'&height='+height+'&nologo=true';const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+key}});if(!response.ok){let detail='HTTP '+response.status;try{const body=await response.json();detail=body.error?.message||body.message||detail}catch(e){}throw new Error(detail)}const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('Сервис вернул не изображение');showImage(blob,fullPrompt);const url=URL.createObjectURL(blob);imageHistory.unshift({blob,url,prompt:fullPrompt});while(imageHistory.length>8){const old=imageHistory.pop();URL.revokeObjectURL(old.url)}renderImageGallery();$('#imageStatus').textContent='Готово! Изображение создано. Сохрани его на устройство.';toast('Изображение готово ✦')}catch(error){$('#imageStatus').textContent='Не удалось создать изображение: '+error.message+'. Проверь ключ, баланс и доступность модели.';toast('Ошибка генерации')}finally{btn.disabled=false;btn.innerHTML='<span>✦</span> Создать изображение'}});
+$('#regenerateImage').addEventListener('click',()=>$('#generateImageBtn').click());
+renderImageGallery();
+
+/* Personal dashboard layout: reorder and hide cards per device. */
+const dashboardGrid=$('.tool-grid');const dashboardCards=dashboardGrid?[...dashboardGrid.querySelectorAll('.tool-card')]:[];
+const dashboardDefaults=dashboardCards.map((el,i)=>({id:el.querySelector('.tool-title')?.textContent||String(i),hidden:false}));
+function readDashboard(){try{return JSON.parse(localStorage.getItem('vortex-dashboard')||'null')||dashboardDefaults}catch(e){return dashboardDefaults}}
+let dashboardState=readDashboard();
+function applyDashboard(){if(!dashboardGrid)return;dashboardState.forEach(item=>{const card=dashboardCards.find(el=>(el.querySelector('.tool-title')?.textContent||'')===item.id);if(card)card.hidden=!!item.hidden});dashboardState.forEach(item=>{const card=dashboardCards.find(el=>(el.querySelector('.tool-title')?.textContent||'')===item.id);if(card)dashboardGrid.append(card)})}
+function renderDashboardEditor(){const editor=$('#dashboardEditor');if(!editor)return;editor.innerHTML='';dashboardState.forEach((item,index)=>{const row=document.createElement('div');row.className='dashboard-row';const check=document.createElement('input');check.type='checkbox';check.checked=!item.hidden;check.setAttribute('aria-label','Показывать '+item.id);check.addEventListener('change',()=>{item.hidden=!check.checked;saveDashboard()});const name=document.createElement('b');name.textContent=item.id;const up=document.createElement('button');up.textContent='↑';up.disabled=index===0;up.addEventListener('click',()=>{[dashboardState[index-1],dashboardState[index]]=[dashboardState[index],dashboardState[index-1]];saveDashboard()});const down=document.createElement('button');down.textContent='↓';down.disabled=index===dashboardState.length-1;down.addEventListener('click',()=>{[dashboardState[index+1],dashboardState[index]]=[dashboardState[index],dashboardState[index+1]];saveDashboard()});const label=document.createElement('small');label.textContent=item.hidden?'Скрыта':'Видна';row.append(check,name,label,up,down);editor.append(row)})}
+function saveDashboard(){localStorage.setItem('vortex-dashboard',JSON.stringify(dashboardState));applyDashboard();renderDashboardEditor()}
+applyDashboard();renderDashboardEditor();
 
 })();
