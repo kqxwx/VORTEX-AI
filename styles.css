@@ -22,3 +22,36 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{animation:none!i
 
 .image-studio-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;align-items:start}.studio-heading{display:flex;align-items:center;gap:12px;margin-bottom:20px}.studio-heading b,.studio-heading small{display:block}.studio-heading b{font-size:13px}.studio-heading small{font-size:9px;color:#8992ad;margin-top:4px}.studio-label{display:block;font-size:8px;letter-spacing:1.2px;font-weight:700;color:#9da6c0;margin:14px 0 8px}.image-prompt-panel textarea{width:100%;resize:vertical;min-height:110px;border:1px solid var(--line);border-radius:10px;background:#080c19;color:#edf0ff;padding:13px;font:11px/1.6 'DM Sans',sans-serif;outline:none}.image-prompt-panel textarea:focus,.wide-select:focus,.studio-options select:focus{border-color:var(--accent)}.studio-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.studio-options label span{display:block;color:#9da6c0;font-size:9px;margin-bottom:7px}.studio-options select,.wide-select{width:100%;border:1px solid var(--line);border-radius:8px;background:#0a0e1c;color:#e8ebfa;padding:10px;font-size:10px;outline:none}.key-box{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#090d1a}.key-box input{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:#070a14;color:#fff;font-size:10px}.key-box small{display:block;color:#858da8;font-size:8px;line-height:1.6;margin-top:8px}.key-box a{color:var(--accent-2)}.generate-image-btn{width:100%;margin-top:15px;justify-content:center;min-height:43px}.studio-footnote{font-size:9px;line-height:1.5;color:#8790aa;margin:10px 0 0}.image-result{min-height:300px;display:grid;place-items:center;overflow:hidden;border:1px dashed #ffffff22;border-radius:12px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 10%,#0b1020),#070a14 70%)}.image-result img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}.image-placeholder{text-align:center;padding:30px;color:#858da8}.image-placeholder>span{display:block;font-size:38px;color:var(--accent);margin-bottom:14px}.image-placeholder b,.image-placeholder small{display:block}.image-placeholder b{font-size:11px;color:#cbd1e5}.image-placeholder small{font-size:9px;margin-top:6px}.image-result-actions{display:flex;align-items:center;gap:12px;margin-top:13px}.image-result-actions[hidden]{display:none}.image-result-actions .primary-action{display:inline-flex;text-decoration:none;padding:11px 14px;border-radius:8px;font-size:10px}.gallery-heading{margin-top:26px}.image-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.gallery-thumb{border:1px solid var(--line);background:#090d1a;border-radius:9px;overflow:hidden;cursor:pointer;padding:0}.gallery-thumb img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.gallery-empty{font-size:10px;color:#8992ad;padding:16px;border:1px dashed var(--line);border-radius:9px;grid-column:1/-1}.dashboard-editor{display:grid;gap:8px}.dashboard-row{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#0a0e1c}.dashboard-row b{font-size:10px;flex:1}.dashboard-row button{border:1px solid var(--line);background:#10172a;color:#cbd1e5;border-radius:6px;padding:5px 8px;font-size:10px}.dashboard-row input{accent-color:var(--accent)}.dashboard-row small{color:#8c95ae;font-size:8px}
 @media(max-width:760px){.image-studio-grid{grid-template-columns:1fr}.image-result{min-height:230px}.image-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* VORTEX typography refresh: readable Cyrillic-first UI */
+:root{font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body,button,input,textarea,select{font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+body{font-size:14px;line-height:1.55;letter-spacing:-.01em}
+.brand-name,.mobile-brand b,.welcome-row h1,.page-intro h1,.section-heading h2,.tool-title,.panel h3,.empty-state h2,.upload-panel h2,.module-card h3,.settings-section-head h2{font-family:'Manrope',system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
+.welcome-row h1,.page-intro h1{line-height:1.12;letter-spacing:-.045em}
+.eyebrow,.side-label{font-size:10px;letter-spacing:.13em}
+.nav-item{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.tool-title{font-size:15px;line-height:1.35}
+.tool-desc,.welcome-copy,.page-intro p,.module-card p,.focus-panel p{font-size:12px;line-height:1.7}
+.tool-meta,.section-note,.date-label,.crumb{font-size:11px}
+.panel h3,.module-card h3{font-size:16px}
+.studio-heading b{font-size:14px}.studio-heading small{font-size:11px}
+.studio-label{font-size:10px;letter-spacing:.1em}
+.image-prompt-panel textarea{font:13px/1.65 'Manrope',sans-serif}
+.studio-options select,.wide-select,.key-box input{font:12px 'Manrope',sans-serif}
+.key-box small{font-size:10px;line-height:1.65}
+.studio-footnote,.image-placeholder small,.image-placeholder b{font-size:11px}
+.composer input,.task-form input,.setting-row input,.translator-panel textarea,.translation-output{font-size:13px}
+.task-item{font-size:13px}
+.primary-action,.outline-action,.task-form button,.suggestions button,.upload-button,.text-action{font-size:12px;font-weight:700}
+.profile-row b,.setting-row b{font-size:13px}
+.profile-row small,.setting-row small{font-size:11px}
+@media(max-width:760px){
+ .nav-item{font-size:12px}
+ .tool-title{font-size:14px}
+ .tool-desc{font-size:10.5px}
+ .tool-meta{font-size:9px}
+ .welcome-copy,.page-intro p{font-size:12px}
+ .studio-options select,.wide-select{font-size:12px}
+}
