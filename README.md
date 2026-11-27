@@ -1,21 +1,37 @@
 # VORTEX AI
 
-Cyber-neon Telegram Mini App / personal digital workspace.
+Cyber-neon Telegram Mini App and personal digital workspace.
 
-## Features
-- Mobile-first dashboard, planner, profile and local theme customization.
-- Personal dashboard: hide and reorder tool cards.
-- AI Image Studio using the Pollinations image API.
+## Modules
+
+- Dashboard, AI assistant, study tools, planner, translator, documents and entertainment.
+- Telegram Mini App support.
+- Personal profile and local theme customization.
+- Gemini-powered chat, translation and document analysis through a private server API.
 
 ## Run locally
-Open `index.html` through a static web server. Telegram WebApp integration activates when opened inside Telegram; browser preview remains available.
 
-## Enable AI image generation
-1. Create a Pollinations API key at https://enter.pollinations.ai/keys.
-2. Open **AI Изображения** in the app and paste the key into the API key field.
-3. Choose a model, image ratio and style, enter a prompt, then generate.
-4. The key is kept only in the current tab's JavaScript memory and is not written to localStorage or the repository. Reloading the tab clears it.
+Requires Node.js 20 or newer.
 
-Image generation requires a valid Pollinations key and may consume the balance or budget configured for that key. Model availability and pricing are controlled by Pollinations. Never commit a secret key to GitHub or embed it in source code.
+```bash
+npm start
+``
 
-API reference: https://gen.pollinations.ai/docs
+Open `http://localhost:3000`.
+
+## Deploy on Railway
+
+1. Create a Railway project and choose **Deploy from GitHub**.
+2. Connect `kqxwx/VORTEX-AI`. Railway detects `package.json` and starts the app with `npm start`.
+3. In the service's **Variables** tab, add `GEMINI_API_KEY` with your key from Google AI Studio.
+4. Generate a public domain in Railway's service settings.
+5. Open the Railway domain and test `/api/health`. It should return `configured: true` after the key is added.
+6. Set the Telegram Mini App URL to the Railway domain in BotFather.
+
+The Gemini key must be stored only in Railway Variables. Never add it to frontend code or commit it to GitHub.
+
+## Supported Gemini models
+
+- `gemini-3.8-flash`
+- `gemini-3.1-pro-preview`
+- `gemini-3.1-flash-lite`
