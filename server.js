@@ -47,7 +47,8 @@ function prepareMessages(body) {
       throw Object.assign(new Error("Фото слишком большое или неподдерживаемого формата."),{status:400});
     }
   }
-  return {messages:clean,image};
+  const instructions=typeof body.instructions==='string'?body.instructions.trim().slice(0,5000):'';
+  return {messages:clean,image,instructions};
 }
 async function callGemini(model, messages, image) {
   const contents = messages.map(m => ({role:m.role === "assistant" ? "model" : "user",parts:[{text:m.text}]}));
@@ -58,7 +59,7 @@ async function callGemini(model, messages, image) {
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":process.env.GEMINI_API_KEY},
-    body:JSON.stringify({contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}})
+    body:JSON.stringify({contents,...(arguments[3]?{systemInstruction:{parts:[{text:arguments[3]}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}})
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
@@ -81,7 +82,7 @@ async function callOpenAI(model, messages, image) {
   const upstream = await fetch("https://api.openai.com/v1/responses", {
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.OPENAI_API_KEY},
-    body:JSON.stringify({model,input,max_output_tokens:2048})
+    body:JSON.stringify({model,input,instructions:arguments[3]||undefined,max_output_tokens:4096})
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
@@ -122,7 +123,7 @@ async function chat(req, res) {
     if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
     if (!process.env.OPENAI_API_KEY) return send(res,503,{error:"ChatGPT пока не подключён: добавь OPENAI_API_KEY в Railway → Variables."});
     try {
-      const text = await callOpenAI(model,prepared.messages,prepared.image);
+      const text = await callOpenAI(model,prepared.messages,prepared.image,prepared.instructions);
       return send(res,200,{text,provider:"openai",model});
     } catch (e) {
       return send(res,e.status === 429 ? 429 : e.status === 400 ? 400 : 502,{error:e.message || "Не удалось связаться с OpenAI."});
@@ -135,7 +136,7 @@ async function chat(req, res) {
   let lastError;
   for (const candidate of attempts) {
     try {
-      const text = await callGemini(candidate,prepared.messages,prepared.image);
+      const text = await callGemini(candidate,prepared.messages,prepared.image,prepared.instructions);
       return send(res,200,{text,provider:"gemini",model:candidate,fallback:candidate !== model});
     } catch (e) {
       lastError = e;
