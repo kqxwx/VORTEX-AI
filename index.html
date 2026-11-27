@@ -22,8 +22,8 @@
       </a>
       <div class="side-label">WORKSPACE</div>
       <nav class="nav-list">
-        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>Обзор</button>
-        <button class="nav-item" data-view="assistant"><span class="nav-icon">✳</span>AI Ассистент <span class="nav-dot"></span></button>
+        <button class="nav-item" data-view="home"><span class="nav-icon">⌂</span>Обзор</button>
+        <button class="nav-item active" data-view="assistant"><span class="nav-icon">✳</span>AI Ассистент <span class="nav-dot"></span></button>
         
         <button class="nav-item" data-view="study"><span class="nav-icon">▤</span>Обучение</button>
         <button class="nav-item" data-view="planner"><span class="nav-icon">▦</span>Планировщик</button>
@@ -54,12 +54,12 @@
               <option value="openai:gpt-6.2-astra">ChatGPT · GPT-6.2 Astra · мощный</option>
             </optgroup>
           </select></span><span class="model-picker-chevron">⌄</span></label>
-          <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">Обзор</b></div>
+          <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">AI Ассистент</b></div>
         </div>
         <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления">♧<em></em></button><button class="top-avatar github-avatar" id="topAvatar" aria-label="Открыть профиль">V</button></div>
       </header>
 
-      <section class="view active" id="view-home">
+      <section class="view" id="view-home">
         <div class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span>ТВОЁ ЦИФРОВОЕ ПРОСТРАНСТВО</div><h1>Добро пожаловать<br><span class="gradient-text" id="welcomeName">в VORTEX AI</span></h1><p class="welcome-copy">Всё необходимое для идей, задач и вдохновения — в одном месте.</p></div><div class="orb-wrap"><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-core"><span>V</span></div><div class="orb-spark spark-one"></div><div class="orb-spark spark-two"></div></div></div>
 
         <div class="section-heading"><div><span class="eyebrow">БЫСТРЫЙ ДОСТУП</span><h2>Твои инструменты</h2></div><span class="section-note">Выбери, с чего начнём <b>↗</b></span></div>
@@ -77,7 +77,7 @@
         <footer>VORTEX AI <span>•</span> ТВОЁ ПРОСТРАНСТВО БЕЗ ГРАНИЦ</footer>
       </section>
 
-      <section class="view subview" id="view-assistant"><div class="page-intro"><span class="eyebrow">ИНТЕЛЛЕКТУАЛЬНЫЙ ИНСТРУМЕНТ</span><h1>AI <span class="gradient-text">Ассистент</span></h1><p>Место для вопросов, идей и совместной работы.</p></div><div class="workspace-panel"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-welcome"><div class="empty-orb">✳</div><h2>С чего начнём?</h2><p>Я помогу с вопросами, учёбой, текстами, идеями и файлами.</p><div class="suggestions"><button type="button" data-prompt="Помоги придумать идею для проекта">Придумать идею</button><button type="button" data-prompt="Объясни сложную тему простыми словами">Объяснить тему</button><button type="button" data-prompt="Помоги составить план">Составить план</button></div></div></div><div class="chat-attachment" id="chatAttachmentLabel" hidden></div><form class="composer" id="chatForm"><button type="button" class="composer-tool" id="attachImageBtn" aria-label="Прикрепить фото">＋</button><input id="chatImageInput" type="file" accept="image/*" hidden><button type="button" class="composer-tool" id="voiceInputBtn" aria-label="Голосовой ввод">🎙</button><input id="chatInput" placeholder="Напиши свой вопрос..." autocomplete="off"><button type="submit" aria-label="Отправить">↑</button></form></div></section>
+      <section class="view subview active" id="view-assistant"><div class="page-intro"><span class="eyebrow">ИНТЕЛЛЕКТУАЛЬНЫЙ ИНСТРУМЕНТ</span><h1>AI <span class="gradient-text">Ассистент</span></h1><p>Место для вопросов, идей и совместной работы.</p></div><div class="workspace-panel"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-welcome"><div class="empty-orb">✳</div><h2>С чего начнём?</h2><p>Я помогу с вопросами, учёбой, текстами, идеями и файлами.</p><div class="suggestions"><button type="button" data-prompt="Помоги придумать идею для проекта">Придумать идею</button><button type="button" data-prompt="Объясни сложную тему простыми словами">Объяснить тему</button><button type="button" data-prompt="Помоги составить план">Составить план</button></div></div></div><div class="chat-attachment" id="chatAttachmentLabel" hidden></div><form class="composer" id="chatForm"><button type="button" class="composer-tool" id="attachImageBtn" aria-label="Прикрепить фото">＋</button><input id="chatImageInput" type="file" accept="image/*" hidden><button type="button" class="composer-tool" id="voiceInputBtn" aria-label="Голосовой ввод">🎙</button><input id="chatInput" placeholder="Напиши свой вопрос..." autocomplete="off"><button type="submit" aria-label="Отправить">↑</button></form></div></section>
 
       <section class="view subview" id="view-study"><div class="page-intro"><span class="eyebrow">ЗНАНИЯ И ПРАКТИКА</span><h1>Центр <span class="gradient-text">обучения</span></h1><p>Разбирай темы, закрепляй знания и двигайся в своём темпе.</p></div><div class="module-grid"><article class="module-card"><span class="tool-icon blue">⌘</span><h3>Объяснить тему</h3><p>Разложить сложный материал на понятные шаги.</p><button class="outline-action" data-view="assistant">Перейти к ассистенту ↗</button></article><article class="module-card"><span class="tool-icon violet">▤</span><h3>Разбор задания</h3><p>Подготовить решение и разобрать ход рассуждений.</p><button class="outline-action" data-view="assistant">Открыть инструмент ↗</button></article></div></section>
 
