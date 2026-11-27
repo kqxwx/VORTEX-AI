@@ -300,3 +300,24 @@ footer{color:#536174}
  .composer button[type=submit]{width:34px;height:34px}
  .suggestions button{font-size:9px;padding:9px}
 }
+
+
+/* Expanded settings center */
+.settings-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.settings-layout .theme-panel{grid-column:1/-1}
+.settings-panel{max-width:none;min-width:0}
+.settings-section-head p{font-size:10px;color:var(--muted);line-height:1.6;margin:7px 0 0;max-width:560px}
+.setting-select{max-width:52%;min-width:135px;background:#0a0e1c;border:1px solid var(--line);border-radius:8px;color:#dfe3f8;padding:9px;font-size:10px}
+.setting-stack{display:grid;gap:10px;padding:13px 0;border-top:1px solid var(--line);font-size:11px}
+.setting-stack b{display:block}.setting-stack small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.setting-stack textarea{width:100%;resize:vertical;min-height:84px;background:#0a0e1c;border:1px solid var(--line);border-radius:9px;color:#f4f5ff;padding:11px;font-size:11px;outline:none}
+.setting-stack textarea:focus,.setting-select:focus{border-color:var(--accent)}
+.settings-actions-wrap{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.settings-actions-wrap .outline-action,.settings-actions-wrap .reset-action{margin:0}
+.reset-action{border:1px solid rgba(255,111,130,.22);background:rgba(255,80,110,.07);color:#ff9baa;border-radius:9px;padding:10px 13px;font-size:10px;cursor:pointer}
+.system-info{display:grid;gap:5px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px;font-size:10px;color:#aab2cb}
+.system-info span{color:var(--accent);font:700 9px 'Space Grotesk';letter-spacing:1.5px}
+.system-info small{color:var(--muted);font-size:9px;line-height:1.5}
+.settings-panel .primary-action{padding:11px 15px}
+@media(max-width:850px){.settings-layout{grid-template-columns:1fr}.settings-layout .theme-panel{grid-column:auto}}
+@media(max-width:560px){.settings-panel{padding:16px}.setting-row{gap:10px}.setting-select{max-width:48%;min-width:115px}.settings-actions-wrap>*{flex:1 1 100%}}
