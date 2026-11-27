@@ -102,9 +102,20 @@ let timer=1500,interval=null;function showTimer(){const m=String(Math.floor(time
 $('#timerBtn').addEventListener('click',()=>{if(interval){clearInterval(interval);interval=null;$('#timerBtn').textContent='Продолжить';showTimer();return}if(timer===0)timer=1500;interval=setInterval(()=>{timer--;showTimer();if(timer<=0){clearInterval(interval);interval=null;$('#timerBtn').textContent='Начать заново';toast('Фокус-сессия завершена!')}},1000);$('#timerBtn').textContent='Пауза';showTimer()});
 
 const themePresets={vortex:{accent:'#9b7bff',secondary:'#5be3f5',background:'#070914'},ocean:{accent:'#168dff',secondary:'#4df2d2',background:'#06111b'},matrix:{accent:'#52d66b',secondary:'#c1ff55',background:'#07120c'},sunset:{accent:'#ff6eaa',secondary:'#ffb05e',background:'#160b17'},crimson:{accent:'#ff526f',secondary:'#ff9b73',background:'#16090e'},mono:{accent:'#c4c9d8',secondary:'#f4f5ff',background:'#0b0d12'},aurora:{accent:'#45e3b2',secondary:'#8878ff',background:'#07131a'},cyber:{accent:'#00e5ff',secondary:'#ff42d0',background:'#090817'},emerald:{accent:'#00b889',secondary:'#a8ef70',background:'#06140f'},rose:{accent:'#ff7fae',secondary:'#bd8bff',background:'#170d19'},amber:{accent:'#ffad42',secondary:'#ffe18a',background:'#171008'},graphite:{accent:'#8794a8',secondary:'#d6dde8',background:'#0d1118'}};
-const themeDefaults={theme:'vortex',accent:'#9b7bff',secondary:'#5be3f5',background:'#090d16',glow:18,glass:10,scale:100,motion:true,round:10,speed:100,bubble:10,surface:'solid',font:'manrope',density:92,contrast:48,ambient:false,highContrast:false,designVersion:3};
-function readTheme(){try{const saved=JSON.parse(localStorage.getItem('vortex-theme')||'{}');const migrated={...themeDefaults,...saved};if(!saved.designVersion||saved.designVersion<3){migrated.round=10;migrated.bubble=10;migrated.glass=10;migrated.surface='solid';migrated.density=92;migrated.ambient=false;migrated.background='#090d16';migrated.designVersion=3;localStorage.setItem('vortex-theme',JSON.stringify(migrated))}return migrated}catch(e){return {...themeDefaults}}}
+const themeDefaults={theme:'vortex',accent:'#9b7bff',secondary:'#5be3f5',background:'#090d16',glow:18,glass:10,scale:100,motion:true,round:10,speed:100,bubble:10,surface:'solid',font:'manrope',density:92,contrast:48,ambient:false,highContrast:false,designVersion:4};
+function readTheme(){try{const saved=JSON.parse(localStorage.getItem('vortex-theme')||'{}');const migrated={...themeDefaults,...saved};if(!saved.designVersion||saved.designVersion<4){migrated.round=10;migrated.bubble=10;migrated.glass=10;migrated.surface='solid';migrated.density=92;migrated.ambient=false;migrated.background='#090d16';migrated.designVersion=4;localStorage.setItem('vortex-theme',JSON.stringify(migrated))}return migrated}catch(e){return {...themeDefaults}}}
 let themeState=readTheme();
+function animateSettingValue(el,target,suffix){
+ if(!el)return;
+ const next=Number(target),previous=Number(el.dataset.numericValue??next);
+ el.dataset.numericValue=String(next);
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ if(reduced||!Number.isFinite(previous)||!Number.isFinite(next)){el.textContent=next+suffix;return}
+ const start=performance.now(),duration=260;
+ const tick=now=>{const t=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-t,3);el.textContent=Math.round(previous+(next-previous)*eased)+suffix;if(t<1)requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+}
+function syncRangeFill(id){const input=$('#'+id);if(!input)return;const min=Number(input.min||0),max=Number(input.max||100),value=Number(input.value);input.style.setProperty('--range-progress',((value-min)/(max-min||1)*100)+'%')}
 function applyTheme(s){
  const root=document.documentElement,body=document.body;
  root.style.setProperty('--accent',s.accent);root.style.setProperty('--accent-2',s.secondary);root.style.setProperty('--bg',s.background);
@@ -116,13 +127,13 @@ function applyTheme(s){
  body.classList.toggle('no-motion',!s.motion);body.classList.toggle('no-ambient',!s.ambient);body.classList.toggle('high-contrast',!!s.highContrast);
  body.dataset.vortexSurface=s.surface||'glass';body.dataset.vortexFont=s.font||'manrope';
  $('#accentColor').value=s.accent;$('#secondaryColor').value=s.secondary;$('#backgroundColor').value=s.background;
- $('#glowRange').value=s.glow;$('#glowValue').textContent=s.glow+'%';$('#glassRange').value=s.glass??65;$('#glassValue').textContent=(s.glass??65)+'%';
- $('#scaleRange').value=s.scale;$('#scaleValue').textContent=s.scale+'%';$('#motionToggle').checked=s.motion;
- $('#roundRange').value=s.round??28;$('#roundValue').textContent=(s.round??28)+' px';$('#speedRange').value=s.speed??100;$('#speedValue').textContent=(s.speed??100)+'%';
- $('#bubbleRange').value=s.bubble??38;$('#bubbleValue').textContent=(s.bubble??38)+'%';
+ $('#glowRange').value=s.glow;animateSettingValue($('#glowValue'),s.glow,'%');syncRangeFill('glowRange');$('#glassRange').value=s.glass??65;animateSettingValue($('#glassValue'),s.glass??65,'%');syncRangeFill('glassRange');
+ $('#scaleRange').value=s.scale;animateSettingValue($('#scaleValue'),s.scale,'%');syncRangeFill('scaleRange');$('#motionToggle').checked=s.motion;
+ $('#roundRange').value=s.round??28;animateSettingValue($('#roundValue'),s.round??28,' px');syncRangeFill('roundRange');$('#speedRange').value=s.speed??100;animateSettingValue($('#speedValue'),s.speed??100,'%');syncRangeFill('speedRange');
+ $('#bubbleRange').value=s.bubble??38;animateSettingValue($('#bubbleValue'),s.bubble??38,'%');syncRangeFill('bubbleRange');
  $('#surfaceStyle').value=s.surface||'glass';$('#fontStyle').value=s.font||'manrope';
- $('#densityRange').value=s.density??100;$('#densityValue').textContent=(s.density??100)+'%';
- $('#contrastRange').value=s.contrast??35;$('#contrastValue').textContent=(s.contrast??35)+'%';
+ $('#densityRange').value=s.density??100;animateSettingValue($('#densityValue'),s.density??100,'%');syncRangeFill('densityRange');
+ $('#contrastRange').value=s.contrast??35;animateSettingValue($('#contrastValue'),s.contrast??35,'%');syncRangeFill('contrastRange');
  $('#ambientToggle').checked=s.ambient!==false;$('#contrastToggle').checked=!!s.highContrast;
  $$('.theme-preset').forEach(b=>b.classList.toggle('selected',b.dataset.theme===s.theme));
  if(tg){try{tg.setHeaderColor(s.background);tg.setBackgroundColor(s.background);tg.expand()}catch(e){}}
