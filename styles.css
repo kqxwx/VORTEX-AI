@@ -347,7 +347,7 @@ button,a,input,textarea,select,.tool-card,.panel,.module-card,.settings-panel,.w
 button:active,.tool-card:active,.nav-item:active{transform:scale(.975)}
 :where(button,a,input,textarea,select):focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 78%,white);outline-offset:3px}
 .app-shell{isolation:isolate}
-.ambient{filter:blur(90px);opacity:calc(.12 + var(--vortex-bubble)*.12);animation:vortexFloat calc(13s * (100 / max(60,var(--vortex-speed,1s)))) ease-in-out infinite alternate}
+.ambient{filter:blur(90px);opacity:calc(.12 + var(--vortex-bubble)*.12);animation:vortexFloat 17s ease-in-out infinite alternate}
 .ambient-b{animation-delay:-6s}
 @keyframes vortexFloat{0%{transform:translate3d(-2%,0,0) scale(.96)}100%{transform:translate3d(3%,2%,0) scale(1.08)}}
 .sidebar,.topbar,.panel,.tool-card,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.status-card,.profile-mini,.model-picker,.composer,.chat-attachment,.task-item,.dashboard-row,.theme-preset,.translation-output,.file-result,.system-info{
