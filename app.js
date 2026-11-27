@@ -32,10 +32,21 @@ tg?.BackButton?.onClick(()=>navigate('home'));
 $$('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('#chatInput').value=b.dataset.prompt;$('#chatInput').focus()}));
 const chatHistory=[];
 let attachedImage=null;
+function escapeAIHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function formatAIMessage(value){
+ const blocks=[];
+ let html=escapeAIHTML(value).replace(/```([\\w-]*)\\n([\\s\\S]*?)```/g,(_,lang,code)=>{const key='@@AICODE'+blocks.length+'@@';blocks.push('<pre class="ai-code"><div class="ai-code-head"><span>'+escapeAIHTML(lang||'CODE')+'</span><button type="button" data-copy-code>Копировать код</button></div><code>'+code.replace(/\\n$/,'')+'</code></pre>');return key});
+ html=html.replace(/`([^`\\n]+)`/g,'<code class="ai-inline-code">$1</code>').replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/(^|[^*])\\*([^*\\n]+)\\*/g,'$1<em>$2</em>').replace(/\\n/g,'<br>');
+ blocks.forEach((block,i)=>{html=html.replace('@@AICODE'+i+'@@',block)});
+ return html;
+}
 function renderChat(){
  const box=$('#chatMessages');box.innerHTML='';
- if(!chatHistory.length){const welcome=document.createElement('div');welcome.className='chat-welcome';welcome.innerHTML='<div class="empty-orb">✳</div><h2>С чего начнём?</h2><p>Я помогу с вопросами, учёбой, текстами, идеями и файлами.</p>';box.append(welcome);return}
- chatHistory.forEach((m)=>{const row=document.createElement('div');row.className='chat-message '+m.role;const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.textContent=m.text;row.append(bubble);if(m.role==='model'){const speak=document.createElement('button');speak.type='button';speak.className='speak-button';speak.textContent='🔊 Озвучить';speak.addEventListener('click',()=>{if(!('speechSynthesis' in window)){toast('Озвучивание не поддерживается');return}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(m.text))});row.append(speak)}box.append(row)});
+ if(!chatHistory.length){const welcome=document.createElement('div');welcome.className='chat-welcome';welcome.innerHTML='<div class="empty-orb">✳</div><h2>Твоя AI-студия</h2><p>Обсуждай идеи, разбирай сложные задачи, загружай изображения и создавай решения вместе с VORTEX.</p><div class="suggestions"><button type="button" data-prompt="Разбери мою задачу по шагам и предложи лучший план действий">Разобрать задачу</button><button type="button" data-prompt="Объясни сложную тему простыми словами, с примерами">Объяснить тему</button><button type="button" data-prompt="Напиши качественный код и объясни ключевые решения">Написать код</button><button type="button" data-prompt="Помоги придумать 5 необычных идей для проекта">Найти идеи</button></div>';box.append(welcome);return}
+ chatHistory.forEach(m=>{const row=document.createElement('div');row.className='chat-message '+m.role;const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.innerHTML=formatAIMessage(m.text);row.append(bubble);
+  if(m.role==='model'){const actions=document.createElement('div');actions.className='ai-message-actions';const copy=document.createElement('button');copy.type='button';copy.textContent='Копировать';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(m.text);toast('Ответ скопирован')}catch(e){toast('Не удалось скопировать')}});actions.append(copy);
+   const speak=document.createElement('button');speak.type='button';speak.textContent='Озвучить';speak.addEventListener('click',()=>{if(!('speechSynthesis'in window)){toast('Озвучивание не поддерживается');return}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(m.text))});actions.append(speak);row.append(actions)}
+  box.append(row)});
  box.scrollTop=box.scrollHeight;
 }
 async function sendToAI(textOverride){
@@ -45,24 +56,43 @@ async function sendToAI(textOverride){
  const image=attachedImage;attachedImage=null;$('#chatAttachmentLabel').hidden=true;$('#chatAttachmentLabel').textContent='';
  renderChat();
  const send=$('#chatForm button[type="submit"]');send.disabled=true;send.textContent='…';
- const pending=document.createElement('div');pending.className='chat-message model';pending.id='aiPending';pending.innerHTML='<div class="chat-bubble typing">VORTEX AI думает…</div>';$('#chatMessages').append(pending);
+ const pending=document.createElement('div');pending.className='chat-message model';pending.id='aiPending';pending.innerHTML='<div class="chat-bubble typing"><span class="typing-orb">✳</span> Анализирую запрос<span class="typing-dots"><i></i><i></i><i></i></span></div>';$('#chatMessages').append(pending);
  try{
   let imagePayload=null;
   if(image){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(image)});imagePayload={mimeType:image.type,data:String(dataUrl).split(',')[1]}}
-  const response=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini:gemini-3.5-flash-lite',messages:chatHistory.slice(-20).map((m,i)=>({role:m.role,text:(i===chatHistory.length-1&&m.role==='user'?('Следуй моим настройкам ответа: язык — '+aiPrefs.language+'; стиль — '+aiPrefs.style+'; подробность — '+aiPrefs.detail+'. '+(aiPrefs.instructions?'Дополнительные инструкции: '+aiPrefs.instructions+'. ':'')+'\\n\\n'):'')+m.text})),image:imagePayload})});
+  const response=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini:gemini-3.5-flash-lite',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload,instructions:buildAIInstructions()})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||('Сервер ответил '+response.status));
   const answer=String(payload.text||'Модель вернула пустой ответ').trim();chatHistory.push({role:'model',text:answer});if(aiPrefs.saveHistory)localStorage.setItem('vortex-chat',JSON.stringify(chatHistory.slice(-30)));renderChat();
  }catch(err){
-  const msg=err.message.includes('Failed to fetch')?'AI-сервер пока не опубликован. После запуска VORTEX на Railway запросы заработают.':err.message;
+  const msg=err.message.includes('Failed to fetch')?'Нет связи с AI-сервером. Проверь подключение и повтори запрос.':err.message;
   chatHistory.push({role:'model',text:'Не удалось получить ответ: '+msg});renderChat();toast('Ошибка AI-запроса');
  }finally{send.disabled=false;send.textContent='↑';}
 }
 const aiPrefDefaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true,notificationPreview:true};
 function readAIPrefs(){try{return {...aiPrefDefaults,...JSON.parse(localStorage.getItem('vortex-ai-prefs')||'{}')}}catch(e){return {...aiPrefDefaults}}}
 let aiPrefs=readAIPrefs();
+function buildAIInstructions(){
+ return [
+  'Ты VORTEX AI — сильный универсальный интеллектуальный помощник. Отвечай точно, самостоятельно анализируй задачу и доводи ответ до практического результата.',
+  'Сначала пойми намерение пользователя. Не выдумывай факты, источники, функции или выполненные действия. Если данных не хватает, обозначь допущение или задай один конкретный вопрос.',
+  'Для сложных задач структурируй решение: краткий вывод, важные детали, пошаговый план и проверка результата. Не раскрывай скрытые рассуждения; давай понятное объяснение выводов.',
+  'Для кода предлагай применимое решение, учитывай безопасность, крайние случаи и совместимость. Не заявляй о тестах, которые не запускал.',
+  'Используй Markdown: заголовки, списки и fenced code blocks там, где это улучшает читаемость. Не перегружай простые ответы.',
+  'Язык: '+aiPrefs.language+'. Стиль: '+aiPrefs.style+'. Подробность: '+aiPrefs.detail+'.',
+  aiPrefs.instructions?'Пожелания пользователя: '+aiPrefs.instructions:'',
+  'Если вопрос касается актуальных событий или быстро меняющихся данных, честно обозначь необходимость проверки свежих источников.'
+ ].filter(Boolean).join('\\n');
+}
 try{if(aiPrefs.saveHistory){const stored=JSON.parse(localStorage.getItem('vortex-chat')||'[]');if(Array.isArray(stored))chatHistory.push(...stored.filter(m=>['user','model'].includes(m.role)&&typeof m.text==='string').slice(-30))}}catch(e){}
 renderChat();
+const aiWorkspace=$('.workspace-panel');
+if(aiWorkspace&&!$('#aiToolbar')){const bar=document.createElement('div');bar.id='aiToolbar';bar.className='ai-toolbar';bar.innerHTML='<div class="ai-status"><span class="ai-status-dot"></span><span><b>VORTEX CORE</b><small id="aiConnectionState">Проверяем подключение…</small></span></div><button type="button" id="newAIChat">＋ Новый диалог</button>';aiWorkspace.insertBefore(bar,$('#chatMessages'))}
+async function checkAIConnection(){const state=$('#aiConnectionState');if(!state)return;try{const r=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/health',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error('API недоступен');const provider=(modelSelector?.value||'gemini:').split(':')[0];const ready=provider==='openai'?d.openaiConfigured:d.geminiConfigured;state.textContent=ready?'Подключено · '+(provider==='openai'?'OpenAI':'Gemini'):'Сервер доступен · нет ключа '+(provider==='openai'?'OpenAI':'Gemini');$('#aiToolbar').classList.toggle('is-ready',!!ready)}catch(e){state.textContent='Нет связи с AI-сервером';$('#aiToolbar')?.classList.remove('is-ready')}}
+checkAIConnection();
+modelSelector?.addEventListener('change',checkAIConnection);
+$('#newAIChat')?.addEventListener('click',()=>{if(!chatHistory.length)return;if(!confirm('Начать новый диалог? Текущая переписка останется в сохранённой истории только если включено её сохранение.'))return;chatHistory.length=0;if(aiPrefs.saveHistory)localStorage.setItem('vortex-chat','[]');renderChat();toast('Новый диалог готов')});
+$('#chatMessages').addEventListener('click',async e=>{const button=e.target.closest('[data-copy-code]');if(!button)return;const code=button.closest('.ai-code')?.querySelector('code')?.textContent||'';try{await navigator.clipboard.writeText(code);toast('Код скопирован')}catch(err){toast('Не удалось скопировать код')}});
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendToAI()});
 $('#attachImageBtn').addEventListener('click',()=>$('#chatImageInput').click());
 $('#chatImageInput').addEventListener('change',e=>{attachedImage=e.target.files[0]||null;const label=$('#chatAttachmentLabel');label.hidden=!attachedImage;label.textContent=attachedImage?'Фото прикреплено: '+attachedImage.name:''});
