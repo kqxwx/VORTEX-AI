@@ -810,3 +810,19 @@ body{background-color:#090d16!important}
  .range-control output{font-size:12px;min-width:58px}
  .design-extra-grid{grid-template-columns:1fr}
 }
+
+
+/* V5: keep the desktop content clear of the fixed navigation rail */
+@media (min-width:761px){
+ .app-shell{display:block!important}
+ .sidebar{left:14px!important;width:226px!important}
+ .main-content{
+  display:block!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0 0 0 254px!important;
+  padding-left:clamp(28px,4vw,64px)!important;
+  padding-right:clamp(28px,4vw,64px)!important;
+ }
+}
