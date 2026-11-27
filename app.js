@@ -58,7 +58,10 @@ async function sendToAI(textOverride){
   chatHistory.push({role:'model',text:'Не удалось получить ответ: '+msg});renderChat();toast('Ошибка AI-запроса');
  }finally{send.disabled=false;send.textContent='↑';}
 }
-if(aiPrefs.saveHistory){const stored=JSON.parse(localStorage.getItem('vortex-chat')||'[]');if(Array.isArray(stored))chatHistory.push(...stored.filter(m=>['user','model'].includes(m.role)&&typeof m.text==='string').slice(-30))}catch(e){}
+const aiPrefDefaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true,notificationPreview:true};
+function readAIPrefs(){try{return {...aiPrefDefaults,...JSON.parse(localStorage.getItem('vortex-ai-prefs')||'{}')}}catch(e){return {...aiPrefDefaults}}}
+let aiPrefs=readAIPrefs();
+try{if(aiPrefs.saveHistory){const stored=JSON.parse(localStorage.getItem('vortex-chat')||'[]');if(Array.isArray(stored))chatHistory.push(...stored.filter(m=>['user','model'].includes(m.role)&&typeof m.text==='string').slice(-30))}}catch(e){}
 renderChat();
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendToAI()});
 $('#attachImageBtn').addEventListener('click',()=>$('#chatImageInput').click());
