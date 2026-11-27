@@ -182,7 +182,6 @@ body{zoom:var(--ui-scale,1);background:radial-gradient(ellipse at 68% -12%,rgba(
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 75%,white);outline-offset:3px}
 @media(max-width:1050px){.main-content{padding-left:28px;padding-right:28px}.orb-wrap{transform:scale(.9)}}
 @media(max-width:760px){
- body{zoom:1}
  .main-content{padding:0 17px 94px}
  .topbar{height:70px}
  .welcome-row{min-height:210px;padding:27px 0 14px}
