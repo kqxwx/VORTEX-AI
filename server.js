@@ -96,10 +96,11 @@ async function callOpenAI(model, messages, image) {
 async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
-  if (origin) {
-    try { if (new URL(origin).host !== req.headers.host) return send(res,403,{error:"Cross-origin request blocked"}); }
-    catch { return send(res,403,{error:"Invalid origin"}); }
-  }
+  const allowedOrigins = new Set([
+    "https://kqxwx.github.io",
+    "https://vortex-ai-production-202dd523.up.railway.app"
+  ]);
+  if (origin && !allowedOrigins.has(origin)) return send(res,403,{error:"Cross-origin request blocked"});
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
@@ -145,6 +146,22 @@ async function chat(req, res) {
   return send(res,lastError?.status === 429 ? 429 : 502,{error:"Сейчас перегружены все доступные модели Gemini. Попробуй выбрать ChatGPT или повторить позже."});
 }
 const server = http.createServer(async (req,res) => {
+  const origin = req.headers.origin;
+  const allowedOrigins = new Set([
+    "https://kqxwx.github.io",
+    "https://vortex-ai-production-202dd523.up.railway.app"
+  ]);
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin",origin);
+    res.setHeader("Vary","Origin");
+    res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers","Content-Type");
+  }
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) return send(res,403,{error:"Cross-origin request blocked"});
+    res.writeHead(204);
+    return res.end();
+  }
   const pathname = new URL(req.url,"http://localhost").pathname;
   if (pathname === "/api/chat") return chat(req,res);
   if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),providers:["gemini","openai"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS]});
