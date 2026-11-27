@@ -321,3 +321,99 @@ footer{color:#536174}
 .settings-panel .primary-action{padding:11px 15px}
 @media(max-width:850px){.settings-layout{grid-template-columns:1fr}.settings-layout .theme-panel{grid-column:auto}}
 @media(max-width:560px){.settings-panel{padding:16px}.setting-row{gap:10px}.setting-select{max-width:48%;min-width:115px}.settings-actions-wrap>*{flex:1 1 100%}}
+
+
+/* VORTEX soft-motion + bubble glass design system */
+:root{
+ --vortex-radius:28px;
+ --vortex-speed:1s;
+ --vortex-bubble:.7;
+ --vortex-ease:cubic-bezier(.22,1,.36,1);
+ --vortex-surface:rgba(22,27,48,calc(.58 + var(--vortex-bubble)*.18));
+}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{overflow-x:hidden}
+button,a,input,textarea,select,.tool-card,.panel,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.model-picker,.nav-item,.icon-button,.chat-bubble,.composer,.task-item,.dashboard-row,.theme-preset,.status-card,.profile-mini{
+ transition:
+  background-color .42s var(--vortex-ease),
+  border-color .42s var(--vortex-ease),
+  box-shadow .55s var(--vortex-ease),
+  color .32s ease,
+  border-radius .5s var(--vortex-ease),
+  transform .55s var(--vortex-ease),
+  opacity .4s ease,
+  filter .5s ease;
+}
+button:active,.tool-card:active,.nav-item:active{transform:scale(.975)}
+:where(button,a,input,textarea,select):focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 78%,white);outline-offset:3px}
+.app-shell{isolation:isolate}
+.ambient{filter:blur(90px);opacity:calc(.12 + var(--vortex-bubble)*.12);animation:vortexFloat calc(13s * (100 / max(60,var(--vortex-speed,1s)))) ease-in-out infinite alternate}
+.ambient-b{animation-delay:-6s}
+@keyframes vortexFloat{0%{transform:translate3d(-2%,0,0) scale(.96)}100%{transform:translate3d(3%,2%,0) scale(1.08)}}
+.sidebar,.topbar,.panel,.tool-card,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.status-card,.profile-mini,.model-picker,.composer,.chat-attachment,.task-item,.dashboard-row,.theme-preset,.translation-output,.file-result,.system-info{
+ border-radius:var(--vortex-radius)!important;
+}
+.sidebar,.topbar,.panel,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.status-card,.profile-mini,.model-picker,.composer,.translation-output,.file-result{
+ background-color:var(--vortex-surface);
+ backdrop-filter:blur(calc(8px + var(--vortex-bubble)*18px));
+ -webkit-backdrop-filter:blur(calc(8px + var(--vortex-bubble)*18px));
+}
+.tool-card,.module-card,.settings-panel,.panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel{
+ border:1px solid color-mix(in srgb,var(--accent) calc(7% + var(--vortex-bubble)*10%),rgba(255,255,255,.1));
+ box-shadow:0 12px 40px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,calc(.025 + var(--vortex-bubble)*.045));
+}
+.tool-card:hover,.module-card:hover,.theme-preset:hover,.dashboard-row:hover{
+ transform:translateY(-3px);
+ border-color:color-mix(in srgb,var(--accent) 48%,transparent);
+ box-shadow:0 18px 48px rgba(0,0,0,.23),0 0 28px color-mix(in srgb,var(--accent) calc(var(--glow)*18%),transparent);
+}
+.nav-item{border-radius:calc(var(--vortex-radius)*.58)!important}
+.nav-item:hover{transform:translateX(3px);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.icon-button,.top-avatar,.avatar,.tool-icon,.composer-tool,.composer button[type=submit],.empty-orb,.orb-core{
+ border-radius:calc(var(--vortex-radius)*.72)!important;
+}
+.chat-messages{scroll-behavior:smooth;scrollbar-width:thin}
+.chat-message{animation:vortexMessage .58s var(--vortex-ease) both;transform-origin:bottom}
+.chat-message.user{transform-origin:bottom right}
+.chat-message.model{transform-origin:bottom left}
+@keyframes vortexMessage{from{opacity:0;transform:translateY(12px) scale(.975);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.chat-bubble{
+ border-radius:calc(var(--vortex-radius)*.72)!important;
+ padding:15px 18px;
+ line-height:1.75;
+ box-shadow:0 8px 26px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.055);
+}
+.chat-message.user .chat-bubble{border-bottom-right-radius:9px!important}
+.chat-message.model .chat-bubble{border-bottom-left-radius:9px!important}
+.chat-bubble.typing{animation:vortexPulse 1.8s ease-in-out infinite}
+@keyframes vortexPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.composer{padding:9px;border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line));box-shadow:0 12px 36px rgba(0,0,0,.22),0 0 25px color-mix(in srgb,var(--accent) calc(var(--glow)*12%),transparent)}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 68%,white);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent),0 14px 42px rgba(0,0,0,.25)}
+.composer input,.setting-row input,.setting-select,.setting-stack textarea,.task-form input,.translator-panel textarea{
+ border-radius:calc(var(--vortex-radius)*.48)!important;
+}
+.primary-action,.outline-action,.reset-action,.task-form button,.upload-button,.suggestions button,.settings-actions-wrap button{
+ border-radius:999px!important;
+ padding-inline:17px;
+}
+.theme-preset,.dashboard-row,.setting-row,.toggle-row,.setting-stack{
+ border-radius:calc(var(--vortex-radius)*.55)!important;
+}
+.range-control input[type=range],.toggle-row input[type=checkbox],.dashboard-row input[type=checkbox]{accent-color:var(--accent)}
+.range-control input[type=range]{cursor:pointer}
+.settings-layout{gap:16px}
+.settings-panel{padding:clamp(16px,2.4vw,25px)}
+.settings-section-head{align-items:flex-start}
+.settings-chip,.language-pill,.settings-panel .setting-value{border-radius:999px}
+.section-heading,.page-intro,.welcome-row{animation:vortexIntro .7s var(--vortex-ease) both}
+@keyframes vortexIntro{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.view.active{animation:vortexView .55s var(--vortex-ease) both}
+@keyframes vortexView{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast{border-radius:999px!important;backdrop-filter:blur(18px);box-shadow:0 12px 36px rgba(0,0,0,.3)}
+.no-motion *, .no-motion *::before,.no-motion *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chat-message,.view.active,.page-intro,.welcome-row{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:760px){
+ .sidebar,.topbar,.panel,.tool-card,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.composer{border-radius:calc(var(--vortex-radius)*.78)!important}
+ .settings-layout{gap:12px}
+ .chat-bubble{padding:12px 14px}
+}
