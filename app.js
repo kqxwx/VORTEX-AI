@@ -40,7 +40,7 @@ function renderChat(){
 async function sendToAI(textOverride){
  const input=$('#chatInput');const text=(textOverride??input.value).trim();
  if(!text&&!attachedImage){toast('Напиши вопрос или прикрепи фото');return}
- if(text){chatHistory.push({role:'user',text});input.value=''}
+ if(text||attachedImage){chatHistory.push({role:'user',text:text||'Проанализируй это изображение.'});input.value=''}
  const image=attachedImage;attachedImage=null;$('#chatAttachmentLabel').hidden=true;$('#chatAttachmentLabel').textContent='';
  renderChat();
  const send=$('#chatForm button[type="submit"]');send.disabled=true;send.textContent='…';
