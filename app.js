@@ -13,9 +13,10 @@ $('#nameInput').value=savedName;
 $('#platformValue').textContent=tg?'Telegram Mini App':'Web preview';
 $('#todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date());
 const modelSelector=$('#modelSelector');
-const savedModel=localStorage.getItem('vortex-model')||'gemini-3.8-flash';
+const legacyModel=localStorage.getItem('vortex-model')||'gemini:gemini-3.5-flash-lite';
+const savedModel=legacyModel.startsWith('gemini:')||legacyModel.startsWith('openai:')?legacyModel:('gemini:'+legacyModel);
 if(modelSelector){
-  modelSelector.value=[...modelSelector.options].some(o=>o.value===savedModel)?savedModel:'gemini-3.8-flash';
+  modelSelector.value=[...modelSelector.options].some(o=>o.value===savedModel)?savedModel:'gemini:gemini-3.5-flash-lite';
   modelSelector.addEventListener('change',()=>{
     localStorage.setItem('vortex-model',modelSelector.value);
     const option=modelSelector.selectedOptions[0];
@@ -48,7 +49,7 @@ async function sendToAI(textOverride){
  try{
   let imagePayload=null;
   if(image){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(image)});imagePayload={mimeType:image.type,data:String(dataUrl).split(',')[1]}}
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini-3.8-flash',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload})});
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini:gemini-3.5-flash-lite',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||('Сервер ответил '+response.status));
   const answer=String(payload.text||'Модель вернула пустой ответ').trim();chatHistory.push({role:'model',text:answer});localStorage.setItem('vortex-chat',JSON.stringify(chatHistory.slice(-30)));renderChat();
