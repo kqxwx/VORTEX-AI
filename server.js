@@ -215,12 +215,31 @@ const server = http.createServer(async (req,res) => {
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_API = TELEGRAM_TOKEN ? "https://api.telegram.org/bot" + TELEGRAM_TOKEN : null;
 const telegramOffsets = new Map();
+const telegramMemoryFile = path.join(process.env.DATA_DIR || "/data", "telegram-memory.json");
 const telegramHistories = new Map();
 const telegramModes = new Map();
+function loadTelegramMemory() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(telegramMemoryFile, "utf8"));
+    for (const [chatId, history] of Object.entries(saved)) if (Array.isArray(history)) telegramHistories.set(chatId, history.slice(-50));
+    console.log("Telegram memory loaded for " + telegramHistories.size + " chats");
+  } catch (error) { if (error.code !== "ENOENT") console.error("Telegram memory load failed:", error.message); }
+}
+function saveTelegramMemory() {
+  try {
+    fs.mkdirSync(path.dirname(telegramMemoryFile), {recursive:true});
+    const snapshot = Object.fromEntries([...telegramHistories.entries()].map(([id, history]) => [id, history.slice(-50)]));
+    const temp = telegramMemoryFile + ".tmp";
+    fs.writeFileSync(temp, JSON.stringify(snapshot), {mode:0o600});
+    fs.renameSync(temp, telegramMemoryFile);
+  } catch (error) { console.error("Telegram memory save failed:", error.message); }
+}
+loadTelegramMemory();
 const BOT_SYSTEM_PROMPT = [
   "Ты VORTEX AI — дружелюбный, умный и естественный русскоязычный помощник в личном чате Telegram.",
   "Веди себя как живой полезный собеседник: отвечай на приветствия и короткие сообщения коротко, тепло и по-человечески.",
   "КРИТИЧЕСКИ ВАЖНО: никогда не выдавай программный код, JSON, команды терминала или технические дампы в ответ на обычное приветствие, small talk или бытовой вопрос.",
+  "ПРАВИЛА БЕЗОПАСНОСТИ: не создавай порнографические или откровенно сексуальные игры/приложения и не участвуй в сексуализированных ролевых отыгрышах, фетиш-образах или эротических диалогах. Вежливо откажи и предложи безопасную альтернативу. Запрет не распространяется на обычную готику, аниме, кошачьих персонажей, цундере и несексуальный ролевой отыгрыш.",
   "ПРАВИЛА БЕЗОПАСНОСТИ ДЛЯ КОДА: не создавай игры, приложения, сайты, ботов, сценарии или другой код, предназначенные для порнографии, откровенного сексуального контента, сексуальных симуляторов или эротических игр. В таких запросах вежливо откажи и предложи безопасную неоткровенную альтернативу. Никогда не создавай сексуальный контент с несовершеннолетними или сексуальное насилие. Не блокируй обычные несексуальные игры, романтику без откровенных сцен, медицинское или образовательное обсуждение темы.",
   "Пиши код только если пользователь явно просит написать, объяснить, проверить или исправить программу/скрипт/сайт/бота либо задаёт конкретную техническую задачу.",
   "Если запрос неоднозначный — сначала уточни, что именно нужно, вместо того чтобы придумывать код.",
@@ -256,8 +275,10 @@ function isDisallowedSexualCodeRequest(text) {
   const value = String(text || "").toLowerCase();
   const asksForCreation = /\b(make|create|build|write|code|develop|program|generate|сделай|создай|напиши|разработай|сгенерируй|запрограммируй|игр\w*|game)\b/i.test(value);
   const explicitSexual = /\b(porn|pornographic|hentai|sex game|adult game|erotic game|sex simulator|nsfw game|xxx game|порно|порнограф\w*|хентай|секс-игр\w*|эротическ\w* игр\w*|игр\w* про секс|симулятор секса|секс-симулятор|откровенн\w* сексуальн\w* игр\w*)\b/i.test(value);
-  const minorSexual = /(underage|minor|child|дет\w*|несовершеннолетн\w*).{0,50}(sex|sexual|эрот|секс|порно)|(sex|sexual|эрот|секс|порно).{0,50}(underage|minor|child|дет\w*|несовершеннолетн\w*)/i.test(value);
-  return minorSexual || (asksForCreation && explicitSexual);
+  const minorSexual = /(underage|minor|child|дет\w*|несовершеннолетн\w*).{0,70}(sex|sexual|эрот|секс|порно)|(sex|sexual|эрот|секс|порно).{0,70}(underage|minor|child|дет\w*|несовершеннолетн\w*)/i.test(value);
+  const roleplay = /\b(roleplay|role-play|pretend|act as|отыгрывай|отыграй|играй роль|будь моей|будь моим|представься|изображай|стань)\b/i.test(value);
+  const sexualizedRole = /(4\s*размер|четверт\w* размер|огромн\w* груд\w*|больш\w* груд\w*|секс\w*|эрот\w*|порно|сиськ\w*|обнаж\w*|возбуд\w*|сексуальн\w*|груд\w*.{0,30}(эрот|секс|размер)|sexual|boobs?|breasts?|busty|nude|naked|horny|fetish|explicit|nsfw)/i.test(value);
+  return minorSexual || (asksForCreation && explicitSexual) || (roleplay && sexualizedRole);
 }
 
 async function telegramAnswer(chatId, userText, mode = "chat") {
@@ -291,6 +312,7 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
     if (!answer) throw new Error("Сейчас AI перегружен. Попробуй ещё раз чуть позже.");
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
+    saveTelegramMemory();
     await telegramSend(chatId,answer);
   } catch (error) {
     console.error("Telegram AI reply failed:",error.message);
@@ -326,7 +348,8 @@ async function telegramHandleUpdate(update) {
     }
     if (name === "clear" || name === "reset") {
       telegramHistories.delete(String(chatId));
-      await telegramSend(chatId,"Контекст переписки очищен. Начнём заново 🙂");
+      saveTelegramMemory();
+      await telegramSend(chatId,"История и сохранённая память этого чата удалены.");
       return;
     }
     if (modes[name]) {
