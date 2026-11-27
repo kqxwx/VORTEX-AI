@@ -10,7 +10,7 @@ const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
-const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),days:new Map()};
+const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),panelSessions:new Set(),days:new Map()};
 function dayKey(){return new Date().toISOString().slice(0,10)}
 function dayStats(){const key=dayKey();if(!analytics.days.has(key))analytics.days.set(key,{botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set()});return analytics.days.get(key)}
 function recordBotStart(userId){const id=String(userId);analytics.botStarts++;analytics.botUsers.add(id);const day=dayStats();day.botStarts++;day.botUsers.add(id)}
@@ -187,7 +187,7 @@ const server = http.createServer(async (req,res) => {
     let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Invalid request"})}
     const user=verifyTelegramInitData(body.initData);
     if(!user)return send(res,401,{error:"Telegram session is not verified"});
-    if(body.event==="panel_open")recordPanelOpen(user.id);
+    if(body.event==="panel_open"){const session=crypto.createHash("sha256").update(body.initData).digest("hex");if(!analytics.panelSessions.has(session)){analytics.panelSessions.add(session);recordPanelOpen(user.id);if(analytics.panelSessions.size>50000)analytics.panelSessions.clear()}}
     return send(res,200,{ok:true,admin:String(user.username||"").toLowerCase()==="paxexe"});
   }
   if (pathname === "/api/admin/stats") {
