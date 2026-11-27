@@ -417,3 +417,52 @@ button:active,.tool-card:active,.nav-item:active{transform:scale(.975)}
  .settings-layout{gap:12px}
  .chat-bubble{padding:12px 14px}
 }
+
+
+/* Desktop sidebar anchoring: fixed visual rail, independently scrollable nav */
+@media(min-width:761px){
+ .app-shell{align-items:flex-start;min-height:100vh;min-height:100dvh}
+ .sidebar{
+  position:sticky!important;top:0!important;align-self:flex-start;
+  width:248px;min-width:248px;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;
+  overflow:hidden;box-sizing:border-box;flex:0 0 248px;
+  padding:22px 16px 28px!important;
+  display:flex;flex-direction:column;gap:0;
+  border-radius:0!important;
+  z-index:20;
+ }
+ .sidebar .brand{flex:0 0 auto;padding:0 10px 24px!important}
+ .sidebar .side-label{flex:0 0 auto;padding:0 11px 10px}
+ .sidebar .nav-list{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  align-content:start;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(151,133,255,.28) transparent;
+  padding:2px 3px 14px 0;
+ }
+ .sidebar .nav-list::-webkit-scrollbar{width:4px}
+ .sidebar .nav-list::-webkit-scrollbar-thumb{background:rgba(151,133,255,.25);border-radius:8px}
+ .sidebar .nav-item{flex:0 0 auto;min-height:42px;padding:10px 12px}
+ .sidebar .sidebar-bottom{flex:0 0 auto;margin-top:auto;padding-top:8px;padding-bottom:0}
+ .sidebar .status-card{margin:8px 3px 12px;padding:11px 10px}
+ .sidebar .sidebar-bottom>[data-view="settings"]{margin-bottom:5px}
+ .sidebar .profile-mini{margin-top:8px;padding:12px 5px 0}
+ .main-content{min-width:0;flex:1 1 auto;width:calc(100% - 248px)}
+}
+@media(max-height:700px) and (min-width:761px){
+ .sidebar{padding-top:14px!important;padding-bottom:16px!important}
+ .sidebar .brand{padding-bottom:15px!important}
+ .sidebar .nav-list{gap:2px}
+ .sidebar .nav-item{min-height:36px;padding-top:8px;padding-bottom:8px}
+ .sidebar .status-card{margin-top:5px;margin-bottom:7px;padding:8px}
+ .sidebar .profile-mini{padding-top:8px}
+}
+@media(max-width:760px){.sidebar{display:none!important}.main-content{width:100%;min-width:0}}
+/* Smoothness control and adjustable bubble/glass styling */
+:root{--vortex-duration:420ms}
+button,a,input,textarea,select,.tool-card,.panel,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.model-picker,.nav-item,.icon-button,.chat-bubble,.composer,.task-item,.dashboard-row,.theme-preset,.status-card,.profile-mini{
+ transition-duration:var(--vortex-duration),var(--vortex-duration),var(--vortex-duration),.32s,.5s,.5s,.4s,.5s!important;
+}
+.sidebar,.topbar,.panel,.tool-card,.module-card,.settings-panel,.workspace-panel,.planner-panel,.translator-panel,.upload-panel,.status-card,.profile-mini,.model-picker,.composer,.chat-attachment,.task-item,.dashboard-row,.theme-preset,.translation-output,.file-result,.system-info{
+ border-radius:var(--vortex-radius)!important;
+}
+.sidebar .nav-item{border-radius:calc(var(--vortex-radius)*.52)!important}
