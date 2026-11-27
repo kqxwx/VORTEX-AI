@@ -41,7 +41,21 @@
     <main class="main-content">
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-symbol"><i></i><i></i><i></i></span><b>VORTEX<span>AI</span></b></div>
-        <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">Обзор</b></div>
+        <div class="topbar-left">
+          <label class="model-picker" for="modelSelector"><span class="model-picker-icon">✳</span><span class="model-picker-copy"><small>AI ENGINE</small><select id="modelSelector" aria-label="Выбрать AI-движок">
+            <optgroup label="Google Gemini">
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash · быстрый</option>
+              <option value="gemini-3.1-pro">Gemini 3.1 Pro · мощный</option>
+              <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite · лёгкий</option>
+            </optgroup>
+            <optgroup label="OpenAI">
+              <option value="gpt-6.2-sol">GPT-6.2 Sol · универсальный</option>
+              <option value="gpt-6-luna">GPT-6 Luna · экономичный</option>
+              <option value="gpt-6.2-astra">GPT-6.2 Astra · сложные задачи</option>
+            </optgroup>
+          </select></span><span class="model-picker-chevron">⌄</span></label>
+          <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">Обзор</b></div>
+        </div>
         <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления">♧<em></em></button><button class="top-avatar github-avatar" id="topAvatar" aria-label="GitHub avatar">V</button></div>
       </header>
 
