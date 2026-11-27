@@ -215,26 +215,85 @@ const server = http.createServer(async (req,res) => {
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_API = TELEGRAM_TOKEN ? "https://api.telegram.org/bot" + TELEGRAM_TOKEN : null;
 const telegramOffsets = new Map();
-const telegramMemoryFile = path.join(process.env.DATA_DIR || "/data", "telegram-memory.json");
+const telegramMemoryFile = path.join(process.env.DATA_DIR || "/tmp", "telegram-memory.json");
+const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const hasSupabaseMemory = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const telegramHistories = new Map();
 const telegramModes = new Map();
-function loadTelegramMemory() {
+
+function localMemorySnapshot() {
+  return Object.fromEntries([...telegramHistories.entries()].map(([id, history]) => [id, history.slice(-50)]));
+}
+function loadLocalTelegramMemory() {
   try {
     const saved = JSON.parse(fs.readFileSync(telegramMemoryFile, "utf8"));
     for (const [chatId, history] of Object.entries(saved)) if (Array.isArray(history)) telegramHistories.set(chatId, history.slice(-50));
-    console.log("Telegram memory loaded for " + telegramHistories.size + " chats");
-  } catch (error) { if (error.code !== "ENOENT") console.error("Telegram memory load failed:", error.message); }
+    console.log("Telegram local fallback memory loaded for " + telegramHistories.size + " chats");
+  } catch (error) { if (error.code !== "ENOENT") console.error("Telegram local memory load failed:", error.message); }
 }
-function saveTelegramMemory() {
+function saveLocalTelegramMemory() {
   try {
     fs.mkdirSync(path.dirname(telegramMemoryFile), {recursive:true});
-    const snapshot = Object.fromEntries([...telegramHistories.entries()].map(([id, history]) => [id, history.slice(-50)]));
     const temp = telegramMemoryFile + ".tmp";
-    fs.writeFileSync(temp, JSON.stringify(snapshot), {mode:0o600});
+    fs.writeFileSync(temp, JSON.stringify(localMemorySnapshot()), {mode:0o600});
     fs.renameSync(temp, telegramMemoryFile);
-  } catch (error) { console.error("Telegram memory save failed:", error.message); }
+  } catch (error) { console.error("Telegram local memory save failed:", error.message); }
 }
-loadTelegramMemory();
+async function loadTelegramMemory() {
+  if (!hasSupabaseMemory) {
+    console.warn("Persistent Telegram memory is not configured; using temporary local storage.");
+    loadLocalTelegramMemory();
+    return;
+  }
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?select=chat_id,history", {
+      headers: {apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY}
+    });
+    if (!response.ok) throw new Error("Supabase read failed with HTTP " + response.status);
+    const rows = await response.json();
+    for (const row of rows) if (row && row.chat_id && Array.isArray(row.history)) telegramHistories.set(String(row.chat_id),row.history.slice(-50));
+    console.log("Persistent Telegram memory loaded from Supabase for " + telegramHistories.size + " chats");
+  } catch (error) {
+    console.error("Supabase memory load failed:",error.message);
+    loadLocalTelegramMemory();
+  }
+}
+async function saveTelegramMemory(chatId) {
+  const key = String(chatId);
+  const history = telegramHistories.get(key) || [];
+  if (hasSupabaseMemory) {
+    try {
+      const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?on_conflict=chat_id", {
+        method:"POST",
+        headers:{
+          apikey:SUPABASE_SERVICE_ROLE_KEY,
+          Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY,
+          "Content-Type":"application/json",
+          Prefer:"resolution=merge-duplicates,return=minimal"
+        },
+        body:JSON.stringify({chat_id:key,history:history.slice(-50),updated_at:new Date().toISOString()})
+      });
+      if (!response.ok) throw new Error("Supabase write failed with HTTP " + response.status);
+      return;
+    } catch (error) { console.error("Supabase memory save failed:",error.message); }
+  }
+  saveLocalTelegramMemory();
+}
+async function deleteTelegramMemory(chatId) {
+  const key = String(chatId);
+  if (hasSupabaseMemory) {
+    try {
+      const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?chat_id=eq." + encodeURIComponent(key), {
+        method:"DELETE",
+        headers:{apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY}
+      });
+      if (!response.ok) throw new Error("Supabase delete failed with HTTP " + response.status);
+      return;
+    } catch (error) { console.error("Supabase memory delete failed:",error.message); }
+  }
+  saveLocalTelegramMemory();
+}
 const BOT_SYSTEM_PROMPT = [
   "Ты VORTEX AI — дружелюбный, умный и естественный русскоязычный помощник в личном чате Telegram.",
   "Веди себя как живой полезный собеседник: отвечай на приветствия и короткие сообщения коротко, тепло и по-человечески.",
@@ -313,7 +372,7 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
     if (!answer) throw new Error("Сейчас AI перегружен. Попробуй ещё раз чуть позже.");
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
-    saveTelegramMemory();
+    await saveTelegramMemory(key);
     await telegramSend(chatId,answer);
   } catch (error) {
     console.error("Telegram AI reply failed:",error.message);
@@ -349,7 +408,7 @@ async function telegramHandleUpdate(update) {
     }
     if (name === "clear" || name === "reset") {
       telegramHistories.delete(String(chatId));
-      saveTelegramMemory();
+      await deleteTelegramMemory(chatId);
       await telegramSend(chatId,"История и сохранённая память этого чата удалены.");
       return;
     }
@@ -416,4 +475,4 @@ async function startTelegramBot() {
 }
 
 server.listen(PORT,"0.0.0.0",() => console.log("VORTEX AI listening on " + PORT));
-startTelegramBot();
+loadTelegramMemory().finally(() => startTelegramBot());
