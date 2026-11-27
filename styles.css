@@ -688,3 +688,7 @@ body.high-contrast .setting-row small,body.high-contrast .page-intro p,body.high
 .design-extra-grid .toggle-row{padding:13px 0}
 .theme-panel .setting-select{max-width:48%;min-width:125px}
 @media(max-width:760px){.settings-panel{max-width:none}.theme-panel .setting-select{max-width:50%;min-width:120px}.design-extra-grid{gap:2px}}
+
+body .tool-card{padding:calc(21px * var(--vortex-density)) calc(22px * var(--vortex-density))}
+body .panel,body .module-card,body .settings-panel,body .workspace-panel,body .planner-panel,body .translator-panel,body .upload-panel{padding:calc(22px * var(--vortex-density))}
+body .tool-grid,body .bottom-grid,body .module-grid,body .settings-layout{gap:calc(14px * var(--vortex-density))}
