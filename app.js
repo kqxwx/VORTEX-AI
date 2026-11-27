@@ -26,10 +26,10 @@ if(modelSelector){
 let toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
 const titles={home:'Обзор',assistant:'AI Ассистент',study:'Обучение',planner:'Планировщик',translate:'Переводчик',documents:'Документы',play:'Развлечения',settings:'Настройки'};
-function navigate(view){if(!titles[view])return;if(view==='settings'&&typeof showSettingsTab==='function')showSettingsTab('design');$$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));$$$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));$('#crumbCurrent').textContent=titles[view];window.scrollTo({top:0,behavior:'smooth'});if(tg)tg.BackButton[view==='home'?'hide':'show']()}
+function navigate(view){if(!titles[view])return;if(view==='settings'&&typeof showSettingsTab==='function')showSettingsTab('design');$$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));$('#crumbCurrent').textContent=titles[view];window.scrollTo({top:0,behavior:'smooth'});if(tg)tg.BackButton[view==='home'?'hide':'show']()}
 document.addEventListener('click',e=>{const target=e.target.closest('[data-view]');if(target){e.preventDefault();navigate(target.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
-$$$('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('#chatInput').value=b.dataset.prompt;$('#chatInput').focus()}));
+$('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{$('#chatInput').value=b.dataset.prompt;$('#chatInput').focus()}));
 const chatHistory=[];
 let attachedImage=null;
 function renderChat(){
@@ -102,8 +102,8 @@ let timer=1500,interval=null;function showTimer(){const m=String(Math.floor(time
 $('#timerBtn').addEventListener('click',()=>{if(interval){clearInterval(interval);interval=null;$('#timerBtn').textContent='Продолжить';showTimer();return}if(timer===0)timer=1500;interval=setInterval(()=>{timer--;showTimer();if(timer<=0){clearInterval(interval);interval=null;$('#timerBtn').textContent='Начать заново';toast('Фокус-сессия завершена!')}},1000);$('#timerBtn').textContent='Пауза';showTimer()});
 
 const themePresets={vortex:{accent:'#9b7bff',secondary:'#5be3f5',background:'#070914'},ocean:{accent:'#168dff',secondary:'#4df2d2',background:'#06111b'},matrix:{accent:'#52d66b',secondary:'#c1ff55',background:'#07120c'},sunset:{accent:'#ff6eaa',secondary:'#ffb05e',background:'#160b17'},crimson:{accent:'#ff526f',secondary:'#ff9b73',background:'#16090e'},mono:{accent:'#c4c9d8',secondary:'#f4f5ff',background:'#0b0d12'},aurora:{accent:'#45e3b2',secondary:'#8878ff',background:'#07131a'},cyber:{accent:'#00e5ff',secondary:'#ff42d0',background:'#090817'},emerald:{accent:'#00b889',secondary:'#a8ef70',background:'#06140f'},rose:{accent:'#ff7fae',secondary:'#bd8bff',background:'#170d19'},amber:{accent:'#ffad42',secondary:'#ffe18a',background:'#171008'},graphite:{accent:'#8794a8',secondary:'#d6dde8',background:'#0d1118'}};
-const themeDefaults={theme:'vortex',accent:'#9b7bff',secondary:'#5be3f5',background:'#070914',glow:42,glass:48,scale:100,motion:true,round:20,speed:100,bubble:38,surface:'glass',font:'manrope',density:100,contrast:35,ambient:true,highContrast:false,designVersion:2};
-function readTheme(){try{const saved=JSON.parse(localStorage.getItem('vortex-theme')||'{}');const migrated={...themeDefaults,...saved};if(!saved.designVersion||saved.designVersion<2){migrated.round=20;migrated.bubble=38;migrated.glass=48;migrated.designVersion=2;localStorage.setItem('vortex-theme',JSON.stringify(migrated))}return migrated}catch(e){return {...themeDefaults}}}
+const themeDefaults={theme:'vortex',accent:'#9b7bff',secondary:'#5be3f5',background:'#090d16',glow:18,glass:10,scale:100,motion:true,round:10,speed:100,bubble:10,surface:'solid',font:'manrope',density:92,contrast:48,ambient:false,highContrast:false,designVersion:3};
+function readTheme(){try{const saved=JSON.parse(localStorage.getItem('vortex-theme')||'{}');const migrated={...themeDefaults,...saved};if(!saved.designVersion||saved.designVersion<3){migrated.round=10;migrated.bubble=10;migrated.glass=10;migrated.surface='solid';migrated.density=92;migrated.ambient=false;migrated.background='#090d16';migrated.designVersion=3;localStorage.setItem('vortex-theme',JSON.stringify(migrated))}return migrated}catch(e){return {...themeDefaults}}}
 let themeState=readTheme();
 function applyTheme(s){
  const root=document.documentElement,body=document.body;
@@ -127,7 +127,7 @@ function applyTheme(s){
  $$('.theme-preset').forEach(b=>b.classList.toggle('selected',b.dataset.theme===s.theme));
  if(tg){try{tg.setHeaderColor(s.background);tg.setBackgroundColor(s.background);tg.expand()}catch(e){}}
 }
-function collectTheme(){return {theme:themeState.theme,accent:$('#accentColor').value,secondary:$('#secondaryColor').value,background:$('#backgroundColor').value,glow:Number($('#glowRange').value),glass:Number($('#glassRange').value),scale:Number($('#scaleRange').value),motion:$('#motionToggle').checked,round:Number($('#roundRange').value),speed:Number($('#speedRange').value),bubble:Number($('#bubbleRange').value),surface:$('#surfaceStyle').value,font:$('#fontStyle').value,density:Number($('#densityRange').value),contrast:Number($('#contrastRange').value),ambient:$('#ambientToggle').checked,highContrast:$('#contrastToggle').checked,designVersion:2}}
+function collectTheme(){return {theme:themeState.theme,accent:$('#accentColor').value,secondary:$('#secondaryColor').value,background:$('#backgroundColor').value,glow:Number($('#glowRange').value),glass:Number($('#glassRange').value),scale:Number($('#scaleRange').value),motion:$('#motionToggle').checked,round:Number($('#roundRange').value),speed:Number($('#speedRange').value),bubble:Number($('#bubbleRange').value),surface:$('#surfaceStyle').value,font:$('#fontStyle').value,density:Number($('#densityRange').value),contrast:Number($('#contrastRange').value),ambient:$('#ambientToggle').checked,highContrast:$('#contrastToggle').checked,designVersion:3}}
 function previewTheme(){themeState=collectTheme();applyTheme(themeState)}
 /* Dedicated settings navigation runs on load, not inside a theme click handler. */
 const settingsTabs=$$('.settings-tab'),settingsPanels=$$('[data-settings-panel]');
