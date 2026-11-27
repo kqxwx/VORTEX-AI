@@ -466,3 +466,55 @@ button,a,input,textarea,select,.tool-card,.panel,.module-card,.settings-panel,.w
  border-radius:var(--vortex-radius)!important;
 }
 .sidebar .nav-item{border-radius:calc(var(--vortex-radius)*.52)!important}
+
+
+/* Fixed-feeling desktop rail, compact lower actions, polished model control */
+@media(min-width:761px){
+ .sidebar{position:sticky!important;top:0!important;height:100dvh!important;min-height:100vh;overflow:hidden!important;padding:20px 14px 18px!important}
+ .sidebar .brand{padding-bottom:18px!important}
+ .sidebar .side-label{padding-bottom:8px}
+ .sidebar .nav-list{gap:3px;padding-right:2px}
+ .sidebar .nav-item{min-height:39px;padding:8px 11px;font-size:12px}
+ .sidebar .sidebar-bottom{padding-top:5px!important}
+ .sidebar .status-card{margin:5px 2px 8px!important;padding:9px 10px!important}
+ .sidebar .sidebar-bottom>[data-view=settings]{min-height:38px;margin-bottom:4px}
+ .sidebar .profile-mini{margin-top:5px!important;padding:9px 7px 2px!important}
+ .main-content{margin:0!important;width:calc(100% - 248px)!important;max-width:none!important;padding-left:clamp(24px,4vw,54px);padding-right:clamp(24px,4vw,54px)}
+}
+.sidebar .account-link{
+ width:100%;text-align:left;color:var(--text);background:rgba(255,255,255,.025);
+ border:1px solid color-mix(in srgb,var(--accent) 15%,transparent);
+ cursor:pointer;display:flex;align-items:center;gap:10px;
+}
+.sidebar .account-link:hover{background:color-mix(in srgb,var(--accent) 11%,transparent);border-color:color-mix(in srgb,var(--accent) 38%,transparent);transform:translateY(-2px)}
+.account-copy{display:block;min-width:0;flex:1}
+.account-copy b,.account-copy small{display:block}
+.account-copy b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-copy small{font-size:9px;color:var(--muted);margin-top:3px}
+.account-link .more{font-size:15px}
+.top-actions{gap:10px}
+.top-actions .icon-button,.top-actions .top-avatar{width:38px;height:38px;border-radius:15px!important;display:grid;place-items:center}
+.top-actions .settings-shortcut{font-size:17px;color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--panel));border-color:color-mix(in srgb,var(--accent) 24%,var(--line))}
+.top-actions .settings-shortcut:hover{transform:translateY(-2px) rotate(12deg);box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 22%,transparent)}
+.top-actions .top-avatar{border-radius:50%!important;cursor:pointer}
+.model-picker{
+ min-width:min(330px,42vw);max-width:390px;min-height:54px;
+ padding:8px 13px;border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));
+ border-radius:20px!important;display:flex;align-items:center;gap:11px;
+ background:linear-gradient(135deg,rgba(25,30,53,.94),rgba(14,19,36,.88));
+ box-shadow:0 8px 26px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.model-picker:hover,.model-picker:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 9%,transparent),0 12px 30px rgba(0,0,0,.2)}
+.model-picker-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:16px}
+.model-picker-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.model-picker-copy small{font-size:8px;letter-spacing:1.6px;color:var(--muted);font-weight:800}
+.model-picker select{width:100%;min-width:0;max-width:100%;border:0;outline:0;background:transparent;color:var(--text);font:600 11px 'DM Sans',sans-serif;appearance:none;cursor:pointer;padding:0 2px 0 0}
+.model-picker select option,.model-picker select optgroup{background:#11172a;color:#f4f5ff}
+.model-picker-chevron{color:var(--accent);font-size:16px;pointer-events:none}
+@media(max-width:760px){
+ .topbar{gap:8px}.topbar-left{min-width:0;flex:1}.model-picker{min-width:0;width:min(220px,48vw);max-width:220px;min-height:44px;padding:6px 9px;gap:7px}
+ .model-picker-icon{width:27px;height:27px;flex-basis:27px}.model-picker-copy small{font-size:7px}.model-picker select{font-size:9px}
+ .top-actions{gap:6px}.top-actions .icon-button,.top-actions .top-avatar{width:33px;height:33px;border-radius:12px!important}
+ .date-label{display:none}.top-actions .settings-shortcut{display:grid}
+}
+@media(max-width:390px){.model-picker{width:154px}.model-picker select{font-size:8px}.top-actions{gap:4px}}
