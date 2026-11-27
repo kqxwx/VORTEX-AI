@@ -12,6 +12,16 @@ $('#welcomeName').textContent=savedName?'с возвращением, '+savedNam
 $('#nameInput').value=savedName;
 $('#platformValue').textContent=tg?'Telegram Mini App':'Web preview';
 $('#todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(new Date());
+const modelSelector=$('#modelSelector');
+const savedModel=localStorage.getItem('vortex-model')||'gemini-3.8-flash';
+if(modelSelector){
+  modelSelector.value=[...modelSelector.options].some(o=>o.value===savedModel)?savedModel:'gemini-3.8-flash';
+  modelSelector.addEventListener('change',()=>{
+    localStorage.setItem('vortex-model',modelSelector.value);
+    const option=modelSelector.selectedOptions[0];
+    toast('Выбран движок: '+option.textContent.trim()+' · подключение появится после настройки API');
+  });
+}
 let toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
 const titles={home:'Обзор',assistant:'AI Ассистент',study:'Обучение',planner:'Планировщик',translate:'Переводчик',documents:'Документы',play:'Развлечения',settings:'Настройки',images:'AI Изображения'};
