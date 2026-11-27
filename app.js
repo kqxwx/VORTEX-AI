@@ -35,8 +35,8 @@ let attachedImage=null;
 function escapeAIHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function formatAIMessage(value){
  const blocks=[];
- let html=escapeAIHTML(value).replace(/```([\\w-]*)\\n([\\s\\S]*?)```/g,(_,lang,code)=>{const key='@@AICODE'+blocks.length+'@@';blocks.push('<pre class="ai-code"><div class="ai-code-head"><span>'+escapeAIHTML(lang||'CODE')+'</span><button type="button" data-copy-code>Копировать код</button></div><code>'+code.replace(/\\n$/,'')+'</code></pre>');return key});
- html=html.replace(/`([^`\\n]+)`/g,'<code class="ai-inline-code">$1</code>').replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/(^|[^*])\\*([^*\\n]+)\\*/g,'$1<em>$2</em>').replace(/\\n/g,'<br>');
+ let html=escapeAIHTML(value).replace(/\x60{3}([\w-]*)\n([\s\S]*?)\x60{3}/g,(_,lang,code)=>{const key='@@AICODE'+blocks.length+'@@';blocks.push('<pre class="ai-code"><div class="ai-code-head"><span>'+escapeAIHTML(lang||'CODE')+'</span><button type="button" data-copy-code>Копировать код</button></div><code>'+code.replace(/\n$/,'')+'</code></pre>');return key});
+ html=html.replace(/\x60([^\x60\n]+)\x60/g,'<code class="ai-inline-code">$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>').replace(/\n/g,'<br>');
  blocks.forEach((block,i)=>{html=html.replace('@@AICODE'+i+'@@',block)});
  return html;
 }
@@ -82,7 +82,7 @@ function buildAIInstructions(){
   'Язык: '+aiPrefs.language+'. Стиль: '+aiPrefs.style+'. Подробность: '+aiPrefs.detail+'.',
   aiPrefs.instructions?'Пожелания пользователя: '+aiPrefs.instructions:'',
   'Если вопрос касается актуальных событий или быстро меняющихся данных, честно обозначь необходимость проверки свежих источников.'
- ].filter(Boolean).join('\\n');
+ ].filter(Boolean).join('\n');
 }
 try{if(aiPrefs.saveHistory){const stored=JSON.parse(localStorage.getItem('vortex-chat')||'[]');if(Array.isArray(stored))chatHistory.push(...stored.filter(m=>['user','model'].includes(m.role)&&typeof m.text==='string').slice(-30))}}catch(e){}
 renderChat();
