@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261127b">
+  <link rel="stylesheet" href="styles.css?v=20261127c">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -109,6 +109,14 @@
 <div class="range-control"><div><b>Скругление и «пузырьковость»</b><output id="roundValue">28 px</output></div><input id="roundRange" type="range" min="12" max="36" value="28"></div>
 <div class="range-control"><div><b>Плавность анимаций</b><output id="speedValue">100%</output></div><input id="speedRange" type="range" min="60" max="160" value="100" step="5"></div>
 <div class="range-control"><div><b>Мягкость стеклянных панелей</b><output id="bubbleValue">70%</output></div><input id="bubbleRange" type="range" min="0" max="100" value="70"></div>
+<div class="design-extra-grid">
+<label class="setting-row"><span><b>Стиль панелей</b><small>Стекло, плотные или мягкие карточки</small></span><select id="surfaceStyle" class="setting-select"><option value="glass">Liquid Glass</option><option value="solid">Плотные панели</option><option value="soft">Мягкие градиенты</option></select></label>
+<label class="setting-row"><span><b>Шрифт интерфейса</b><small>Типографика всего пространства</small></span><select id="fontStyle" class="setting-select"><option value="manrope">Manrope</option><option value="system">Системный</option><option value="space">Space Grotesk</option></select></label>
+<div class="range-control"><div><b>Плотность интерфейса</b><output id="densityValue">100%</output></div><input id="densityRange" type="range" min="80" max="120" value="100" step="5"></div>
+<div class="range-control"><div><b>Контраст границ</b><output id="contrastValue">35%</output></div><input id="contrastRange" type="range" min="0" max="100" value="35" step="5"></div>
+<label class="toggle-row"><span><b>Атмосферное свечение</b><small>Цветные световые пятна на фоне</small></span><input type="checkbox" id="ambientToggle" checked></label>
+<label class="toggle-row"><span><b>Усиленный контраст</b><small>Более чёткие границы и текст</small></span><input type="checkbox" id="contrastToggle"></label>
+</div>
 <div class="theme-actions"><button class="primary-action" id="saveTheme">Сохранить тему</button><button class="reset-action" id="resetTheme">Сбросить</button></div>
 <div class="theme-preview"><span class="preview-dot"></span><span><b>Твоя палитра активна</b><small>Предпросмотр применяется сразу</small></span><span class="preview-bars"><i></i><i></i><i></i></span></div></div><div class="settings-panel ai-settings"><div class="settings-section-head"><div><span class="eyebrow">AI BEHAVIOR</span><h2>Поведение ИИ</h2><p>Персональные инструкции применяются к новым запросам на этом устройстве.</p></div><span class="settings-chip">LOCAL</span></div>
 <label class="setting-row"><span><b>Язык ответов</b><small>Предпочитаемый язык</small></span><select id="prefLanguage" class="setting-select"><option value="Автоматически">Автоматически</option><option>Русский</option><option>English</option><option>Polski</option><option>Deutsch</option><option>Українська</option></select></label>
@@ -127,6 +135,6 @@
     <nav class="mobile-nav"><button class="active" data-view="home">⌂<small>Главная</small></button><button data-view="assistant">✳<small>AI</small></button><button data-view="planner">▦<small>План</small></button><button data-view="play">◈<small>Игры</small></button><button data-view="settings">⚙<small>Профиль</small></button></nav>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js?v=20261127b"></script>
+  <script src="app.js?v=20261127c"></script>
 </body>
 </html>
