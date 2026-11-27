@@ -655,3 +655,36 @@ button,a,input,textarea,select,.tool-card,.panel,.module-card,.settings-panel,.w
   .sidebar { display:none!important; }
   #topSettingsBtn.settings-shortcut { display:grid!important; }
 }
+
+
+/* Telegram Mini App design controls: working surface, type, density and contrast presets */
+:root{--vortex-density:1;--vortex-border:.35}
+body[data-vortex-surface="solid"] .tool-card,
+body[data-vortex-surface="solid"] .panel,
+body[data-vortex-surface="solid"] .module-card,
+body[data-vortex-surface="solid"] .settings-panel,
+body[data-vortex-surface="solid"] .workspace-panel,
+body[data-vortex-surface="solid"] .planner-panel,
+body[data-vortex-surface="solid"] .translator-panel,
+body[data-vortex-surface="solid"] .upload-panel{background:var(--panel)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-vortex-surface="soft"] .tool-card,
+body[data-vortex-surface="soft"] .panel,
+body[data-vortex-surface="soft"] .module-card,
+body[data-vortex-surface="soft"] .settings-panel,
+body[data-vortex-surface="soft"] .workspace-panel,
+body[data-vortex-surface="soft"] .planner-panel,
+body[data-vortex-surface="soft"] .translator-panel,
+body[data-vortex-surface="soft"] .upload-panel{background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 13%,var(--panel)),color-mix(in srgb,var(--accent-2) 7%,var(--bg)))!important}
+body[data-vortex-font="system"]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body[data-vortex-font="space"]{font-family:"Space Grotesk",system-ui,sans-serif!important}
+body[data-vortex-font="manrope"]{font-family:"Manrope",system-ui,sans-serif!important}
+body.no-ambient .ambient{display:none!important}
+body.high-contrast{--line:color-mix(in srgb,var(--text) 30%,transparent);--muted:#b8c0d8}
+body.high-contrast .setting-row small,body.high-contrast .page-intro p,body.high-contrast .tool-desc,body.high-contrast .module-card p{color:#c1c9df!important}
+.settings-panel .setting-row{gap:12px}
+.design-extra-grid{display:grid;gap:4px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.design-extra-grid .setting-row{padding:13px 0}
+.design-extra-grid .range-control{padding:12px 0}
+.design-extra-grid .toggle-row{padding:13px 0}
+.theme-panel .setting-select{max-width:48%;min-width:125px}
+@media(max-width:760px){.settings-panel{max-width:none}.theme-panel .setting-select{max-width:50%;min-width:120px}.design-extra-grid{gap:2px}}
