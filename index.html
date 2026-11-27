@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261127d">
+  <link rel="stylesheet" href="styles.css?v=20261127e">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -89,17 +89,23 @@
 
       <section class="view subview" id="view-play"><div class="page-intro"><span class="eyebrow">ПЕРЕЗАГРУЗКА</span><h1>Зона <span class="gradient-text">отдыха</span></h1><p>Небольшая пауза тоже часть продуктивности.</p></div><div class="module-grid"><article class="module-card game-card"><span class="tool-icon green">◈</span><h3>Генератор идей</h3><p id="ideaText">Нажми кнопку — получи случайный импульс для вдохновения.</p><button class="outline-action" id="ideaBtn">Новая идея ✦</button></article><article class="module-card game-card"><span class="tool-icon cyan">◷</span><h3>Фокус-сессия</h3><p id="timerText">25:00 · время сосредоточиться</p><button class="outline-action" id="timerBtn">Запустить таймер</button></article></div></section>
 
-      <section class="view subview" id="view-settings"><div class="page-intro"><span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1>Настройки <span class="gradient-text">профиля</span></h1><p>Настрой отображение своего пространства.</p></div><div class="settings-layout">
-<div class="settings-panel"><div class="settings-section-head"><div><span class="eyebrow">PERSONAL ID</span><h2>Профиль</h2></div><span class="settings-chip">LOCAL</span></div><label class="setting-row"><span><b>Имя профиля</b><small>Как к тебе обращаться</small></span><input id="nameInput" maxlength="24" placeholder="Твоё имя"></label><div class="setting-row"><span><b>Платформа</b><small>Режим запуска</small></span><span class="setting-value" id="platformValue">Web</span></div><button class="primary-action" id="saveProfile">Сохранить профиль</button></div>
-<div class="settings-panel layout-panel"><div class="settings-section-head"><div><span class="eyebrow">YOUR DASHBOARD</span><h2>Главный экран</h2><p>Скрывай карточки и меняй их порядок. Это влияет только на твой экран.</p></div></div><div id="dashboardEditor" class="dashboard-editor"></div></div>
-<div class="settings-panel theme-panel"><div class="settings-section-head"><div><span class="eyebrow">APPEARANCE ENGINE</span><h2>Твоя тема</h2><p>Меняй настроение VORTEX. Твои настройки сохраняются отдельно.</p></div><span class="theme-glyph">◈</span></div>
+      <section class="view subview" id="view-settings"><div class="page-intro"><span class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</span><h1>Настройки <span class="gradient-text">профиля</span></h1><p>Настрой отображение своего пространства.</p></div><div class="settings-tabs" role="tablist" aria-label="Разделы настроек"><button class="settings-tab" data-settings-tab="profile">Профиль</button><button class="settings-tab" data-settings-tab="dashboard">Главная</button><button class="settings-tab active" data-settings-tab="design">✦ Дизайн</button><button class="settings-tab" data-settings-tab="ai">ИИ</button><button class="settings-tab" data-settings-tab="system">Данные</button></div><div class="settings-layout">
+<div class="settings-panel" data-settings-panel="profile"><div class="settings-section-head"><div><span class="eyebrow">PERSONAL ID</span><h2>Профиль</h2></div><span class="settings-chip">LOCAL</span></div><label class="setting-row"><span><b>Имя профиля</b><small>Как к тебе обращаться</small></span><input id="nameInput" maxlength="24" placeholder="Твоё имя"></label><div class="setting-row"><span><b>Платформа</b><small>Режим запуска</small></span><span class="setting-value" id="platformValue">Web</span></div><button class="primary-action" id="saveProfile">Сохранить профиль</button></div>
+<div class="settings-panel layout-panel" data-settings-panel="dashboard"><div class="settings-section-head"><div><span class="eyebrow">YOUR DASHBOARD</span><h2>Главный экран</h2><p>Скрывай карточки и меняй их порядок. Это влияет только на твой экран.</p></div></div><div id="dashboardEditor" class="dashboard-editor"></div></div>
+<div class="settings-panel theme-panel active-design-panel" data-settings-panel="design"><div class="settings-section-head"><div><span class="eyebrow">APPEARANCE ENGINE</span><h2>Твоя тема</h2><p>Меняй настроение VORTEX. Твои настройки сохраняются отдельно.</p></div><span class="theme-glyph">◈</span></div>
 <div class="theme-presets">
 <button class="theme-preset selected" data-theme="vortex"><span class="preset-swatch vortex-swatch"></span><b>Vortex</b><small>Фиолетовый / синий</small></button>
 <button class="theme-preset" data-theme="ocean"><span class="preset-swatch ocean-swatch"></span><b>Ocean</b><small>Голубой / бирюза</small></button>
 <button class="theme-preset" data-theme="matrix"><span class="preset-swatch matrix-swatch"></span><b>Matrix</b><small>Неоновый зелёный</small></button>
 <button class="theme-preset" data-theme="sunset"><span class="preset-swatch sunset-swatch"></span><b>Sunset</b><small>Розовый / оранжевый</small></button>
 <button class="theme-preset" data-theme="crimson"><span class="preset-swatch crimson-swatch"></span><b>Crimson</b><small>Красный / бордо</small></button>
-<button class="theme-preset" data-theme="mono"><span class="preset-swatch mono-swatch"></span><b>Monochrome</b><small>Серый / белый</small></button></div>
+<button class="theme-preset" data-theme="mono"><span class="preset-swatch mono-swatch"></span><b>Monochrome</b><small>Серый / белый</small></button>
+<button class="theme-preset" data-theme="aurora"><span class="preset-swatch" style="background:linear-gradient(135deg,#45e3b2,#7b72ff)"></span><b>Aurora</b><small>Мятный / лиловый</small></button>
+<button class="theme-preset" data-theme="cyber"><span class="preset-swatch" style="background:linear-gradient(135deg,#00e5ff,#ff42d0)"></span><b>Cyber</b><small>Неон / фуксия</small></button>
+<button class="theme-preset" data-theme="emerald"><span class="preset-swatch" style="background:linear-gradient(135deg,#00b889,#a8ef70)"></span><b>Emerald</b><small>Изумруд / лайм</small></button>
+<button class="theme-preset" data-theme="rose"><span class="preset-swatch" style="background:linear-gradient(135deg,#ff7fae,#bd8bff)"></span><b>Rose</b><small>Розовый / сирень</small></button>
+<button class="theme-preset" data-theme="amber"><span class="preset-swatch" style="background:linear-gradient(135deg,#ffad42,#ffe18a)"></span><b>Amber</b><small>Янтарный / золото</small></button>
+<button class="theme-preset" data-theme="graphite"><span class="preset-swatch" style="background:linear-gradient(135deg,#8794a8,#d6dde8)"></span><b>Graphite</b><small>Сталь / графит</small></button></div>
 <div class="customizer-title"><b>СОБСТВЕННАЯ ПАЛИТРА</b><span>Настрой цвета вручную</span></div>
 <div class="color-controls"><label class="color-control"><span>Акцентный цвет</span><input type="color" id="accentColor" value="#9b7bff"></label><label class="color-control"><span>Второй цвет</span><input type="color" id="secondaryColor" value="#5be3f5"></label><label class="color-control"><span>Цвет фона</span><input type="color" id="backgroundColor" value="#070914"></label></div>
 <div class="range-control"><div><b>Яркость свечения</b><output id="glowValue">35%</output></div><input id="glowRange" type="range" min="0" max="100" value="35"></div>
@@ -118,23 +124,23 @@
 <label class="toggle-row"><span><b>Усиленный контраст</b><small>Более чёткие границы и текст</small></span><input type="checkbox" id="contrastToggle"></label>
 </div>
 <div class="theme-actions"><button class="primary-action" id="saveTheme">Сохранить тему</button><button class="reset-action" id="resetTheme">Сбросить</button></div>
-<div class="theme-preview"><span class="preview-dot"></span><span><b>Твоя палитра активна</b><small>Предпросмотр применяется сразу</small></span><span class="preview-bars"><i></i><i></i><i></i></span></div></div><div class="settings-panel ai-settings"><div class="settings-section-head"><div><span class="eyebrow">AI BEHAVIOR</span><h2>Поведение ИИ</h2><p>Персональные инструкции применяются к новым запросам на этом устройстве.</p></div><span class="settings-chip">LOCAL</span></div>
+<div class="theme-preview"><span class="preview-dot"></span><span><b>Твоя палитра активна</b><small>Предпросмотр применяется сразу</small></span><span class="preview-bars"><i></i><i></i><i></i></span></div></div><div class="settings-panel ai-settings" data-settings-panel="ai"><div class="settings-section-head"><div><span class="eyebrow">AI BEHAVIOR</span><h2>Поведение ИИ</h2><p>Персональные инструкции применяются к новым запросам на этом устройстве.</p></div><span class="settings-chip">LOCAL</span></div>
 <label class="setting-row"><span><b>Язык ответов</b><small>Предпочитаемый язык</small></span><select id="prefLanguage" class="setting-select"><option value="Автоматически">Автоматически</option><option>Русский</option><option>English</option><option>Polski</option><option>Deutsch</option><option>Українська</option></select></label>
 <label class="setting-row"><span><b>Стиль ответа</b><small>Манера общения ассистента</small></span><select id="prefStyle" class="setting-select"><option value="Естественный и дружелюбный">Дружелюбный</option><option value="Краткий и по делу">Краткий</option><option value="Подробный и объясняющий">Подробный</option><option value="Профессиональный и структурированный">Профессиональный</option></select></label>
 <label class="setting-row"><span><b>Подробность</b><small>Насколько развёрнутыми делать ответы</small></span><select id="prefDetail" class="setting-select"><option value="Сбалансированно">Сбалансированно</option><option value="Максимально кратко">Кратко</option><option value="Подробно, с примерами и шагами">Подробно</option></select></label>
 <label class="setting-stack"><span><b>Мои инструкции для ИИ</b><small>Например: объясняй простыми словами, код сопровождай комментариями</small></span><textarea id="customInstructions" rows="3" maxlength="1200" placeholder="Что ИИ должен учитывать в каждом ответе?"></textarea></label>
 <button class="primary-action" id="saveAIPrefs">Сохранить настройки ИИ</button></div>
-<div class="settings-panel privacy-settings"><div class="settings-section-head"><div><span class="eyebrow">PRIVACY & DATA</span><h2>Данные и конфиденциальность</h2><p>История и настройки хранятся локально в браузере или Telegram WebView на этом устройстве.</p></div></div>
+<div class="settings-panel privacy-settings" data-settings-panel="system"><div class="settings-section-head"><div><span class="eyebrow">PRIVACY & DATA</span><h2>Данные и конфиденциальность</h2><p>История и настройки хранятся локально в браузере или Telegram WebView на этом устройстве.</p></div></div>
 <label class="toggle-row"><span><b>Сохранять историю чатов</b><small>Хранить последние диалоги на устройстве</small></span><input type="checkbox" id="saveChatHistory" checked></label>
 <label class="toggle-row"><span><b>Показывать предпросмотр уведомлений</b><small>Настройка интерфейса; не включает push-уведомления</small></span><input type="checkbox" id="notificationPreview" checked></label>
 <div class="settings-actions-wrap"><button class="outline-action" id="clearChatHistory">Очистить историю чатов</button><button class="reset-action" id="clearTasks">Удалить все задачи</button></div></div>
-<div class="settings-panel tools-settings"><div class="settings-section-head"><div><span class="eyebrow">CONFIGURATION</span><h2>Резервная копия и система</h2><p>Переноси внешний вид и предпочтения между устройствами.</p></div></div>
+<div class="settings-panel tools-settings" data-settings-panel="system"><div class="settings-section-head"><div><span class="eyebrow">CONFIGURATION</span><h2>Резервная копия и система</h2><p>Переноси внешний вид и предпочтения между устройствами.</p></div></div>
 <div class="settings-actions-wrap"><button class="outline-action" id="exportSettings">Экспортировать настройки</button><button class="outline-action" id="importSettings">Импортировать настройки</button><input id="importSettingsFile" type="file" accept="application/json,.json" hidden><button class="reset-action" id="resetAllSettings">Сбросить настройки</button></div>
 <div class="system-info"><span>VORTEX AI</span><b>Web / Telegram Mini App</b><small>Конфигурация сохраняется на текущем устройстве. API-ключи не экспортируются.</small></div></div></div></section>
     </main>
     <nav class="mobile-nav"><button class="active" data-view="home">⌂<small>Главная</small></button><button data-view="assistant">✳<small>AI</small></button><button data-view="planner">▦<small>План</small></button><button data-view="play">◈<small>Игры</small></button><button data-view="settings">⚙<small>Профиль</small></button></nav>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js?v=20261127d"></script>
+  <script src="app.js?v=20261127e"></script>
 </body>
 </html>
