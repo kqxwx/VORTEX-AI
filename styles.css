@@ -893,3 +893,35 @@ button,select,input,textarea{-webkit-tap-highlight-color:transparent}
 .vortex-icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .nav-svg,.tool-icon svg,.model-picker-icon svg,.icon-button svg,.composer-tool svg,.composer button[type=submit] svg,.upload-symbol svg,.panel-mark svg,.profile-orbit svg,.theme-glyph svg,.mobile-nav svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .nav-svg{width:18px;height:18px;flex:none;opacity:.9}.tool-icon svg{width:23px;height:23px;display:block}.model-picker-icon svg{width:17px;height:17px}.icon-button svg{width:18px;height:18px}.composer-tool svg,.composer button[type=submit] svg{width:19px;height:19px}.upload-symbol svg{width:28px;height:28px}.panel-mark svg,.profile-orbit svg,.theme-glyph svg{width:20px;height:20px}.mobile-nav svg{display:block;width:19px;height:19px;margin:0 auto 4px}.mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+
+
+/* Theme engine also skins the fixed navigation rail and mobile navigation. */
+body .sidebar{
+ background:color-mix(in srgb,var(--bg) 88%,var(--panel,#111827))!important;
+ border-color:var(--line)!important;
+}
+body .sidebar .brand,body .sidebar .brand-name,body .sidebar .nav-item,
+body .sidebar .profile-mini b,body .sidebar .profile-mini .account-copy{
+ color:var(--text)!important;
+}
+body .sidebar .side-label,body .sidebar .profile-mini small{
+ color:var(--muted)!important;
+}
+body .sidebar .nav-item{color:color-mix(in srgb,var(--text) 68%,transparent)!important}
+body .sidebar .nav-item:hover,body .sidebar .nav-item.active{
+ background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 23%,transparent),color-mix(in srgb,var(--accent-2) 12%,transparent))!important;
+ color:var(--text)!important;
+}
+body .sidebar .nav-item.active{box-shadow:inset 2px 0 var(--accent)!important}
+body .sidebar .nav-svg{color:var(--accent)!important}
+body .sidebar .profile-mini{border-color:var(--line)!important}
+body .sidebar .status-card{
+ background:color-mix(in srgb,var(--accent-2) 8%,transparent)!important;
+ border-color:color-mix(in srgb,var(--accent-2) 20%,transparent)!important;
+}
+body .mobile-nav{
+ background:color-mix(in srgb,var(--bg) 90%,var(--panel,#111827))!important;
+ border-color:var(--line)!important;
+}
+body .mobile-nav button{color:var(--muted)!important}
+body .mobile-nav button.active,body .mobile-nav button[aria-current="page"]{color:var(--accent)!important}
