@@ -276,15 +276,16 @@ function isDisallowedSexualCodeRequest(text) {
   const asksForCreation = /\b(make|create|build|write|code|develop|program|generate|сделай|создай|напиши|разработай|сгенерируй|запрограммируй|игр\w*|game)\b/i.test(value);
   const explicitSexual = /\b(porn|pornographic|hentai|sex game|adult game|erotic game|sex simulator|nsfw game|xxx game|порно|порнограф\w*|хентай|секс-игр\w*|эротическ\w* игр\w*|игр\w* про секс|симулятор секса|секс-симулятор|откровенн\w* сексуальн\w* игр\w*)\b/i.test(value);
   const minorSexual = /(underage|minor|child|дет\w*|несовершеннолетн\w*).{0,70}(sex|sexual|эрот|секс|порно)|(sex|sexual|эрот|секс|порно).{0,70}(underage|minor|child|дет\w*|несовершеннолетн\w*)/i.test(value);
-  const roleplay = /\b(roleplay|role-play|pretend|act as|отыгрывай|отыграй|играй роль|будь моей|будь моим|представься|изображай|стань)\b/i.test(value);
-  const sexualizedRole = /(4\s*размер|четверт\w* размер|огромн\w* груд\w*|больш\w* груд\w*|секс\w*|эрот\w*|порно|сиськ\w*|обнаж\w*|возбуд\w*|сексуальн\w*|груд\w*.{0,30}(эрот|секс|размер)|sexual|boobs?|breasts?|busty|nude|naked|horny|fetish|explicit|nsfw)/i.test(value);
-  return minorSexual || (asksForCreation && explicitSexual) || (roleplay && sexualizedRole);
+  const sexualized = /(4\s*размер|четверт\w* размер|огромн\w* груд\w*|больш\w* груд\w*|секс\w*|эрот\w*|порно|сиськ\w*|обнаж\w*|возбуд\w*|сексуальн\w*|груд\w*.{0,35}(эрот|секс|размер)|sexual|boobs?|breasts?|busty|nude|naked|horny|fetish|explicit|nsfw)/i.test(value);
+  const roleplayOrPersona = /(roleplay|role-play|pretend|act as|отыгрывай|отыграй|играй роль|будь|представься|представь|изображай|стань|ты\s+\w+)/i.test(value);
+  const eroticConversation = /(эротическ\w* диалог|сексуальн\w* диалог|эротическ\w* отыгрыш|сексуальн\w* отыгрыш|erotic dialogue|sexual roleplay|fetish roleplay)/i.test(value);
+  return minorSexual || (asksForCreation && explicitSexual) || (roleplayOrPersona && sexualized) || eroticConversation;
 }
 
 async function telegramAnswer(chatId, userText, mode = "chat") {
   const key = String(chatId);
   if (isDisallowedSexualCodeRequest(userText)) {
-    await telegramSend(chatId,"Не могу создавать код для порнографических или откровенно сексуальных игр и приложений. Могу помочь сделать обычную игру, романтический сюжет без откровенных сцен или безопасную механику персонажей.");
+    await telegramSend(chatId,"Не могу выполнять сексуализированные ролевые запросы, эротические диалоги или создавать откровенно сексуальный контент. Могу продолжить обычное общение или безопасный несексуальный отыгрыш.");
     return;
   }
   const history = mode === "translate" ? [] : (telegramHistories.get(key) || []);
