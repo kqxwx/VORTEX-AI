@@ -50,7 +50,7 @@ function prepareMessages(body) {
   const instructions=typeof body.instructions==='string'?body.instructions.trim().slice(0,5000):'';
   return {messages:clean,image,instructions};
 }
-async function callGemini(model, messages, image) {
+async function callGemini(model, messages, image, instructions) {
   const contents = messages.map(m => ({role:m.role === "assistant" ? "model" : "user",parts:[{text:m.text}]}));
   if (image) {
     const last = [...contents].reverse().find(x => x.role === "user");
@@ -59,7 +59,7 @@ async function callGemini(model, messages, image) {
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":process.env.GEMINI_API_KEY},
-    body:JSON.stringify({contents,...(arguments[3]?{systemInstruction:{parts:[{text:arguments[3]}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}})
+    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}})
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
@@ -71,7 +71,7 @@ async function callGemini(model, messages, image) {
   if (!text) throw Object.assign(new Error("Gemini не вернул текстовый ответ."),{status:502});
   return text;
 }
-async function callOpenAI(model, messages, image) {
+async function callOpenAI(model, messages, image, instructions) {
   const input = messages.map((m,index) => {
     const content = [{type:"input_text",text:m.text}];
     if (image && index === messages.length - 1 && m.role === "user") {
@@ -82,7 +82,7 @@ async function callOpenAI(model, messages, image) {
   const upstream = await fetch("https://api.openai.com/v1/responses", {
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.OPENAI_API_KEY},
-    body:JSON.stringify({model,input,instructions:arguments[3]||undefined,max_output_tokens:4096})
+    body:JSON.stringify({model,input,instructions:instructions||undefined,max_output_tokens:4096})
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
