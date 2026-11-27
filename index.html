@@ -34,7 +34,7 @@
       <div class="sidebar-bottom">
         <div class="status-card"><span class="status-light"></span><div><b>Система активна</b><small>Все модули на связи</small></div></div>
         <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span>Настройки</button>
-        <div class="profile-mini"><div class="avatar github-avatar" id="sideAvatar" aria-label="GitHub avatar">V</div><div><b id="sideName">Мой профиль</b><small>Личный аккаунт</small></div><span class="more">···</span></div>
+        <button class="profile-mini account-link" id="accountShortcut" data-view="settings" type="button" aria-label="Открыть личный кабинет"><span class="avatar github-avatar" id="sideAvatar" aria-hidden="true">V</span><span class="account-copy"><b id="sideName">Мой профиль</b><small>Личный кабинет</small></span><span class="more">↗</span></button>
       </div>
     </aside>
 
@@ -56,7 +56,7 @@
           </select></span><span class="model-picker-chevron">⌄</span></label>
           <div class="crumb"><span>Пространство</span><span class="crumb-slash">/</span><b id="crumbCurrent">AI Ассистент</b></div>
         </div>
-        <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления">♧<em></em></button><button class="top-avatar github-avatar" id="topAvatar" aria-label="Открыть профиль">V</button></div>
+        <div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="icon-button" id="notificationBtn" aria-label="Уведомления" title="Уведомления">♧<em></em></button><button class="icon-button settings-shortcut" id="topSettingsBtn" data-view="settings" aria-label="Настройки" title="Настройки">⚙</button><button class="top-avatar github-avatar" id="topAvatar" data-view="settings" aria-label="Открыть личный кабинет" title="Личный кабинет">V</button></div>
       </header>
 
       <section class="view" id="view-home">
