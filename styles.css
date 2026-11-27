@@ -826,3 +826,49 @@ body{background-color:#090d16!important}
   padding-right:clamp(28px,4vw,64px)!important;
  }
 }
+
+
+/* V6 — stable desktop/mobile shell + softer dimensional bubble UI */
+:root{--vortex-radius:22px;--vortex-bubble:.72;--glass:.42;--nl-panel:#111824}
+@media (min-width:761px){
+ .app-shell{display:flex!important;align-items:stretch!important;min-height:100vh}
+ .sidebar{position:sticky!important;top:0!important;left:auto!important;flex:0 0 226px!important;width:226px!important;height:100vh!important;min-height:100vh!important;align-self:flex-start!important}
+ .main-content{flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 clamp(28px,4vw,64px) 28px!important}
+}
+@media (max-width:760px){.app-shell{display:block!important}.sidebar{display:none!important}.main-content{width:100%!important;margin:0!important}}
+body .tool-card,body .panel,body .module-card,body .workspace-panel,body .planner-panel,body .translator-panel,body .upload-panel,body .settings-panel{
+ border-radius:22px!important;border-color:color-mix(in srgb,var(--accent) 17%,#263246)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 14px 36px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.12)!important
+}
+body .tool-card{background:linear-gradient(145deg,rgba(24,33,51,.96),rgba(13,20,33,.98))!important}
+body .tool-card.featured{background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--accent) 23%,transparent),transparent 58%),linear-gradient(145deg,#22223b,#101a2b)!important}
+body .tool-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 48%,transparent)!important}
+body .panel,body .module-card,body .settings-panel{background:linear-gradient(145deg,#151e2c,#101722)!important}
+body .workspace-panel,body .planner-panel,body .translator-panel,body .upload-panel{background:linear-gradient(145deg,#141d2a,#0e1622)!important}
+body .nav-item{border-radius:13px!important}
+body .tool-icon{border-radius:13px!important}
+body .composer{border-radius:999px!important;padding:8px 10px!important}
+body .composer button{border-radius:50%!important;width:38px;height:38px}
+body .composer-tool{border-radius:50%!important}
+body .suggestions button,body .language-pill,body .theme-preset,body .color-control,body .task-item,body .setting-select,body .settings-tab,body .outline-action,body .primary-action,body .task-form input,body .translator-panel textarea,body .translation-output,body .setting-row input,body .icon-button{border-radius:14px!important}
+body .primary-action,body .task-form button,body .upload-button{border-radius:999px!important;padding:12px 19px!important}
+body .theme-preset{background:linear-gradient(145deg,#182333,#101722)!important}
+body .theme-preset.selected{box-shadow:0 0 0 1px var(--accent),0 8px 24px color-mix(in srgb,var(--accent) 16%,transparent)!important}
+body .color-control{background:rgba(255,255,255,.035)!important}
+body .range-control input[type=range]{height:7px;border-radius:99px}
+body .range-control input[type=range]::-webkit-slider-thumb{width:19px;height:19px}
+body .range-control input[type=range]::-moz-range-thumb{width:14px;height:14px}
+body .status-card{border-radius:16px!important}
+body .top-avatar{border-radius:50%!important}
+body .chat-bubble{border-radius:20px!important}
+body .chat-message.user .chat-bubble{border-bottom-right-radius:7px!important}
+body .chat-message.model .chat-bubble{border-bottom-left-radius:7px!important}
+body .empty-orb{border-radius:22px!important}
+button:disabled{opacity:.52;cursor:not-allowed!important;transform:none!important}
+button,select,input,textarea{-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+ body .tool-card{border-radius:19px!important}
+ body .panel,body .module-card,body .settings-panel,body .workspace-panel,body .planner-panel,body .translator-panel,body .upload-panel{border-radius:19px!important}
+ body .mobile-nav{border-top-left-radius:20px;border-top-right-radius:20px}
+ body .composer{border-radius:22px!important}
+}
