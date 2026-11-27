@@ -175,4 +175,172 @@ const server = http.createServer(async (req,res) => {
     fs.createReadStream(filePath).pipe(res);
   });
 });
+
+
+// Telegram private-chat bot. It is activated when TELEGRAM_BOT_TOKEN is set in Railway.
+const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const TELEGRAM_API = TELEGRAM_TOKEN ? "https://api.telegram.org/bot" + TELEGRAM_TOKEN : null;
+const telegramOffsets = new Map();
+const telegramHistories = new Map();
+const telegramModes = new Map();
+const BOT_SYSTEM_PROMPT = [
+  "Ты VORTEX AI — дружелюбный, умный и естественный русскоязычный помощник в личном чате Telegram.",
+  "Веди себя как живой полезный собеседник: отвечай на приветствия и короткие сообщения коротко, тепло и по-человечески.",
+  "КРИТИЧЕСКИ ВАЖНО: никогда не выдавай программный код, JSON, команды терминала или технические дампы в ответ на обычное приветствие, small talk или бытовой вопрос.",
+  "Пиши код только если пользователь явно просит написать, объяснить, проверить или исправить программу/скрипт/сайт/бота либо задаёт конкретную техническую задачу.",
+  "Если запрос неоднозначный — сначала уточни, что именно нужно, вместо того чтобы придумывать код.",
+  "Отвечай на языке пользователя. По умолчанию русский. Не утверждай, что выполнил действия, которых не выполнял.",
+  "Для программирования давай рабочее решение, указывай куда вставить код и как запустить. Не выдумывай успешное тестирование."
+].join("\n");
+
+async function telegramCall(method, payload = {}) {
+  const response = await fetch(TELEGRAM_API + "/" + method, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload),
+    signal:AbortSignal.timeout(40_000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.ok) throw new Error(data.description || "Telegram API error " + response.status);
+  return data.result;
+}
+async function telegramSend(chatId, text, extra = {}) {
+  const value = String(text || "Не получилось сформировать ответ. Попробуй ещё раз.").trim();
+  const chunks = [];
+  for (let i=0;i<value.length;i+=3900) chunks.push(value.slice(i,i+3900));
+  for (const chunk of chunks) {
+    await telegramCall("sendMessage",{chat_id:chatId,text:chunk, ...extra});
+  }
+}
+function telegramCommand(text) {
+  const match = String(text || "").trim().match(/^\/([a-z0-9_]+)(?:@[a-z0-9_]+)?(?:\s+([\s\S]*))?$/i);
+  return match ? {name:match[1].toLowerCase(),args:(match[2] || "").trim()} : null;
+}
+async function telegramAnswer(chatId, userText, mode = "chat") {
+  const key = String(chatId);
+  const history = telegramHistories.get(key) || [];
+  const modePrompt = {
+    chat:"Режим: обычное общение и универсальная помощь. Не превращай обычные реплики в код.",
+    programming:"Режим программирования. Помогай с архитектурой, кодом, отладкой и объяснением. Если деталей недостаточно, задай уточняющий вопрос.",
+    study:"Режим обучения. Объясняй пошагово и понятно, помогай разобраться, а не только выдавай ответ.",
+    translate:"Режим переводчика. Переводи текст, сохраняя смысл и тон. Если исходный и целевой языки неясны, уточни.",
+    writing:"Режим текстов. Помогай писать, редактировать и улучшать тексты."
+  }[mode] || "Режим обычного общения.";
+  const messages = [
+    {role:"user",text:BOT_SYSTEM_PROMPT + "\n" + modePrompt},
+    ...history.slice(-12),
+    {role:"user",text:userText.slice(0,12000)}
+  ];
+  try {
+    let answer;
+    const model = "gemini-3.5-flash-lite";
+    for (const candidate of [model,...GEMINI_FALLBACKS.filter(x=>x!==model)]) {
+      try { answer = await callGemini(candidate,messages,null); break; }
+      catch (error) {
+        if (![429,500,502,503,504].includes(error.status)) throw error;
+      }
+    }
+    if (!answer) throw new Error("Сейчас AI перегружен. Попробуй ещё раз чуть позже.");
+    const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
+    telegramHistories.set(key,updated);
+    await telegramSend(chatId,answer);
+  } catch (error) {
+    console.error("Telegram AI reply failed:",error.message);
+    await telegramSend(chatId,"Сейчас не получилось получить ответ от AI. Попробуй ещё раз через минуту.");
+  }
+}
+async function telegramHandleUpdate(update) {
+  const message = update.message;
+  if (!message || !message.chat || message.chat.type !== "private" || !message.from || message.from.is_bot) return;
+  const chatId = message.chat.id;
+  const text = String(message.text || message.caption || "").trim();
+  if (!text) {
+    await telegramSend(chatId,"Пока я умею работать с текстовыми сообщениями. Напиши, что тебе нужно 🙂");
+    return;
+  }
+  const command = telegramCommand(text);
+  if (command) {
+    const {name,args} = command;
+    const modes = {
+      programming:["programming","🧑‍💻 Режим программирования включён. Могу писать код, искать ошибки, объяснять технологии и помогать с проектами."],
+      code:["programming","🧑‍💻 Режим программирования включён. Напиши задачу — подготовлю решение."],
+      study:["study","📚 Режим обучения включён. Могу объяснять темы, решать задачи и помогать с учёбой."],
+      translate:["translate","🌍 Режим переводчика включён. Отправь текст для перевода."],
+      writing:["writing","✍️ Режим работы с текстами включён. Пришли текст или опиши, что нужно написать."],
+      chat:["chat","💬 Обычный режим общения включён."]
+    };
+    if (name === "start" || name === "help") {
+      telegramModes.set(String(chatId),"chat");
+      await telegramSend(chatId,
+        "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂");
+      return;
+    }
+    if (name === "clear" || name === "reset") {
+      telegramHistories.delete(String(chatId));
+      await telegramSend(chatId,"Контекст переписки очищен. Начнём заново 🙂");
+      return;
+    }
+    if (modes[name]) {
+      const [mode,reply] = modes[name];
+      telegramModes.set(String(chatId),mode);
+      await telegramSend(chatId,reply);
+      if (args) await telegramAnswer(chatId,args,mode);
+      return;
+    }
+    if (name === "ask") {
+      if (!args) { await telegramSend(chatId,"После /ask напиши свой вопрос."); return; }
+      await telegramAnswer(chatId,args,telegramModes.get(String(chatId)) || "chat");
+      return;
+    }
+    await telegramSend(chatId,"Не знаю такую команду. Напиши /help — покажу список доступных команд.");
+    return;
+  }
+  const mode = telegramModes.get(String(chatId)) || "chat";
+  await telegramAnswer(chatId,text,mode);
+}
+async function startTelegramBot() {
+  if (!TELEGRAM_TOKEN) {
+    console.log("Telegram bot is not started: TELEGRAM_BOT_TOKEN is not set.");
+    return;
+  }
+  const commands = [
+    {command:"start",description:"Запустить VORTEX AI"},
+    {command:"help",description:"Список команд"},
+    {command:"programming",description:"Программирование и отладка"},
+    {command:"code",description:"Режим написания кода"},
+    {command:"study",description:"Учёба и объяснения"},
+    {command:"translate",description:"Переводчик"},
+    {command:"writing",description:"Написание и редактура текстов"},
+    {command:"chat",description:"Обычное общение"},
+    {command:"clear",description:"Очистить контекст диалога"},
+    {command:"ask",description:"Задать вопрос"}
+  ];
+  try {
+    await telegramCall("deleteWebhook",{drop_pending_updates:false});
+    await telegramCall("setMyCommands",{commands});
+    const me = await telegramCall("getMe");
+    console.log("Telegram bot polling started: @" + me.username);
+  } catch (error) {
+    console.error("Telegram bot setup failed:",error.message);
+    return;
+  }
+  let offset = 0;
+  const poll = async () => {
+    try {
+      const updates = await telegramCall("getUpdates",{offset,timeout:30,allowed_updates:["message"]});
+      for (const update of updates) {
+        offset = Math.max(offset,update.update_id + 1);
+        try { await telegramHandleUpdate(update); }
+        catch (error) { console.error("Telegram update failed:",error.message); }
+      }
+    } catch (error) {
+      console.error("Telegram polling error:",error.message);
+      await new Promise(resolve=>setTimeout(resolve,3000));
+    }
+    setImmediate(poll);
+  };
+  poll();
+}
+
 server.listen(PORT,"0.0.0.0",() => console.log("VORTEX AI listening on " + PORT));
+startTelegramBot();
