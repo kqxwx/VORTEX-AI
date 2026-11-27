@@ -49,7 +49,7 @@ async function sendToAI(textOverride){
  try{
   let imagePayload=null;
   if(image){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(image)});imagePayload={mimeType:image.type,data:String(dataUrl).split(',')[1]}}
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini:gemini-3.5-flash-lite',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload})});
+  const response=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini:gemini-3.5-flash-lite',messages:chatHistory.slice(-20).map(m=>({role:m.role,text:m.text})),image:imagePayload})});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload.error||('Сервер ответил '+response.status));
   const answer=String(payload.text||'Модель вернула пустой ответ').trim();chatHistory.push({role:'model',text:answer});localStorage.setItem('vortex-chat',JSON.stringify(chatHistory.slice(-30)));renderChat();
@@ -78,7 +78,7 @@ $('#taskForm').addEventListener('submit',e=>{e.preventDefault();const input=$('#
 $('#translateBtn').addEventListener('click',async()=>{
  const source=$('#translateInput').value.trim();if(!source){toast('Введи текст для перевода');return}
  const button=$('#translateBtn');button.disabled=true;button.textContent='Перевожу…';$('#translationOutput').textContent='Выполняется перевод…';
- try{const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini-3.6-flash',messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\\n\\n'+source}]})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=data.text||'Пустой ответ';}
+ try{const response=await fetch('https://vortex-ai-production-202dd523.up.railway.app/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||'gemini-3.6-flash',messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\\n\\n'+source}]})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=data.text||'Пустой ответ';}
  catch(err){$('#translationOutput').textContent='Не удалось перевести: '+err.message;toast('Ошибка перевода')}
  finally{button.disabled=false;button.textContent='Перевести с AI'}
 });
