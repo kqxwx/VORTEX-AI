@@ -101,8 +101,8 @@ const ideas=['Попробуй посмотреть на привычную за
 let timer=1500,interval=null;function showTimer(){const m=String(Math.floor(timer/60)).padStart(2,'0'),s=String(timer%60).padStart(2,'0');$('#timerText').textContent=m+':'+s+' · '+(interval?'сессия идёт':'время сосредоточиться')}
 $('#timerBtn').addEventListener('click',()=>{if(interval){clearInterval(interval);interval=null;$('#timerBtn').textContent='Продолжить';showTimer();return}if(timer===0)timer=1500;interval=setInterval(()=>{timer--;showTimer();if(timer<=0){clearInterval(interval);interval=null;$('#timerBtn').textContent='Начать заново';toast('Фокус-сессия завершена!')}},1000);$('#timerBtn').textContent='Пауза';showTimer()});
 
-const themePresets={vortex:{accent:'#9b7bff',secondary:'#5be3f5',background:'#070914'},ocean:{accent:'#168dff',secondary:'#4df2d2',background:'#06111b'},matrix:{accent:'#52d66b',secondary:'#c1ff55',background:'#07120c'},sunset:{accent:'#ff6eaa',secondary:'#ffb05e',background:'#160b17'},crimson:{accent:'#ff526f',secondary:'#ff9b73',background:'#16090e'},mono:{accent:'#c4c9d8',secondary:'#f4f5ff',background:'#0b0d12'}};
-const themeDefaults={theme:'vortex',accent:'#9b7bff',secondary:'#5be3f5',background:'#070914',glow:58,glass:65,scale:100,motion:true,round:28,speed:100,bubble:70,surface:'glass',font:'manrope',density:100,contrast:35,ambient:true,highContrast:false};
+const themePresets={vortex:{accent:'#9b7bff',secondary:'#5be3f5',background:'#070914'},ocean:{accent:'#168dff',secondary:'#4df2d2',background:'#06111b'},matrix:{accent:'#52d66b',secondary:'#c1ff55',background:'#07120c'},sunset:{accent:'#ff6eaa',secondary:'#ffb05e',background:'#160b17'},crimson:{accent:'#ff526f',secondary:'#ff9b73',background:'#16090e'},mono:{accent:'#c4c9d8',secondary:'#f4f5ff',background:'#0b0d12'},aurora:{accent:'#45e3b2',secondary:'#8878ff',background:'#07131a'},cyber:{accent:'#00e5ff',secondary:'#ff42d0',background:'#090817'},emerald:{accent:'#00b889',secondary:'#a8ef70',background:'#06140f'},rose:{accent:'#ff7fae',secondary:'#bd8bff',background:'#170d19'},amber:{accent:'#ffad42',secondary:'#ffe18a',background:'#171008'},graphite:{accent:'#8794a8',secondary:'#d6dde8',background:'#0d1118'}};
+const themeDefaults={theme:'vortex',accent:'#9b7bff',secondary:'#5be3f5',background:'#070914',glow:42,glass:48,scale:100,motion:true,round:20,speed:100,bubble:38,surface:'glass',font:'manrope',density:100,contrast:35,ambient:true,highContrast:false};
 function readTheme(){try{return {...themeDefaults,...JSON.parse(localStorage.getItem('vortex-theme')||'{}')}}catch(e){return {...themeDefaults}}}
 let themeState=readTheme();
 function applyTheme(s){
@@ -119,7 +119,7 @@ function applyTheme(s){
  $('#glowRange').value=s.glow;$('#glowValue').textContent=s.glow+'%';$('#glassRange').value=s.glass??65;$('#glassValue').textContent=(s.glass??65)+'%';
  $('#scaleRange').value=s.scale;$('#scaleValue').textContent=s.scale+'%';$('#motionToggle').checked=s.motion;
  $('#roundRange').value=s.round??28;$('#roundValue').textContent=(s.round??28)+' px';$('#speedRange').value=s.speed??100;$('#speedValue').textContent=(s.speed??100)+'%';
- $('#bubbleRange').value=s.bubble??70;$('#bubbleValue').textContent=(s.bubble??70)+'%';
+ $('#bubbleRange').value=s.bubble??38;$('#bubbleValue').textContent=(s.bubble??38)+'%';
  $('#surfaceStyle').value=s.surface||'glass';$('#fontStyle').value=s.font||'manrope';
  $('#densityRange').value=s.density??100;$('#densityValue').textContent=(s.density??100)+'%';
  $('#contrastRange').value=s.contrast??35;$('#contrastValue').textContent=(s.contrast??35)+'%';
@@ -129,8 +129,18 @@ function applyTheme(s){
 }
 function collectTheme(){return {theme:themeState.theme,accent:$('#accentColor').value,secondary:$('#secondaryColor').value,background:$('#backgroundColor').value,glow:Number($('#glowRange').value),glass:Number($('#glassRange').value),scale:Number($('#scaleRange').value),motion:$('#motionToggle').checked,round:Number($('#roundRange').value),speed:Number($('#speedRange').value),bubble:Number($('#bubbleRange').value),surface:$('#surfaceStyle').value,font:$('#fontStyle').value,density:Number($('#densityRange').value),contrast:Number($('#contrastRange').value),ambient:$('#ambientToggle').checked,highContrast:$('#contrastToggle').checked}}
 function previewTheme(){themeState=collectTheme();applyTheme(themeState)}
-$$$('.theme-preset').forEach(b=>b.addEventListener('click',()=>{themeState={...themeState,...themePresets[b.dataset.theme],theme:b.dataset.theme};applyTheme(themeState);localStorage.setItem('vortex-theme',JSON.stringify(themeState))}));
-['#accentColor','#secondaryColor','#backgroundColor','#glowRange','#glassRange','#scaleRange','#motionToggle','#roundRange','#speedRange','#bubbleRange'].forEach(sel=>$(sel).addEventListener('input',()=>{themeState={...collectTheme(),theme:'custom'};applyTheme(themeState);$$$('.theme-preset').forEach(b=>b.classList.remove('selected'))}));
+$('.theme-preset').forEach(b=>b.addEventListener('click',()=>{themeState={...themeState,...themePresets[b.dataset.theme],theme:b.dataset.theme};applyTheme(themeState);
+
+/* Dedicated settings navigation: the Design studio opens first. */
+const settingsTabs=$$('.settings-tab'),settingsPanels=$$('[data-settings-panel]');
+function showSettingsTab(name){
+ settingsTabs.forEach(b=>b.classList.toggle('active',b.dataset.settingsTab===name));
+ settingsPanels.forEach(p=>p.hidden=p.dataset.settingsPanel!==name);
+}
+settingsTabs.forEach(b=>b.addEventListener('click',()=>showSettingsTab(b.dataset.settingsTab)));
+showSettingsTab('design');
+localStorage.setItem('vortex-theme',JSON.stringify(themeState))}));
+['#accentColor','#secondaryColor','#backgroundColor','#glowRange','#glassRange','#scaleRange','#motionToggle','#roundRange','#speedRange','#bubbleRange'].forEach(sel=>$(sel).addEventListener('input',()=>{themeState={...collectTheme(),theme:'custom'};applyTheme(themeState);$('.theme-preset').forEach(b=>b.classList.remove('selected'))}));
 $('#saveTheme').addEventListener('click',()=>{themeState={...collectTheme(),theme:'custom'};localStorage.setItem('vortex-theme',JSON.stringify(themeState));toast('Твоя палитра сохранена')});
 $('#resetTheme').addEventListener('click',()=>{themeState={...themeDefaults};localStorage.setItem('vortex-theme',JSON.stringify(themeState));applyTheme(themeState);toast('Стандартная тема восстановлена')});
 applyTheme(themeState);
