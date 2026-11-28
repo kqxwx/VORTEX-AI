@@ -14,13 +14,13 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'#8ccfff',ambientGlow:true};
+const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
 if(!['aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
-appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.ambientGlow=appearance.ambientGlow!==false;appearance.accentColor=/^#[0-9a-f]{6}$/i.test(appearance.accentColor||'')?appearance.accentColor:'#8ccfff';appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
+appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.ambientGlow=appearance.ambientGlow!==false;appearance.accentColor=/^#[0-9a-f]{6}$/i.test(appearance.accentColor||'')?appearance.accentColor:'';appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
 function buildSnowfall(){
  const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();
  const count=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));
@@ -40,8 +40,7 @@ function buildSnowfall(){
 }
 function applyAppearance(){
  document.body.dataset.theme=appearance.theme;
- document.body.style.setProperty('--purple',appearance.accentColor);
- document.body.style.setProperty('--purple-2',appearance.accentColor);
+ if(appearance.accentColor){document.body.style.setProperty('--purple',appearance.accentColor);document.body.style.setProperty('--purple-2','color-mix(in srgb, '+appearance.accentColor+' 72%, #161326)')}else{document.body.style.removeProperty('--purple');document.body.style.removeProperty('--purple-2')}
  document.body.classList.toggle('no-ambient',!appearance.ambientGlow);
  document.body.dataset.snowStyle=appearance.snowStyle||'flakes';
  document.body.dataset.device=appearance.device;
@@ -62,7 +61,7 @@ function syncAppearanceUI(){
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
  if($('#reduceMotion'))$('#reduceMotion').checked=!!appearance.reduceMotion;
- if($('#accentColor'))$('#accentColor').value=appearance.accentColor;
+ if($('#accentColor'))$('#accentColor').value=appearance.accentColor||(appearance.theme==='winter'?'#a9e3ff':appearance.theme==='aurora'?'#79e5d5':'#9b7bff');
  if($('#ambientGlow'))$('#ambientGlow').checked=!!appearance.ambientGlow;
  if($('#snowDensity'))$('#snowDensity').value=String(appearance.snowCount);
  if($('#snowSpeed'))$('#snowSpeed').value=String(appearance.snowSpeed);
@@ -351,8 +350,8 @@ async function loadAdminStats(){
  try{
   const response=await fetch(API.admin,{headers:{'X-Telegram-Init-Data':tg?.initData||''},cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Нет доступа');
   root.replaceChildren();const grid=document.createElement('div');grid.className='admin-stat-grid';
-  [['Сейчас онлайн',data.onlineNow],['Всего уникальных людей',data.totalPeople],['Запуски бота сегодня',data.todayBotStarts],['Открытия Mini App сегодня',data.todayPanelOpens],['Всего запусков бота',data.botStarts],['Всего открытий Mini App',data.panelOpens]].forEach(pair=>{const card=document.createElement('article');card.className='admin-stat-card';const label=document.createElement('span');label.textContent=pair[0];const value=document.createElement('strong');value.textContent=Number(pair[1]||0).toLocaleString('ru-RU');card.append(label,value);grid.append(card)});
-  const note=document.createElement('p');note.className='settings-note';note.textContent='Онлайн обновляется автоматически. Общая статистика считается с момента последнего запуска сервера.';
+  [['Сейчас онлайн',data.onlineNow],['Всего уникальных пользователей',data.totalPeople],['Всего пользователей бота',data.botUsers],['Всего пользователей Mini App',data.panelUsers],['Всего запусков бота',data.botStarts],['Всего открытий Mini App',data.panelOpens],['Запуски бота сегодня',data.todayBotStarts],['Открытия Mini App сегодня',data.todayPanelOpens]].forEach(pair=>{const card=document.createElement('article');card.className='admin-stat-card';const label=document.createElement('span');label.textContent=pair[0];const value=document.createElement('strong');value.textContent=Number(pair[1]||0).toLocaleString('ru-RU');card.append(label,value);grid.append(card)});
+  const note=document.createElement('p');note.className='settings-note';note.textContent='Онлайн обновляется автоматически. Счётчики запусков и пользователей ведутся с момента последнего запуска сервера.';
   const chart=document.createElement('section');chart.className='surface-card';const title=document.createElement('h3');title.textContent='Активность за 14 дней';chart.append(title);const bars=document.createElement('div');bars.className='admin-chart';const max=Math.max(1,...(data.days||[]).map(d=>Math.max(d.botStarts,d.panelOpens)));
   (data.days||[]).forEach(day=>{const item=document.createElement('div');item.className='admin-chart-day';item.title=day.date+' · бот: '+day.botStarts+' · панель: '+day.panelOpens;const columns=document.createElement('div');columns.className='admin-chart-bars';const a=document.createElement('i');a.style.height=Math.max(3,day.botStarts/max*100)+'%';const b=document.createElement('b');b.style.height=Math.max(3,day.panelOpens/max*100)+'%';const label=document.createElement('small');label.textContent=day.date.slice(5);columns.append(a,b);item.append(columns,label);bars.append(item)});
   chart.append(bars);root.append(grid,note,chart);
@@ -407,7 +406,7 @@ on('#restoreClassic','click',()=>{appearance={...appearance,theme:'classic',snow
 on('#accentColor','input',e=>{appearance.accentColor=e.target.value;saveAppearance('Акцентный цвет обновлён')});
 on('#ambientGlow','change',e=>{appearance.ambientGlow=e.target.checked;saveAppearance(e.target.checked?'Свечение включено':'Свечение выключено')});
 on('#randomAccent','click',()=>{const colors=['#8ccfff','#a58cff','#68dbc7','#ff9bba','#f3b86b','#7e9cff','#d58cff','#64c7d9'];const choices=colors.filter(color=>color!==appearance.accentColor);appearance.accentColor=choices[Math.floor(Math.random()*choices.length)];saveAppearance('Новый акцентный цвет ✨')});
-on('#resetAccent','click',()=>{appearance.accentColor='#8ccfff';saveAppearance('Стандартный акцент восстановлен')});
+on('#resetAccent','click',()=>{appearance.accentColor='';saveAppearance('Цвет сброшен к исходной палитре темы')});
 on('#deviceLayout','change',e=>{appearance.device=e.target.value;saveAppearance('Масштаб интерфейса обновлён')});
 on('#fontScale','change',e=>{appearance.font=e.target.value;saveAppearance('Размер текста обновлён')});
 on('#reduceMotion','change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
