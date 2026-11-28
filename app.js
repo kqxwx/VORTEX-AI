@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats'};
-const KEYS={name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
+const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
 const modelDefault='gemini:gemini-3.5-flash-lite';
@@ -13,6 +13,30 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
+const appearanceDefaults={theme:'aurora',snow:false,device:'auto',font:'normal',reduceMotion:false};
+let appearance={...appearanceDefaults,...read(KEYS.appearance,{})};
+function applyAppearance(){
+ const root=document.documentElement;
+ document.body.dataset.theme=appearance.theme;
+ document.body.dataset.device=appearance.device;
+ document.body.dataset.font=appearance.font;
+ document.body.classList.toggle('snow-enabled',!!appearance.snow);
+ document.body.classList.toggle('reduce-motion',!!appearance.reduceMotion);
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='light'?'#eef3fa':'#090a10';
+}
+function saveAppearance(message='Внешний вид сохранён'){
+ write(KEYS.appearance,appearance);applyAppearance();syncAppearanceUI();
+ const status=$('#appearanceStatus');if(status)status.textContent=message;
+}
+function syncAppearanceUI(){
+ $('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
+ if($('#snowToggle'))$('#snowToggle').checked=!!appearance.snow;
+ if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
+ if($('#fontScale'))$('#fontScale').value=appearance.font;
+ if($('#reduceMotion'))$('#reduceMotion').checked=!!appearance.reduceMotion;
+}
+applyAppearance();
 function toast(message){const el=$('#toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function safeDate(value){try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(value)}catch{return ''}}
@@ -228,6 +252,14 @@ function applyDashboard(){
  if(hero)hero.hidden=!!dashboard.find(x=>x.id==='hero')?.hidden;
 }
 applyDashboard();renderDashboardEditor();
+syncAppearanceUI();
+$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter')appearance.snow=true;saveAppearance('Тема применена')}));
+$('#snowToggle').addEventListener('change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
+$('#enableWinter').addEventListener('click',()=>{appearance.theme='winter';appearance.snow=true;saveAppearance('Зимняя сказка включена ❄')});
+$('#restoreClassic').addEventListener('click',()=>{appearance={...appearanceDefaults};saveAppearance('Обычный дизайн восстановлен')});
+$('#deviceLayout').addEventListener('change',e=>{appearance.device=e.target.value;saveAppearance('Масштаб интерфейса обновлён')});
+$('#fontScale').addEventListener('change',e=>{appearance.font=e.target.value;saveAppearance('Размер текста обновлён')});
+$('#reduceMotion').addEventListener('change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
 $('#resetDashboard').addEventListener('click',()=>{dashboard=cardDefaults.map(x=>({...x}));saveDashboard();toast('Главная восстановлена')});
 $$('[data-settings-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.settingsTab;$$('[data-settings-tab]').forEach(x=>x.classList.toggle('active',x===button));$$('[data-settings-panel]').forEach(x=>x.classList.toggle('active',x.dataset.settingsPanel===tab))}));
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
