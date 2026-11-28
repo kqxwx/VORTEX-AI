@@ -91,7 +91,9 @@ async function callGemini(model, messages, image, instructions) {
 }
 async function callOpenAI(model, messages, image, instructions) {
   const input = messages.map((m,index) => {
-    const content = [{type:"input_text",text:m.text}];
+    // Responses API accepts input_text for user messages and output_text
+    // for assistant messages in the conversation history.
+    const content = [{type:m.role === "assistant" ? "output_text" : "input_text",text:m.text}];
     if (image && index === messages.length - 1 && m.role === "user") {
       content.push({type:"input_image",image_url:"data:"+image.mimeType+";base64,"+image.data,detail:"auto"});
     }
