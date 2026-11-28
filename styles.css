@@ -223,3 +223,12 @@ body:after{
  .tool-card{min-height:110px;padding:12px}
  .mobile-nav{bottom:max(7px,env(safe-area-inset-bottom))}
 }
+
+/* VORTEX quality pass: searchable history and clearer utility controls */
+.history-search-wrap{display:flex;align-items:center;gap:8px;margin:0 3px 8px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:#10111a;color:#85869a}
+.history-search-wrap svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.history-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:10px}
+.history-search-wrap input::placeholder{color:#707184}
+#exportCurrentChat{font-size:17px}
+#exportCurrentChat:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:760px){.history-search-wrap{padding:10px}.history-search-wrap input{font-size:12px}.chat-toolbar-actions{gap:5px}.model-select-wrap select{max-width:118px}}
