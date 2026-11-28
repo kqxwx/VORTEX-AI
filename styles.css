@@ -157,3 +157,41 @@ body:after{
  body:before,body:after{animation:none}
  *,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* Topbar actions and dedicated personal profile */
+.topbar-actions{gap:9px}
+.topbar-action,.topbar-profile{min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid rgba(164,221,231,.18);border-radius:11px;background:rgba(14,39,50,.72);color:#c8eaf0;font-size:10px;font-weight:700;white-space:nowrap;transition:background .18s,border-color .18s}
+.topbar-action:hover,.topbar-profile:hover{background:rgba(37,82,94,.78);border-color:rgba(164,231,237,.4)}
+.topbar-action span{font-size:14px;color:#a8e7ed}
+.topbar-profile{padding:3px 10px 3px 4px}
+.topbar-profile .avatar{width:28px;height:28px;border-radius:9px}
+.profile-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.75fr);gap:14px;align-items:start}
+.profile-main-card{padding:24px}
+.profile-identity{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.profile-big-avatar{width:70px;height:70px;display:grid;place-items:center;flex:none;border:1px solid rgba(168,232,237,.42);border-radius:22px;background:linear-gradient(145deg,#8bd9dc,#315f82);box-shadow:0 0 35px rgba(100,204,217,.2);color:#09232e;font:800 30px Manrope}
+.profile-identity h2{margin:5px 0;font:800 21px Manrope;color:#e8fbff}
+.profile-identity p{margin:0;color:#91b5bf;font-size:10px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 22px}
+.profile-stats>div{display:grid;gap:5px;padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(8,27,37,.55)}
+.profile-stats b{font:800 20px Manrope;color:#d9faff}
+.profile-stats span{color:#8eafb9;font-size:9px}
+.profile-main-card>.field-label{display:block;margin:14px 0 7px}
+.profile-main-card textarea{resize:vertical;min-height:76px}
+.profile-form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.profile-side-column{display:grid;gap:13px}
+.profile-side-column h3{margin:7px 0 14px;font:700 15px Manrope;color:#e6f8fb}
+.profile-side-column .profile-meta{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:10px}
+.profile-side-column .profile-meta span{color:#8daeb8}
+.profile-side-column .profile-meta b{color:#d2edf1;text-align:right}
+.profile-goal-card p,.profile-help{color:#9bbac3;font-size:11px;line-height:1.7}
+.profile-goal-card p{min-height:38px}
+@media(max-width:760px){
+ .topbar-actions{gap:5px}
+ .connection-pill{display:none}
+ .topbar-action,.topbar-profile{min-height:32px;padding:0 8px;font-size:9px}
+ .topbar-profile{padding:2px 7px 2px 3px}
+ .topbar-profile .avatar{width:25px;height:25px}
+ .profile-layout{grid-template-columns:1fr}
+ .profile-main-card{padding:17px}
+ .profile-side-column{grid-template-columns:1fr}
+}
