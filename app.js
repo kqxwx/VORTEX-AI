@@ -14,13 +14,13 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:2,snowSize:2,device:'auto',font:'normal',reduceMotion:false};
+const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
 if(!['aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
-appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||2));appearance.snowSize=Math.max(.5,Math.min(2.5,Number(appearance.snowSize)||2));if(!['flakes','dots','mixed'].includes(appearance.snowStyle))appearance.snowStyle='flakes';
+appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));if(!['flakes','dots','mixed'].includes(appearance.snowStyle))appearance.snowStyle='flakes';
 function buildSnowfall(){
  const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();
  const count=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));
@@ -35,7 +35,7 @@ function buildSnowfall(){
   flake.style.setProperty('--flake-left',(Math.random()*100).toFixed(2)+'%');
   flake.style.setProperty('--flake-duration',((11+Math.random()*19)/speed).toFixed(2)+'s');
   flake.style.setProperty('--flake-delay',(-Math.random()*28).toFixed(2)+'s');
-  flake.style.setProperty('--flake-size',((dot?2+Math.random()*3:7+Math.random()*15)*size).toFixed(1)+'px');
+  flake.style.setProperty('--flake-size',((dot?1.2+Math.random()*1.8:2.4+Math.random()*3.4)*size).toFixed(1)+'px');
   flake.style.setProperty('--flake-drift',((Math.random()-.5)*150).toFixed(1)+'px');
   flake.style.setProperty('--flake-opacity',(0.3+Math.random()*.65).toFixed(2));
   layer.append(flake);
