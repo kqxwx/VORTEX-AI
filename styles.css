@@ -641,3 +641,12 @@ body.no-ambient .ambient{opacity:0!important;visibility:hidden!important}
 .history-open{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 .history-item{min-width:0}
 @media(max-width:760px){.topbar-brand{font-size:16px}.topbar .breadcrumbs{display:none}.topbar-actions{gap:6px}}
+
+/* Fix snow visibility on classic theme and devices requesting reduced motion. */
+.snowfall{z-index:25!important;display:block!important;pointer-events:none!important}
+body.snow-enabled .snowfall{visibility:visible!important;opacity:1!important}
+.snowflake{display:block!important}
+@media(prefers-reduced-motion:reduce){
+ .snowflake{display:block!important;animation:none!important;top:var(--flake-left)!important;transform:none!important;opacity:.55!important}
+}
+body.reduce-motion .snowflake{display:block!important;animation:none!important;top:var(--flake-left)!important;transform:none!important;opacity:.55!important}
