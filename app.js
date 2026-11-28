@@ -30,6 +30,7 @@ let attachedFile=null;
 let isSending=false;
 let tasks=read(KEYS.tasks,[]);
 if(!Array.isArray(tasks))tasks=[];
+tasks=tasks.map((task,index)=>({...task,id:task.id||('legacy-task-'+index)}));
 let projects=read(KEYS.projects,[]);
 if(!Array.isArray(projects))projects=[];
 let dashboard=read(KEYS.layout,cardDefaults);
@@ -94,7 +95,7 @@ $('#chatHistoryList').addEventListener('click',e=>{
  const open=e.target.closest('[data-chat-id]');if(open){openConversation(open.dataset.chatId);return}
  const menu=e.target.closest('[data-chat-menu]');if(!menu)return;
  const item=conversations.find(c=>c.id===menu.dataset.chatMenu);if(!item)return;
- const action=prompt('1 — переименовать\\n2 — удалить');
+ const action=prompt('1 — переименовать\n2 — удалить');
  if(action==='1'){const name=prompt('Название диалога',item.title||'Новый диалог');if(name?.trim())item.title=name.trim().slice(0,60)}
  if(action==='2'&&confirm('Удалить этот диалог?')){conversations=conversations.filter(c=>c.id!==item.id);if(activeId===item.id){activeId=conversations[0]?.id||null;activeChat=activeId?conversations[0]:null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;renderChat()}}
  saveChats();renderHistory();
