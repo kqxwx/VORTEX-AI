@@ -228,7 +228,7 @@ function renderHistory(){
  const sorted=[...conversations].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).filter(item=>!query||String(item.title||'').toLocaleLowerCase('ru').includes(query)||(item.messages||[]).some(m=>String(m.text||'').toLocaleLowerCase('ru').includes(query)));
  $('#chatCount').textContent=String(conversations.length);
  if(!sorted.length){const p=document.createElement('p');p.className='history-empty';p.textContent=query?'Ничего не найдено':'Здесь появятся твои чаты';root.append(p);return}
- sorted.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='history-item'+(item.id===activeId?' active':'');const open=document.createElement('button');open.className='history-open';open.type='button';open.dataset.chatId=item.id;open.textContent=item.title||'Новый диалог';const menu=document.createElement('button');menu.className='history-menu';menu.type='button';menu.dataset.chatMenu=item.id;menu.textContent='···';menu.setAttribute('aria-label','Действия с диалогом');row.append(open,menu);root.append(row)});
+ sorted.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='history-item'+(item.id===activeId?' active':'');const open=document.createElement('button');open.className='history-open';open.type='button';open.dataset.chatId=item.id;open.textContent=shortChatTitle(item.title||'Новый диалог');open.title=item.title||'Новый диалог';const menu=document.createElement('button');menu.className='history-menu';menu.type='button';menu.dataset.chatMenu=item.id;menu.textContent='···';menu.setAttribute('aria-label','Действия с диалогом');row.append(open,menu);root.append(row)});
 }
 on('#historySearch','input',renderHistory);
 on('#chatHistoryList','click',e=>{
