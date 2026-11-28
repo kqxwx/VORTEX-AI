@@ -387,3 +387,18 @@ body[data-font="large"] #appShell,body[data-font="large"] .mobile-nav{zoom:1.08;
  body[data-font="small"] .mobile-nav{width:106.3829787%}
  body[data-font="large"] .mobile-nav{width:92.5925926%}
 }
+
+/* Classic VORTEX theme: deep charcoal, violet light and floating dots */
+body[data-theme="classic"]{--bg:#0b0c14;--panel:#131522;--panel-2:#191c2b;--panel-3:#20243a;--line:rgba(151,151,204,.16);--text:#f2f1ff;--muted:#9a9bb5;--purple:#a58cff;--purple-2:#8066df;--cyan:#76cfff;--green:#73d8bd;background:radial-gradient(ellipse at 18% 0%,rgba(108,79,190,.18),transparent 40%),radial-gradient(ellipse at 85% 70%,rgba(54,116,181,.13),transparent 42%),linear-gradient(145deg,#0b0c14,#111323 55%,#0b0d18);background-attachment:fixed}
+body[data-theme="classic"] .sidebar{background:rgba(12,13,23,.96);border-color:rgba(160,150,220,.15)}
+body[data-theme="classic"] .hero-card{background:radial-gradient(ellipse at 80% 20%,rgba(126,91,210,.25),transparent 42%),linear-gradient(120deg,#1c1d32,#11182b);border-color:rgba(167,142,255,.25)}
+body[data-theme="classic"] .tool-card,body[data-theme="classic"] .surface-card,body[data-theme="classic"] .feature-card,body[data-theme="classic"] .project-card,body[data-theme="classic"] .admin-stat-card{background:linear-gradient(145deg,rgba(25,27,45,.94),rgba(15,18,31,.96));border-color:rgba(160,150,220,.16)}
+body[data-theme="classic"] .nav-link.active{background:rgba(133,105,218,.17);color:#e8e1ff}
+body[data-theme="classic"] .primary-button{background:linear-gradient(110deg,#a58cff,#7161d7);color:#fff}
+.preview-classic{background:radial-gradient(circle at 20% 20%,#b49aff 0 2px,transparent 3px),radial-gradient(circle at 70% 65%,#74cfff 0 2px,transparent 3px),linear-gradient(135deg,#101321,#272345)}
+.snowflake-dot{width:var(--flake-size);height:var(--flake-size);border-radius:50%;background:rgba(183,202,255,var(--flake-opacity));box-shadow:0 0 8px rgba(145,164,255,.9),0 0 20px rgba(101,149,255,.45)}
+.snow-settings{display:grid;gap:8px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+.range-label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:8px}
+.range-label b{color:var(--text);font-variant-numeric:tabular-nums}
+.design-range{width:100%;accent-color:var(--purple);cursor:pointer}
+.hero-art,.hero-index{display:none!important}
