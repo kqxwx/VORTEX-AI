@@ -166,7 +166,7 @@ async function chat(req, res) {
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
     if(!process.env.DEEPSEEK_API_KEY)return send(res,503,{error:"DeepSeek не подключён: добавь DEEPSEEK_API_KEY в Railway → Variables."});
     try{const text=await callDeepSeek(model,prepared.messages,prepared.image,prepared.instructions);return send(res,200,{text,provider:"deepseek",model})}
-    catch(e){return send(res,e.status===429?429:e.status===400?400:502,{error:e.message||"Не удалось связаться с DeepSeek."})}
+    catch(e){const detail=String(e.message||"");if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
   }
   if (provider === "openai") {
     if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
