@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats'};
-const KEYS={name:'vortex-name',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
+const KEYS={name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
 const modelDefault='gemini:gemini-3.5-flash-lite';
@@ -46,7 +46,7 @@ function updateProfileUI(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
  const initial=(name.trim()[0]||'V').toUpperCase();
  ['#sideName'].forEach(s=>{if($(s))$(s).textContent=name});
- ['#sideAvatar','#topAvatar','#profileAvatar'].forEach(s=>{if($(s))$(s).textContent=initial});
+ ['#sideAvatar','#topProfileAvatar','#profileAvatar','#profileBigAvatar'].forEach(s=>{if($(s))$(s).textContent=initial});
  if($('#nameInput'))$('#nameInput').value=getText(KEYS.name,tgUser?.first_name||'');
  if($('#platformValue'))$('#platformValue').textContent=tg?'Telegram Mini App':'Локальный предпросмотр';
 }
@@ -58,12 +58,12 @@ function navigate(view){
  const target=$('#view-'+view);if(!target)return;
  $$('.view').forEach(el=>el.classList.toggle('active',el===target));
  $$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
- const labels={home:'Моё пространство',assistant:'AI-ассистент',secretary:'AI-секретарь',study:'Обучение',planner:'Планировщик',translate:'Переводчик',projects:'Проекты',play:'Перезагрузка',admin:'Администрирование',settings:'Настройки'};
+ const labels={home:'Моё пространство',assistant:'AI-ассистент',secretary:'AI-секретарь',study:'Обучение',planner:'Планировщик',translate:'Переводчик',projects:'Проекты',play:'Перезагрузка',admin:'Администрирование',profile:'Личный профиль',settings:'Настройки'};
  $('#crumbCurrent').textContent=labels[view]||'VORTEX AI';
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
  if(tg){try{if(view==='home')tg.BackButton.hide();else tg.BackButton.show()}catch{}}
- if(view==='admin')loadAdminStats();
+ if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-view]');if(el){e.preventDefault();navigate(el.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
@@ -227,8 +227,39 @@ syncPrefsUI();
 $('#saveAIPrefs').addEventListener('click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
 $('#saveChatHistory').addEventListener('change',e=>{prefs.saveHistory=e.target.checked;write(KEYS.prefs,prefs);if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat')}else saveChats();toast(prefs.saveHistory?'История будет сохраняться':'История больше не сохраняется')});
 $('#saveProfile').addEventListener('click',()=>{savedNameState=$('#nameInput').value.trim().slice(0,24);setText(KEYS.name,savedNameState);updateProfileUI();toast('Профиль сохранён')});
-$('#topAvatar').addEventListener('click',()=>navigate('settings'));
-$('#profileShortcut').addEventListener('click',()=>navigate('settings'));
+function renderPersonalProfile(){
+ const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
+ const bio=getText(KEYS.bio,'');
+ const status=getText(KEYS.status,'Готов к новым идеям');
+ const goal=getText(KEYS.goal,'');
+ $('#profileNameEdit').value=name;
+ $('#profileBio').value=bio;
+ $('#profileStatus').value=status;
+ $('#profileGoal').value=goal;
+ $('#profileDisplayName').textContent=name;
+ $('#profileTelegramName').textContent=tgUser?.username?'@'+tgUser.username:(tg?'Telegram Mini App':'Локальный профиль');
+ $('#profilePlatform').textContent=tg?'Telegram Mini App':'Локальный предпросмотр';
+ $('#profileUsername').textContent=tgUser?.username?'@'+tgUser.username:'Не указан';
+ $('#profileChatStat').textContent=String(conversations.length);
+ $('#profileTaskStat').textContent=String(tasks.length);
+ $('#profileProjectStat').textContent=String(projects.length);
+ $('#profileGoalPreview').textContent=goal||'Добавь цель, к которой хочешь двигаться.';
+}
+$('#savePersonalProfile').addEventListener('click',()=>{
+ const name=$('#profileNameEdit').value.trim().slice(0,24)||'Пользователь VORTEX';
+ savedNameState=name;setText(KEYS.name,name);
+ setText(KEYS.bio,$('#profileBio').value.trim().slice(0,240));
+ setText(KEYS.status,$('#profileStatus').value);
+ setText(KEYS.goal,$('#profileGoal').value.trim().slice(0,120));
+ updateProfileUI();renderPersonalProfile();toast('Личный профиль сохранён');
+});
+$('#copyPersonalProfile').addEventListener('click',async()=>{
+ const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
+ const bio=getText(KEYS.bio,'');const status=getText(KEYS.status,'Готов к новым идеям');const goal=getText(KEYS.goal,'');
+ const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name,bio?'О себе: '+bio:'', 'Статус: '+status,goal?'Цель: '+goal:''].filter(Boolean).join('\n');
+ try{await navigator.clipboard.writeText(card);toast('Карточка профиля скопирована')}catch{toast('Не удалось скопировать карточку')}
+});
+
 function exportSettings(){
  const data={format:'vortex-settings',version:2,profile:getText(KEYS.name,''),prefs:prefs,dashboard:dashboard,theme:'dark-premium'};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vortex-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
