@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=16">
+  <link rel="stylesheet" href="/styles.css?v=17">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -172,7 +172,7 @@
           <div class="design-section"><div class="design-section-heading"><b>Темы оформления</b><small>Выбери настроение VORTEX</small></div>
             <div class="theme-grid">
               <button class="theme-choice" data-theme-choice="winter"><span class="theme-preview preview-winter"><i></i><i></i><i></i></span><b>Зимняя сказка</b><small>Основная тема VORTEX</small></button>
-              <button class="theme-choice" data-theme-choice="classic"><span class="theme-preview preview-classic"><i></i><i></i><i></i></span><b>Классический</b><small>Старый фон и летящие точки</small></button>
+              <button class="theme-choice" data-theme-choice="classic"><span class="theme-preview preview-classic"><i></i><i></i><i></i></span><b>Старый дизайн</b><small>Прежний фон и движущиеся точки</small></button>
               <button class="theme-choice" data-theme-choice="aurora"><span class="theme-preview preview-aurora"><i></i><i></i><i></i></span><b>Arctic Aurora</b><small>Северное сияние</small></button>
               <button class="theme-choice" data-theme-choice="midnight"><span class="theme-preview preview-midnight"><i></i><i></i><i></i></span><b>Midnight</b><small>Глубокий тёмный стиль</small></button>
               <button class="theme-choice" data-theme-choice="light"><span class="theme-preview preview-light"><i></i><i></i><i></i></span><b>Light</b><small>Светлая тема</small></button>
@@ -187,7 +187,12 @@
               <label class="range-label" for="snowSpeed"><span>Скорость движения</span><b id="snowSpeedValue">2×</b></label><input class="design-range" id="snowSpeed" type="range" min="0.5" max="3" step="0.5" value="2">
               <label class="range-label" for="snowSize"><span>Размер снежинок</span><b id="snowSizeValue">1×</b></label><input class="design-range" id="snowSize" type="range" min="0.5" max="2" step="0.25" value="1">
             </div>
-            <div class="design-quick-actions"><button class="primary-button" id="enableWinter">❄ Включить зимний дизайн</button><button class="secondary-button" id="restoreClassic">Вернуть старый дизайн с точками</button></div>
+            <div class="design-quick-actions"><button class="primary-button" id="enableWinter">❄ Включить зимний дизайн</button><button class="secondary-button" id="restoreClassic">Вернуть старый дизайн</button></div>
+          </div>
+          <div class="design-section"><div class="design-section-heading"><b>Цвет и атмосфера</b><small>Сделай оформление своим — цвет меняется сразу</small></div>
+            <label class="field-label" for="accentColor">АКЦЕНТНЫЙ ЦВЕТ</label>
+            <div class="accent-picker-row"><input type="color" id="accentColor" value="#8ccfff" aria-label="Выбрать акцентный цвет"><div class="accent-actions"><button type="button" class="secondary-button" id="randomAccent">✨ Случайный цвет</button><button type="button" class="secondary-button" id="resetAccent">Сбросить</button></div></div>
+            <label class="toggle-row"><span><b>Атмосферное свечение</b><small>Мягкие цветные переливы на фоне приложения.</small></span><input type="checkbox" id="ambientGlow" checked></label>
           </div>
           <div class="design-section"><div class="design-section-heading"><b>Подстройка под устройство</b><small>Выбери комфортный масштаб для ПК, планшета или телефона</small></div>
             <label class="field-label" for="deviceLayout">ПЛОТНОСТЬ ИНТЕРФЕЙСА</label><select class="settings-input" id="deviceLayout"><option value="auto">Автоматически под экран</option><option value="compact">Компактно — больше помещается</option><option value="comfortable">Свободно — крупнее элементы</option></select>
@@ -205,6 +210,6 @@
   </div>
   <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js?v=18"></script>
+  <script src="/app.js?v=19"></script>
 </body>
 </html>
