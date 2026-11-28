@@ -7,6 +7,8 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"]);
 const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
+const CLAUDE_MODELS = new Set(["claude-sonnet-5-5","claude-opus-5-5","claude-haiku-5-5"]);
+const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
@@ -96,6 +98,44 @@ async function callGemini(model, messages, image, instructions) {
   if (!text) throw Object.assign(new Error("Gemini не вернул текстовый ответ."),{status:502});
   return text;
 }
+async function callClaude(model,messages,image,instructions){
+  const input=messages.map((m,index)=>{
+    const content=[{type:"text",text:m.text}];
+    if(image&&index===messages.length-1&&m.role==="user")content.push({type:"image",source:{type:"base64",media_type:image.mimeType,data:image.data}});
+    return {role:m.role,content};
+  });
+  const payload={model,max_tokens:4096,messages:input};
+  if(instructions)payload.system=instructions;
+  const upstream=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":process.env.ANTHROPIC_API_KEY,"anthropic-version":"2023-06-01"},
+    body:JSON.stringify(payload)
+  });
+  const data=await upstream.json().catch(()=>({}));
+  if(!upstream.ok){const error=new Error(String(data?.error?.message||"Ошибка Claude API.").slice(0,350));error.status=upstream.status;throw error}
+  const text=(data.content||[]).filter(part=>part.type==="text").map(part=>part.text||"").join("").trim();
+  if(!text)throw Object.assign(new Error("Claude не вернул текстовый ответ."),{status:502});
+  return text;
+}
+async function callDeepSeek(model,messages,image,instructions){
+  if(image&&model!=="deepseek-flash")throw Object.assign(new Error("DeepSeek V4 Pro не принимает изображения. Выбери DeepSeek Flash для работы с фото."),{status:400});
+  const input=messages.map((m,index)=>{
+    let content=m.text;
+    if(image&&index===messages.length-1&&m.role==="user")content=[{type:"text",text:m.text},{type:"image_url",image_url:{url:"data:"+image.mimeType+";base64,"+image.data,detail:"auto"}}];
+    return {role:m.role,content};
+  });
+  if(instructions)input.unshift({role:"system",content:instructions});
+  const upstream=await fetch("https://api.deepseek.com/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.DEEPSEEK_API_KEY},
+    body:JSON.stringify({model,messages:input,max_tokens:4096,stream:false,thinking:{type:"disabled"},reasoning_effort:"none"})
+  });
+  const data=await upstream.json().catch(()=>({}));
+  if(!upstream.ok){const error=new Error(String(data?.error?.message||"Ошибка DeepSeek API.").slice(0,350));error.status=upstream.status;throw error}
+  const text=data.choices?.[0]?.message?.content;
+  if(typeof text!=="string"||!text.trim())throw Object.assign(new Error("DeepSeek не вернул текстовый ответ."),{status:502});
+  return text.trim();
+}
 async function callOpenAI(model, messages, image, instructions) {
   const input = messages.map((m,index) => {
     // Responses API accepts input_text for user messages and output_text
@@ -143,6 +183,18 @@ async function chat(req, res) {
   const provider = separator > 0 ? selection.slice(0,separator) : "gemini";
   const model = separator > 0 ? selection.slice(separator+1) : selection;
 
+  if(provider==="claude"){
+    if(!CLAUDE_MODELS.has(model))return send(res,400,{error:"Выбранная модель Claude не разрешена сервером."});
+    if(!process.env.ANTHROPIC_API_KEY)return send(res,503,{error:"Claude не подключён: добавь ANTHROPIC_API_KEY в Railway → Variables."});
+    try{const text=await callClaude(model,prepared.messages,prepared.image,prepared.instructions);return send(res,200,{text,provider:"claude",model})}
+    catch(e){return send(res,e.status===429?429:e.status===400?400:502,{error:e.message||"Не удалось связаться с Claude."})}
+  }
+  if(provider==="deepseek"){
+    if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
+    if(!process.env.DEEPSEEK_API_KEY)return send(res,503,{error:"DeepSeek не подключён: добавь DEEPSEEK_API_KEY в Railway → Variables."});
+    try{const text=await callDeepSeek(model,prepared.messages,prepared.image,prepared.instructions);return send(res,200,{text,provider:"deepseek",model})}
+    catch(e){return send(res,e.status===429?429:e.status===400?400:502,{error:e.message||"Не удалось связаться с DeepSeek."})}
+  }
   if (provider === "openai") {
     if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
     if (!process.env.OPENAI_API_KEY) return send(res,503,{error:"ChatGPT пока не подключён: добавь OPENAI_API_KEY в Railway → Variables."});
@@ -200,7 +252,7 @@ const server = http.createServer(async (req,res) => {
     return send(res,200,{botStarts:analytics.botStarts,botUsers:analytics.botUsers.size,panelOpens:analytics.panelOpens,panelUsers:analytics.panelUsers.size,totalPeople:analytics.allUsers.size,days,period:"С момента последнего запуска сервера",updatedAt:new Date().toISOString()});
   }
   if (pathname === "/api/chat") return chat(req,res);
-  if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),providers:["gemini","openai"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS]});
+  if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),claudeConfigured:Boolean(process.env.ANTHROPIC_API_KEY),deepseekConfigured:Boolean(process.env.DEEPSEEK_API_KEY),providers:["gemini","openai","claude","deepseek"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS],claudeModels:[...CLAUDE_MODELS],deepseekModels:[...DEEPSEEK_MODELS]});
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end("Method not allowed"); }
   let filePath = path.resolve(ROOT, "." + decodeURIComponent(pathname === "/" ? "/index.html" : pathname));
   if (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT,"index.html")) { res.writeHead(403); return res.end("Forbidden"); }
