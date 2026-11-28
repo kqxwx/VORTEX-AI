@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=17">
+  <link rel="stylesheet" href="/styles.css?v=18">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -38,10 +38,9 @@
     <main class="main-content">
       <header class="topbar">
         <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Открыть боковое меню и историю" title="Открыть меню, историю и профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <a class="mobile-brand" href="#" data-view="home">VORTEX<span>AI</span></a>
-        <div class="breadcrumbs"><span>VORTEX AI</span><b>/</b><strong id="crumbCurrent">Моё пространство</strong></div>
+        <a class="topbar-brand" href="#" data-view="home"><span>VORTEX</span><b>AI</b></a>
+        <div class="breadcrumbs"><strong id="crumbCurrent">Моё пространство</strong></div>
         <div class="topbar-actions">
-          <button class="topbar-action new-chat-header" id="newChatHeader" type="button"><span aria-hidden="true">＋</span><span class="topbar-action-label">Новый диалог</span></button>
           <span class="connection-pill" id="connectionPill"><i></i><span>Проверяем AI</span></span>
           <button class="topbar-action" data-view="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span class="topbar-action-label">Настройки</span></button>
           <button class="topbar-profile" data-view="profile"><span class="avatar" id="topProfileAvatar">V</span><span>Профиль</span></button>
@@ -74,7 +73,7 @@
       </section>
 
       <section class="view" id="view-assistant">
-        <div class="page-heading"><div><span class="eyebrow">VORTEX CORE</span><h1>AI-<span class="gradient-text">ассистент</span></h1><p>Обсуждай идеи, решай задачи и работай с файлами.</p></div><button class="secondary-button" id="newChatTop">＋ Новый чат</button></div>
+        <div class="page-heading"><div><span class="eyebrow">VORTEX CORE</span><h1>AI-<span class="gradient-text">ассистент</span></h1><p>Обсуждай идеи, решай задачи и работай с файлами.</p></div></div>
         <div class="chat-shell">
           <div class="chat-toolbar">
             <div class="ai-identity"><span class="ai-status-orb">✳</span><span><b id="chatModeTitle">VORTEX CORE</b><small id="aiConnectionState">Проверяем доступность моделей…</small></span></div>
@@ -141,7 +140,7 @@
       </section>
 
       <section class="view" id="view-profile">
-        <div class="page-heading"><div><span class="eyebrow">YOUR PERSONAL SPACE</span><h1>Личный <span class="gradient-text">профиль</span></h1><p>Твоя информация, цели и личная статистика VORTEX AI.</p></div><button class="secondary-button" data-view="settings">⚙ Настройки</button></div>
+        <div class="page-heading"><div><span class="eyebrow">YOUR PERSONAL SPACE</span><h1>Личный <span class="gradient-text">профиль</span></h1><p>Твой аккаунт и активность в VORTEX AI.</p></div><button class="secondary-button" data-view="settings">⚙ Настройки</button></div>
         <div class="profile-layout">
           <section class="surface-card profile-main-card">
             <div class="profile-identity"><span class="profile-big-avatar" id="profileBigAvatar">V</span><div><span class="eyebrow">VORTEX MEMBER</span><h2 id="profileDisplayName">Пользователь VORTEX</h2><p id="profileTelegramName">Telegram Mini App</p></div></div>
@@ -151,14 +150,10 @@
               <div><b id="profileProjectStat">0</b><span>Проектов</span></div>
             </div>
             <label class="field-label" for="profileNameEdit">ИМЯ</label><input class="settings-input" id="profileNameEdit" maxlength="24" placeholder="Как к тебе обращаться?">
-            <label class="field-label" for="profileBio">О СЕБЕ</label><textarea class="settings-input" id="profileBio" rows="3" maxlength="240" placeholder="Расскажи немного о себе, интересах или работе..."></textarea>
-            <label class="field-label" for="profileStatus">ТВОЙ СТАТУС</label><select class="settings-input" id="profileStatus"><option>Готов к новым идеям</option><option>В работе</option><option>Учусь новому</option><option>На паузе</option><option>Ищу вдохновение</option></select>
-            <label class="field-label" for="profileGoal">ГЛАВНАЯ ЦЕЛЬ</label><input class="settings-input" id="profileGoal" maxlength="120" placeholder="Например: запустить свой проект">
             <div class="profile-form-actions"><button class="primary-button" id="savePersonalProfile">Сохранить профиль</button><button class="secondary-button" id="copyPersonalProfile">Копировать карточку</button></div>
           </section>
           <aside class="profile-side-column">
-            <section class="surface-card profile-info-card"><span class="eyebrow">ACCOUNT</span><h3>Аккаунт</h3><div class="profile-meta"><span>Платформа</span><b id="profilePlatform">Telegram Mini App</b></div><div class="profile-meta"><span>Telegram</span><b id="profileUsername">Не указан</b></div><div class="profile-meta"><span>Статус</span><b>Локальный профиль</b></div></section>
-            <section class="surface-card profile-goal-card"><span class="eyebrow">YOUR NEXT STEP</span><h3>Твоя цель</h3><p id="profileGoalPreview">Добавь цель, к которой хочешь двигаться.</p><button class="inline-link" data-view="planner">Открыть планировщик →</button></section>
+            <section class="surface-card profile-info-card"><span class="eyebrow">ACCOUNT</span><h3>Аккаунт</h3><div class="profile-meta"><span>Платформа</span><b id="profilePlatform">Telegram Mini App</b></div><div class="profile-meta"><span>Telegram</span><b id="profileUsername">Не указан</b></div></section>
             <section class="surface-card"><span class="eyebrow">PERSONALIZE</span><h3>Настрой VORTEX</h3><p class="profile-help">Управляй AI, главной страницей, историей и экспортом данных отдельно от личного профиля.</p><button class="secondary-button" data-view="settings">Перейти в настройки ↗</button></section>
           </aside>
         </div>
@@ -210,6 +205,6 @@
   </div>
   <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js?v=19"></script>
+  <script src="/app.js?v=20"></script>
 </body>
 </html>
