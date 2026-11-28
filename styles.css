@@ -255,8 +255,8 @@ body[data-theme="light"] .history-open{color:#35445d}
 body[data-theme="light"] .page-heading p,body[data-theme="light"] .profile-help{color:var(--muted)}
 body[data-theme="light"] .chat-input-wrap,body[data-theme="light"] .chat-composer{background:#fff;border-color:var(--line)}
 body[data-theme="light"] .chat-input-wrap textarea,body[data-theme="light"] .chat-composer textarea{color:var(--text)}
-body.snow-enabled:before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.48;background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#dff6ff 98%,transparent),radial-gradient(2px 2px at 160px 70px,#fff 98%,transparent),radial-gradient(1px 1px at 230px 160px,#fff 98%,transparent),radial-gradient(2px 2px at 300px 35px,#dff6ff 98%,transparent);background-size:340px 220px;animation:vortex-snow 18s linear infinite}
-body.snow-enabled:after{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.22;background-image:radial-gradient(1px 1px at 45px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 185px 15px,#e6f8ff 98%,transparent),radial-gradient(1px 1px at 270px 135px,#fff 98%,transparent);background-size:290px 190px;animation:vortex-snow 27s linear infinite reverse}
+body[data-theme="classic"].snow-enabled:before{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.48;background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#dff6ff 98%,transparent),radial-gradient(2px 2px at 160px 70px,#fff 98%,transparent),radial-gradient(1px 1px at 230px 160px,#fff 98%,transparent),radial-gradient(2px 2px at 300px 35px,#dff6ff 98%,transparent);background-size:340px 220px;animation:vortex-snow 18s linear infinite}
+body[data-theme="classic"].snow-enabled:after{content:"";position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.22;background-image:radial-gradient(1px 1px at 45px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 185px 15px,#e6f8ff 98%,transparent),radial-gradient(1px 1px at 270px 135px,#fff 98%,transparent);background-size:290px 190px;animation:vortex-snow 27s linear infinite reverse}
 @keyframes vortex-snow{from{background-position:0 -220px}to{background-position:0 220px}}
 body[data-device="compact"]{--sidebar:220px}
 body[data-device="comfortable"]{--sidebar:270px}
@@ -620,3 +620,13 @@ button:not(:disabled){cursor:pointer}
  .new-chat-header>span:first-child{font-size:20px}
  .topbar-actions{gap:7px}
 }
+
+/* Classic VORTEX means the original dotted atmosphere; falling snowflakes stay independent. */
+body[data-theme="classic"].snow-enabled:before,body[data-theme="classic"].snow-enabled:after{display:block}
+body:not([data-theme="classic"]).snow-enabled:before,body:not([data-theme="classic"]).snow-enabled:after{display:none}
+body.no-ambient .ambient{opacity:0!important;visibility:hidden!important}
+.accent-picker-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#accentColor{width:54px;height:42px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2);cursor:pointer}
+.accent-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
+.accent-actions button{min-height:38px;padding:8px 12px;font-size:11px}
+@media(max-width:520px){.accent-picker-row{align-items:stretch}.accent-actions{flex:1}.accent-actions button{flex:1;min-width:0}}
