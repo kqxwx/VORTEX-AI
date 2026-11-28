@@ -142,7 +142,7 @@
       </section>
       <section class="view" id="view-settings">
         <div class="page-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h1>Настройки <span class="gradient-text">пространства</span></h1><p>Настрой профиль, главную страницу и поведение AI.</p></div></div>
-        <div class="settings-tabs" role="tablist"><button class="settings-tab active" data-settings-tab="profile">Профиль</button><button class="settings-tab" data-settings-tab="design">Дизайн</button><button class="settings-tab" data-settings-tab="dashboard">Главная</button><button class="settings-tab" data-settings-tab="ai">AI</button><button class="settings-tab" data-settings-tab="data">Данные</button></div>
+        <div class="settings-tabs" role="tablist"><button class="settings-tab active" data-settings-tab="profile">Профиль</button><button class="settings-tab" data-settings-tab="design">Дизайн</button><button class="settings-tab" data-settings-tab="ai">AI</button><button class="settings-tab" data-settings-tab="data">Данные</button></div>
         <section class="settings-panel active" data-settings-panel="profile"><div class="surface-heading"><div><span class="eyebrow">PERSONAL ID</span><h3>Твой профиль</h3></div><span class="avatar large-avatar" id="profileAvatar">V</span></div><label class="field-label" for="nameInput">ИМЯ</label><input class="settings-input" id="nameInput" maxlength="24" placeholder="Как к тебе обращаться?"><div class="profile-meta"><span>Платформа</span><b id="platformValue">Telegram Mini App</b></div><button class="primary-button" id="saveProfile">Сохранить профиль</button></section>
         <section class="settings-panel" data-settings-panel="design">
           <div class="surface-heading"><div><span class="eyebrow">YOUR VISUAL SPACE</span><h3>Полностью настрой внешний вид</h3><p>Тема, снег, размер интерфейса и комфорт на любом экране. Изменения применяются сразу и сохраняются на устройстве.</p></div></div>
@@ -164,7 +164,7 @@
               <label class="range-label" for="snowSpeed"><span>Скорость движения</span><b id="snowSpeedValue">2×</b></label><input class="design-range" id="snowSpeed" type="range" min="0.5" max="3" step="0.5" value="2">
               <label class="range-label" for="snowSize"><span>Размер частиц</span><b id="snowSizeValue">2×</b></label><input class="design-range" id="snowSize" type="range" min="0.5" max="2.5" step="0.5" value="2">
             </div>
-            <div class="design-quick-actions"><button class="primary-button" id="enableWinter">❄ Включить зимний дизайн</button><button class="secondary-button" id="restoreClassic">Вернуть обычный дизайн</button></div>
+            <div class="design-quick-actions"><button class="primary-button" id="enableWinter">❄ Включить зимний дизайн</button><button class="secondary-button" id="restoreClassic">Вернуть старый дизайн с точками</button></div>
           </div>
           <div class="design-section"><div class="design-section-heading"><b>Подстройка под устройство</b><small>Выбери комфортный масштаб для ПК, планшета или телефона</small></div>
             <label class="field-label" for="deviceLayout">ПЛОТНОСТЬ ИНТЕРФЕЙСА</label><select class="settings-input" id="deviceLayout"><option value="auto">Автоматически под экран</option><option value="compact">Компактно — больше помещается</option><option value="comfortable">Свободно — крупнее элементы</option></select>
@@ -182,6 +182,6 @@
   </div>
   <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>
