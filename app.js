@@ -20,24 +20,21 @@ let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearanc
 if(!['aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
-appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));if(!['flakes','dots','mixed'].includes(appearance.snowStyle))appearance.snowStyle='flakes';
+appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
 function buildSnowfall(){
  const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();
  const count=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));
- const speed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||2));
- const size=Math.max(.5,Math.min(2.5,Number(appearance.snowSize)||2));
- const style=['flakes','dots','mixed'].includes(appearance.snowStyle)?appearance.snowStyle:'flakes';
- const symbols=['❄','❅','❆','✧','❄','✦'];
+ const speed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));
+ const size=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));
+ const symbols=['❄','❅','❆','❄','❅'];
  for(let i=0;i<count;i++){
-  const dot=style==='dots'||(style==='mixed'&&i%3===0);
-  const flake=document.createElement('span');flake.className='snowflake'+(dot?' snowflake-dot':'');
-  flake.textContent=dot?'':symbols[i%symbols.length];
+  const flake=document.createElement('span');flake.className='snowflake';flake.textContent=symbols[i%symbols.length];
   flake.style.setProperty('--flake-left',(Math.random()*100).toFixed(2)+'%');
-  flake.style.setProperty('--flake-duration',((11+Math.random()*19)/speed).toFixed(2)+'s');
-  flake.style.setProperty('--flake-delay',(-Math.random()*28).toFixed(2)+'s');
-  flake.style.setProperty('--flake-size',((dot?1.2+Math.random()*1.8:2.4+Math.random()*3.4)*size).toFixed(1)+'px');
-  flake.style.setProperty('--flake-drift',((Math.random()-.5)*150).toFixed(1)+'px');
-  flake.style.setProperty('--flake-opacity',(0.3+Math.random()*.65).toFixed(2));
+  flake.style.setProperty('--flake-duration',((16+Math.random()*18)/speed).toFixed(2)+'s');
+  flake.style.setProperty('--flake-delay',(-Math.random()*30).toFixed(2)+'s');
+  flake.style.setProperty('--flake-size',((9+Math.random()*9)*size).toFixed(1)+'px');
+  flake.style.setProperty('--flake-drift',((Math.random()-.5)*100).toFixed(1)+'px');
+  flake.style.setProperty('--flake-opacity',(0.55+Math.random()*.4).toFixed(2));
   layer.append(flake);
  }
 }
@@ -115,8 +112,18 @@ const savedName=getText(KEYS.name,tgUser?.first_name||'');
 function updateProfileUI(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
  const initial=(name.trim()[0]||'V').toUpperCase();
- ['#sideName'].forEach(s=>{if($(s))$(s).textContent=name});
- ['#sideAvatar','#topProfileAvatar','#profileAvatar','#profileBigAvatar'].forEach(s=>{if($(s))$(s).textContent=initial});
+ if($('#sideName'))$('#sideName').textContent=name;
+ const photo=typeof tgUser?.photo_url==='string'&&/^https:\/\//i.test(tgUser.photo_url)?tgUser.photo_url:'';
+ ['#sideAvatar','#topProfileAvatar','#profileAvatar','#profileBigAvatar'].forEach(selector=>{
+  const avatar=$(selector);if(!avatar)return;
+  avatar.replaceChildren();
+  if(photo){
+   const image=document.createElement('img');image.src=photo;image.alt='Фото профиля Telegram';image.loading='lazy';image.referrerPolicy='no-referrer';
+   image.addEventListener('error',()=>{avatar.replaceChildren();avatar.textContent=initial},{once:true});
+   avatar.append(image);
+  }else avatar.textContent=initial;
+  avatar.classList.toggle('has-photo',!!photo);
+ });
  if($('#nameInput'))$('#nameInput').value=getText(KEYS.name,tgUser?.first_name||'');
  if($('#platformValue'))$('#platformValue').textContent=tg?'Telegram Mini App':'Локальный предпросмотр';
 }
@@ -386,17 +393,17 @@ function applyDashboard(){
 }
 applyDashboard();
 syncAppearanceUI();
-$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}if(appearance.theme==='classic'){appearance.snow=true;appearance.snowStyle='dots'}saveAppearance('Тема применена')}));
+$$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}if(appearance.theme==='classic'){appearance.snow=true;appearance.snowStyle='flakes'}saveAppearance('Тема применена')}));
 on('#snowToggle','change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
 on('#enableWinter','click',()=>{appearance.theme='winter';appearance.snow=true;saveAppearance('Зимняя сказка включена ❄')});
-on('#restoreClassic','click',()=>{appearance={...appearanceDefaults,theme:'classic',snow:true,snowStyle:'dots'};saveAppearance('Классический дизайн восстановлен')});
+on('#restoreClassic','click',()=>{appearance={...appearanceDefaults,theme:'classic',snow:true,snowStyle:'flakes'};saveAppearance('Классический дизайн восстановлен')});
 on('#deviceLayout','change',e=>{appearance.device=e.target.value;saveAppearance('Масштаб интерфейса обновлён')});
 on('#fontScale','change',e=>{appearance.font=e.target.value;saveAppearance('Размер текста обновлён')});
 on('#reduceMotion','change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
-on('#snowStyle','change',e=>{appearance.snowStyle=e.target.value;appearance.snow=true;saveAppearance('Эффект обновлён')});
+on('#snowStyle','change',()=>{appearance.snowStyle='flakes';appearance.snow=true;saveAppearance('Снежинки включены ❄')});
 [['snowDensity','snowCount','snowDensityValue',v=>String(v)],['snowSpeed','snowSpeed','snowSpeedValue',v=>String(v)+'×'],['snowSize','snowSize','snowSizeValue',v=>String(v)+'×']].forEach(([id,key,label,format])=>on('#'+id,'input',e=>{appearance[key]=Number(e.target.value);$('#'+label).textContent=format(appearance[key]);appearance.snow=true;saveAppearance('Параметры эффекта обновлены')}));
 
-document.addEventListener('click',event=>{const button=event.target.closest('[data-settings-tab]');if(!button)return;const tab=button.dataset.settingsTab;if(!tab)return;$('[data-settings-tab]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active))});$('[data-settings-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.settingsPanel===tab));});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-settings-tab]');if(!button)return;const tab=button.dataset.settingsTab;if(!tab)return;$$('[data-settings-tab]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active))});$$('[data-settings-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.settingsPanel===tab));});
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
 on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
