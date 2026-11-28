@@ -376,3 +376,14 @@ body[data-font="normal"] .main-content{font-size:1rem}
 body[data-font="large"] .main-content{font-size:1.08rem}
 @media(max-width:760px){body[data-device="comfortable"] .main-content,body[data-device="compact"] .main-content{padding-left:12px;padding-right:12px}body[data-device="auto"] .main-content{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){.snowflake{animation:none!important;display:none!important}}
+
+/* Font scale must affect pixel-sized labels and controls too, not only inherited text. */
+body[data-font="small"] #appShell,body[data-font="small"] .mobile-nav{zoom:.94;width:106.3829787%}
+body[data-font="normal"] #appShell,body[data-font="normal"] .mobile-nav{zoom:1;width:100%}
+body[data-font="large"] #appShell,body[data-font="large"] .mobile-nav{zoom:1.08;width:92.5925926%}
+@media(max-width:760px){
+ body[data-font="small"] #appShell{width:106.3829787%}
+ body[data-font="large"] #appShell{width:92.5925926%}
+ body[data-font="small"] .mobile-nav{width:106.3829787%}
+ body[data-font="large"] .mobile-nav{width:92.5925926%}
+}
