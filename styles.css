@@ -367,7 +367,7 @@ body.snow-enabled .snowfall{visibility:visible;opacity:1}
 .snowflake:nth-child(5n){color:rgba(255,255,255,.82)}
 @keyframes snowflake-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(calc(var(--flake-drift)*-.35),52vh,0) rotate(210deg)}100%{transform:translate3d(var(--flake-drift),116vh,0) rotate(480deg)}}
 body.snow-enabled:before,body.snow-enabled:after{content:none!important}
-body.reduce-motion .snowflake{animation:none;top:calc(var(--flake-left)*.72);transform:translateY(0)}
+body.reduce-motion .snowflake{animation:none;top:var(--flake-left);transform:none;opacity:.38}
 body[data-device="auto"]{--sidebar:clamp(210px,18vw,252px)}
 body[data-device="compact"]{--sidebar:220px}
 body[data-device="comfortable"]{--sidebar:270px}
