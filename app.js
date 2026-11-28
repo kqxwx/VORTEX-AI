@@ -208,10 +208,11 @@ async function loadCloudChats(){
   write(KEYS.history,conversations);updateChatMode();renderHistory();renderChat();
  }catch(error){console.warn('[VORTEX] Cloud history load failed:',error.message)}
 }
+function shortChatTitle(value){const clean=String(value||'').replace(/\s+/g,' ').trim();if(!clean)return 'Новый диалог';if(clean.length<=26)return clean;const part=clean.slice(0,26);const boundary=part.lastIndexOf(' ');return (boundary>=15?part.slice(0,boundary):part).trim().replace(/[.,!?;:—-]+$/,'')+'…'}
 function saveChats(){
  if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');clearCloudChats();renderHistory();return}
  const current=conversations.find(c=>c.id===activeId);
- if(current){current.messages=chatHistory;current.updatedAt=Date.now();const first=chatHistory.find(m=>m.role==='user')?.text;if((!current.title||current.title==='Новый диалог')&&first)current.title=String(first).slice(0,42)}
+ if(current){current.messages=chatHistory;current.updatedAt=Date.now();const first=chatHistory.find(m=>m.role==='user')?.text;if((!current.title||current.title==='Новый диалог')&&first)current.title=shortChatTitle(first)}
  write(KEYS.history,conversations.slice(0,100));const cloudSave=syncCloudChats();renderHistory();return cloudSave;
 }
 function createConversation(asSecretary){
@@ -219,7 +220,7 @@ function createConversation(asSecretary){
  conversations.unshift(item);activeId=item.id;activeChat=item;chatHistory=[];secretaryMode=!!asSecretary;attachedFile=null;
  updateChatMode();renderChat();renderHistory();navigate('assistant');saveChats();$('#chatInput').focus();
 }
-function openConversation(id){const item=conversations.find(c=>c.id===id);if(!item)return;activeId=item.id;activeChat=item;chatHistory=item.messages;secretaryMode=!!item.secretary;updateChatMode();renderChat();renderHistory();navigate('assistant')}
+function openConversation(id){const item=conversations.find(c=>c.id===id);if(!item)return;activeId=item.id;activeChat=item;if(!Array.isArray(item.messages))item.messages=[];chatHistory=item.messages.filter(m=>m&&typeof m==='object'&&['user','assistant','model'].includes(m.role)).map(m=>({role:m.role==='model'?'assistant':m.role,text:String(m.text??'')}));item.messages=chatHistory;secretaryMode=!!item.secretary;attachedFile=null;setSending(false);updateChatMode();renderChat();renderHistory();navigate('assistant');$('#chatInput').focus()}
 function updateChatMode(){if($('#chatModeTitle'))$('#chatModeTitle').textContent=secretaryMode?'VORTEX SECRETARY':'VORTEX CORE'}
 function renderHistory(){
  const root=$('#chatHistoryList');if(!root)return;root.replaceChildren();
@@ -268,7 +269,9 @@ async function sendToAI(overrideText){
    try{const content=(await readTextFile(file)).slice(0,10000);text=(text?text+'\n\n':'')+'Содержимое файла "'+file.name+'":\n'+content}catch(err){toast(err.message);return}
   }
  }
- if(!activeId){const item={id:'c'+Date.now(),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:secretaryMode};conversations.unshift(item);activeId=item.id;activeChat=item}
+ if(!activeId){const item={id:'c'+Date.now(),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:secretaryMode};conversations.unshift(item);activeId=item.id;activeChat=item;chatHistory=item.messages}
+ if(!Array.isArray(chatHistory))chatHistory=[];
+ if(activeChat)activeChat.messages=chatHistory;
  chatHistory.push({role:'user',text:text});input.value='';attachedFile=null;$('#attachmentPreview').hidden=true;$('#chatFileInput').value='';saveChats();renderChat();setSending(true);
  const placeholder={role:'assistant',text:'Думаю…'};chatHistory.push(placeholder);renderChat();
  try{
@@ -277,13 +280,11 @@ async function sendToAI(overrideText){
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
   placeholder.text=data.text||'Не удалось получить текстовый ответ.';
   
- }catch(error){placeholder.text='Не удалось получить ответ: '+(error.message||'ошибка соединения');}
+ }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
 }
 on('#chatForm','submit',e=>{e.preventDefault();sendToAI()});
 on('#newChatButton','click',()=>createConversation(false));
-on('#newChatHeader','click',()=>createConversation(false));
-on('#newChatTop','click',()=>createConversation(secretaryMode));
 on('#clearCurrentChat','click',()=>{if(!chatHistory.length)return;if(!confirm('Очистить сообщения этого диалога?'))return;chatHistory=[];saveChats();renderChat()});
 on('#exportCurrentChat','click',()=>{
  if(!chatHistory.length){toast('В этом диалоге пока нет сообщений');return}
@@ -421,13 +422,7 @@ on('#saveChatHistory','change',e=>{prefs.saveHistory=e.target.checked;write(KEYS
 on('#saveProfile','click',()=>{savedNameState=$('#nameInput').value.trim().slice(0,24);setText(KEYS.name,savedNameState);updateProfileUI();toast('Профиль сохранён')});
 function renderPersonalProfile(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
- const bio=getText(KEYS.bio,'');
- const status=getText(KEYS.status,'Готов к новым идеям');
- const goal=getText(KEYS.goal,'');
  $('#profileNameEdit').value=name;
- $('#profileBio').value=bio;
- $('#profileStatus').value=status;
- $('#profileGoal').value=goal;
  $('#profileDisplayName').textContent=name;
  $('#profileTelegramName').textContent=tgUser?.username?'@'+tgUser.username:(tg?'Telegram Mini App':'Локальный профиль');
  $('#profilePlatform').textContent=tg?'Telegram Mini App':'Локальный предпросмотр';
@@ -435,20 +430,15 @@ function renderPersonalProfile(){
  $('#profileChatStat').textContent=String(conversations.length);
  $('#profileTaskStat').textContent=String(tasks.length);
  $('#profileProjectStat').textContent=String(projects.length);
- $('#profileGoalPreview').textContent=goal||'Добавь цель, к которой хочешь двигаться.';
 }
 on('#savePersonalProfile','click',()=>{
  const name=$('#profileNameEdit').value.trim().slice(0,24)||'Пользователь VORTEX';
  savedNameState=name;setText(KEYS.name,name);
- setText(KEYS.bio,$('#profileBio').value.trim().slice(0,240));
- setText(KEYS.status,$('#profileStatus').value);
- setText(KEYS.goal,$('#profileGoal').value.trim().slice(0,120));
  updateProfileUI();renderPersonalProfile();toast('Личный профиль сохранён');
 });
 on('#copyPersonalProfile','click',async()=>{
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
- const bio=getText(KEYS.bio,'');const status=getText(KEYS.status,'Готов к новым идеям');const goal=getText(KEYS.goal,'');
- const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name,bio?'О себе: '+bio:'', 'Статус: '+status,goal?'Цель: '+goal:''].filter(Boolean).join('\n');
+ const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name].join('\n');
  try{await navigator.clipboard.writeText(card);toast('Карточка профиля скопирована')}catch{toast('Не удалось скопировать карточку')}
 });
 
