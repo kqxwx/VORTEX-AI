@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261128v15">
+  <link rel="stylesheet" href="styles.css?v=20261128v16">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -22,6 +22,10 @@
         <span class="brand-name">VORTEX<span>AI</span></span>
       </a>
       <div class="side-label">WORKSPACE</div>
+      <button class="sidebar-new-chat" id="sidebarNewChat" type="button"><span>＋</span> Новый чат</button>
+      <label class="chat-search"><span>⌕</span><input id="chatSearch" type="search" placeholder="Поиск по чатам" aria-label="Поиск по истории чатов"></label>
+      <div class="history-section"><div class="history-heading">Недавние <span id="chatCount">0</span></div><div class="chat-history-list" id="chatHistoryList"><div class="history-empty">Твои диалоги появятся здесь</div></div></div>
+      <div class="history-section project-shortcut"><div class="history-heading">Проекты</div><button class="history-project" type="button" data-view="projects"><span>▦</span> Мои проекты <b>→</b></button></div>
       <nav class="nav-list">
         <button class="nav-item" data-view="home"><svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-home"/></svg>Обзор</button>
         <button class="nav-item active" data-view="assistant"><svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-sparkles"/></svg>AI Ассистент <span class="nav-dot"></span></button>
@@ -42,7 +46,7 @@
 
     <main class="main-content">
       <header class="topbar">
-        <div class="mobile-brand"><span class="brand-symbol"><i></i><i></i><i></i></span><b>VORTEX<span>AI</span></b></div>
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Открыть меню чатов">☰</button><div class="mobile-brand"><span class="brand-symbol"><i></i><i></i><i></i></span><b>VORTEX<span>AI</span></b></div>
         <div class="topbar-left">
           <label class="model-picker" for="modelSelector"><svg class="model-picker-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-sparkles"/></svg><span class="model-picker-copy"><small>AI ENGINE</small><select id="modelSelector" aria-label="Выбрать AI-движок">
             <optgroup label="Google Gemini">
@@ -81,6 +85,7 @@
 
       <section class="view subview active" id="view-assistant"><div class="page-intro"><span class="eyebrow">ИНТЕЛЛЕКТУАЛЬНЫЙ ИНСТРУМЕНТ</span><h1>AI <span class="gradient-text">Ассистент</span></h1><p>Место для вопросов, идей и совместной работы.</p></div><div class="workspace-panel"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-welcome"><div class="empty-orb">✳</div><h2>С чего начнём?</h2><p>Я помогу с вопросами, учёбой, текстами, идеями и файлами.</p><div class="suggestions"><button type="button" data-prompt="Помоги придумать идею для проекта">Придумать идею</button><button type="button" data-prompt="Объясни сложную тему простыми словами">Объяснить тему</button><button type="button" data-prompt="Помоги составить план">Составить план</button></div></div></div><div class="chat-attachment" id="chatAttachmentLabel" hidden></div><form class="composer" id="chatForm"><button type="button" class="composer-tool" id="attachImageBtn" aria-label="Прикрепить фото"><svg class="" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-paperclip"/></svg></button><input id="chatImageInput" type="file" accept="image/*" hidden><button type="button" class="composer-tool" id="voiceInputBtn" aria-label="Голосовой ввод"><svg class="" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-mic"/></svg></button><input id="chatInput" placeholder="Напиши свой вопрос..." autocomplete="off"><button type="submit" aria-label="Отправить"><svg class="" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-send"/></svg></button></form></div></section>
 
+      <section class="view subview" id="view-projects"><div class="page-intro"><span class="eyebrow">ТВОИ РАБОЧИЕ ПРОСТРАНСТВА</span><h1>Мои <span class="gradient-text">проекты</span></h1><p>Разделяй диалоги и идеи по отдельным направлениям.</p></div><div class="module-grid"><article class="module-card"><h3>＋ Новый проект</h3><p>Создавай отдельные пространства для учёбы, разработки и личных задач.</p><button class="outline-action" id="createProjectBtn" type="button">Создать проект</button></article><div id="projectList" class="project-list"></div></div></section>
       <section class="view subview" id="view-study"><div class="page-intro"><span class="eyebrow">ЗНАНИЯ И ПРАКТИКА</span><h1>Центр <span class="gradient-text">обучения</span></h1><p>Разбирай темы, закрепляй знания и двигайся в своём темпе.</p></div><div class="module-grid"><article class="module-card"><svg class="tool-icon blue" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-book"/></svg><h3>Объяснить тему</h3><p>Разложить сложный материал на понятные шаги.</p><button class="outline-action" data-view="assistant">Перейти к ассистенту ↗</button></article><article class="module-card"><svg class="tool-icon violet" aria-hidden="true" viewBox="0 0 24 24"><use href="#vi-book"/></svg><h3>Разбор задания</h3><p>Подготовить решение и разобрать ход рассуждений.</p><button class="outline-action" data-view="assistant">Открыть инструмент ↗</button></article></div></section>
 
       <section class="view subview" id="view-planner"><div class="page-intro"><span class="eyebrow">ОРГАНИЗУЙ СВОЙ ДЕНЬ</span><h1>Твой <span class="gradient-text">план</span></h1><p>Добавляй задачи и отмечай выполненное. Список хранится на этом устройстве.</p></div><div class="planner-panel"><form id="taskForm" class="task-form"><input id="taskInput" placeholder="Например: закончить проект..." maxlength="100"><button type="submit">Добавить задачу +</button></form><div class="task-list" id="taskList"><div class="empty-task">Пока задач нет. Добавь первую ✦</div></div></div></section>
