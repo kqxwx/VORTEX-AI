@@ -30,7 +30,7 @@ function saveAppearance(message='Внешний вид сохранён'){
  const status=$('#appearanceStatus');if(status)status.textContent=message;
 }
 function syncAppearanceUI(){
- $('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
+ $$('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
  if($('#snowToggle'))$('#snowToggle').checked=!!appearance.snow;
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
@@ -253,7 +253,7 @@ function applyDashboard(){
 }
 applyDashboard();renderDashboardEditor();
 syncAppearanceUI();
-$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter')appearance.snow=true;saveAppearance('Тема применена')}));
+$$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter')appearance.snow=true;saveAppearance('Тема применена')}));
 $('#snowToggle').addEventListener('change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
 $('#enableWinter').addEventListener('click',()=>{appearance.theme='winter';appearance.snow=true;saveAppearance('Зимняя сказка включена ❄')});
 $('#restoreClassic').addEventListener('click',()=>{appearance={...appearanceDefaults};saveAppearance('Обычный дизайн восстановлен')});
