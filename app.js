@@ -13,23 +13,28 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'aurora',snow:false,device:'auto',font:'normal',reduceMotion:false};
+const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:2,snowSize:2,device:'auto',font:'normal',reduceMotion:false};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
-if(!['aurora','winter','midnight','light'].includes(appearance.theme))appearance.theme='aurora';
+if(!['aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
-appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;
+appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||2));appearance.snowSize=Math.max(.5,Math.min(2.5,Number(appearance.snowSize)||2));if(!['flakes','dots','mixed'].includes(appearance.snowStyle))appearance.snowStyle='flakes';
 function buildSnowfall(){
- const layer=$('#snowfall');if(!layer||layer.childElementCount)return;
- const symbols=['❄','❅','❆','✧','❄','·'];
- for(let i=0;i<48;i++){
-  const flake=document.createElement('span');flake.className='snowflake';
-  flake.textContent=symbols[i%symbols.length];
+ const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();
+ const count=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));
+ const speed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||2));
+ const size=Math.max(.5,Math.min(2.5,Number(appearance.snowSize)||2));
+ const style=['flakes','dots','mixed'].includes(appearance.snowStyle)?appearance.snowStyle:'flakes';
+ const symbols=['❄','❅','❆','✧','❄','✦'];
+ for(let i=0;i<count;i++){
+  const dot=style==='dots'||(style==='mixed'&&i%3===0);
+  const flake=document.createElement('span');flake.className='snowflake'+(dot?' snowflake-dot':'');
+  flake.textContent=dot?'':symbols[i%symbols.length];
   flake.style.setProperty('--flake-left',(Math.random()*100).toFixed(2)+'%');
-  flake.style.setProperty('--flake-duration',(11+Math.random()*19).toFixed(2)+'s');
+  flake.style.setProperty('--flake-duration',((11+Math.random()*19)/speed).toFixed(2)+'s');
   flake.style.setProperty('--flake-delay',(-Math.random()*28).toFixed(2)+'s');
-  flake.style.setProperty('--flake-size',(7+Math.random()*15).toFixed(1)+'px');
+  flake.style.setProperty('--flake-size',((dot?2+Math.random()*3:7+Math.random()*15)*size).toFixed(1)+'px');
   flake.style.setProperty('--flake-drift',((Math.random()-.5)*150).toFixed(1)+'px');
   flake.style.setProperty('--flake-opacity',(0.3+Math.random()*.65).toFixed(2));
   layer.append(flake);
@@ -37,6 +42,7 @@ function buildSnowfall(){
 }
 function applyAppearance(){
  document.body.dataset.theme=appearance.theme;
+ document.body.dataset.snowStyle=appearance.snowStyle||'flakes';
  document.body.dataset.device=appearance.device;
  document.body.dataset.font=appearance.font;
  document.body.classList.toggle('snow-enabled',!!appearance.snow);
@@ -46,7 +52,7 @@ function applyAppearance(){
  if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
 }
 function saveAppearance(message='Внешний вид сохранён'){
- write(KEYS.appearance,appearance);applyAppearance();syncAppearanceUI();
+ write(KEYS.appearance,appearance);applyAppearance();buildSnowfall();syncAppearanceUI();
  const status=$('#appearanceStatus');if(status)status.textContent=message;
 }
 function syncAppearanceUI(){
@@ -55,6 +61,13 @@ function syncAppearanceUI(){
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
  if($('#reduceMotion'))$('#reduceMotion').checked=!!appearance.reduceMotion;
+ if($('#snowDensity'))$('#snowDensity').value=String(appearance.snowCount);
+ if($('#snowSpeed'))$('#snowSpeed').value=String(appearance.snowSpeed);
+ if($('#snowSize'))$('#snowSize').value=String(appearance.snowSize);
+ if($('#snowStyle'))$('#snowStyle').value=appearance.snowStyle||'flakes';
+ if($('#snowDensityValue'))$('#snowDensityValue').textContent=String(appearance.snowCount);
+ if($('#snowSpeedValue'))$('#snowSpeedValue').textContent=String(appearance.snowSpeed)+'×';
+ if($('#snowSizeValue'))$('#snowSizeValue').textContent=String(appearance.snowSize)+'×';
 }
 buildSnowfall();
 applyAppearance();
@@ -238,23 +251,32 @@ async function checkConnection(){
   if(pill){pill.classList.remove('ready');pill.querySelector('span').textContent='Нет связи'}
  }
 }
+async function sendPanelPing(){
+ if(!tg?.initData)return;
+ try{await fetch(API.analytics,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_ping',initData:tg.initData})})}catch{}
+}
 async function registerOpen(){
  if(!tg?.initData)return;
  try{const response=await fetch(API.analytics,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_open',initData:tg.initData})});if(!response.ok)return;const data=await response.json();if(data.admin){$('#adminNavItem').hidden=false}}catch{}
+ sendPanelPing();
 }
 registerOpen();
+setInterval(sendPanelPing,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendPanelPing()});
 async function loadAdminStats(){
  const root=$('#adminStatsContent');if(!root)return;root.textContent='Загружаем статистику…';
  try{
   const response=await fetch(API.admin,{headers:{'X-Telegram-Init-Data':tg?.initData||''},cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error(data.error||'Нет доступа');
   root.replaceChildren();const grid=document.createElement('div');grid.className='admin-stat-grid';
-  [['Запуски бота',data.botStarts],['Уникальные в боте',data.botUsers],['Открытия Mini App',data.panelOpens],['Уникальные в панели',data.panelUsers]].forEach(pair=>{const card=document.createElement('article');card.className='admin-stat-card';const label=document.createElement('span');label.textContent=pair[0];const value=document.createElement('strong');value.textContent=Number(pair[1]||0).toLocaleString('ru-RU');card.append(label,value);grid.append(card)});
+  [['Сейчас онлайн',data.onlineNow],['Всего уникальных людей',data.totalPeople],['Запуски бота сегодня',data.todayBotStarts],['Открытия Mini App сегодня',data.todayPanelOpens],['Всего запусков бота',data.botStarts],['Всего открытий Mini App',data.panelOpens]].forEach(pair=>{const card=document.createElement('article');card.className='admin-stat-card';const label=document.createElement('span');label.textContent=pair[0];const value=document.createElement('strong');value.textContent=Number(pair[1]||0).toLocaleString('ru-RU');card.append(label,value);grid.append(card)});
+  const note=document.createElement('p');note.className='settings-note';note.textContent='Онлайн обновляется автоматически. Общая статистика считается с момента последнего запуска сервера.';
   const chart=document.createElement('section');chart.className='surface-card';const title=document.createElement('h3');title.textContent='Активность за 14 дней';chart.append(title);const bars=document.createElement('div');bars.className='admin-chart';const max=Math.max(1,...(data.days||[]).map(d=>Math.max(d.botStarts,d.panelOpens)));
   (data.days||[]).forEach(day=>{const item=document.createElement('div');item.className='admin-chart-day';item.title=day.date+' · бот: '+day.botStarts+' · панель: '+day.panelOpens;const columns=document.createElement('div');columns.className='admin-chart-bars';const a=document.createElement('i');a.style.height=Math.max(3,day.botStarts/max*100)+'%';const b=document.createElement('b');b.style.height=Math.max(3,day.panelOpens/max*100)+'%';const label=document.createElement('small');label.textContent=day.date.slice(5);columns.append(a,b);item.append(columns,label);bars.append(item)});
-  chart.append(bars);root.append(grid,chart);
+  chart.append(bars);root.append(grid,note,chart);
  }catch(error){root.textContent=error.message||'Не удалось загрузить статистику'}
 }
 $('#adminRefresh').addEventListener('click',loadAdminStats);
+setInterval(()=>{if($('#view-admin')?.classList.contains('active'))loadAdminStats()},30000);
 function readTasks(){tasks=read(KEYS.tasks,[]);if(!Array.isArray(tasks))tasks=[]}
 function saveTasks(){write(KEYS.tasks,tasks);renderTasks()}
 function renderTasks(){
@@ -300,13 +322,15 @@ function applyDashboard(){
 }
 applyDashboard();renderDashboardEditor();
 syncAppearanceUI();
-$$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter')appearance.snow=true;saveAppearance('Тема применена')}));
+$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}if(appearance.theme==='classic'){appearance.snow=true;appearance.snowStyle='dots'}saveAppearance('Тема применена')}));
 $('#snowToggle').addEventListener('change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
 $('#enableWinter').addEventListener('click',()=>{appearance.theme='winter';appearance.snow=true;saveAppearance('Зимняя сказка включена ❄')});
-$('#restoreClassic').addEventListener('click',()=>{appearance={...appearanceDefaults};saveAppearance('Обычный дизайн восстановлен')});
+$('#restoreClassic').addEventListener('click',()=>{appearance={...appearanceDefaults,theme:'classic',snow:true,snowStyle:'dots'};saveAppearance('Классический дизайн восстановлен')});
 $('#deviceLayout').addEventListener('change',e=>{appearance.device=e.target.value;saveAppearance('Масштаб интерфейса обновлён')});
 $('#fontScale').addEventListener('change',e=>{appearance.font=e.target.value;saveAppearance('Размер текста обновлён')});
 $('#reduceMotion').addEventListener('change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
+$('#snowStyle').addEventListener('change',e=>{appearance.snowStyle=e.target.value;appearance.snow=true;saveAppearance('Эффект обновлён')});
+[['snowDensity','snowCount','snowDensityValue',v=>String(v)],['snowSpeed','snowSpeed','snowSpeedValue',v=>String(v)+'×'],['snowSize','snowSize','snowSizeValue',v=>String(v)+'×']].forEach(([id,key,label,format])=>$('#'+id).addEventListener('input',e=>{appearance[key]=Number(e.target.value);$('#'+label).textContent=format(appearance[key]);appearance.snow=true;saveAppearance('Параметры эффекта обновлены')}));
 $('#resetDashboard').addEventListener('click',()=>{dashboard=cardDefaults.map(x=>({...x}));saveDashboard();toast('Главная восстановлена')});
 $$('[data-settings-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.settingsTab;$$('[data-settings-tab]').forEach(x=>x.classList.toggle('active',x===button));$$('[data-settings-panel]').forEach(x=>x.classList.toggle('active',x.dataset.settingsPanel===tab))}));
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
