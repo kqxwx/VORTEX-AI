@@ -536,3 +536,49 @@ body[data-theme="winter"] .chat-toolbar{box-shadow:inset 0 1px rgba(222,248,255,
  #view-settings .settings-tab{font-size:8px;letter-spacing:-.2px}
  #view-settings .settings-panel{padding:11px}
 }
+
+/* Winter header, real Telegram profile photos and reliable touch targets */
+.brand-mark{position:relative;overflow:visible}
+.brand-mark .santa-hat{position:absolute;z-index:3;top:-10px;right:-7px;width:25px;height:21px;transform:rotate(19deg);pointer-events:none}
+.brand-mark .santa-hat:before{content:"";position:absolute;left:4px;top:0;width:18px;height:17px;background:linear-gradient(145deg,#ff6565,#c51f35);clip-path:polygon(0 100%,82% 0,100% 100%);filter:drop-shadow(0 2px 2px #0005)}
+.brand-mark .santa-hat:after{content:"";position:absolute;left:0;bottom:1px;width:24px;height:5px;border-radius:8px;background:linear-gradient(90deg,#fff,#dceefa);box-shadow:17px -14px 0 -1px #fff}
+.topbar{position:relative;isolation:isolate}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(168,224,255,.55),rgba(255,255,255,.15),transparent);pointer-events:none}
+.mobile-brand{position:relative}
+.mobile-brand:before{content:"";position:absolute;left:8px;top:-7px;width:13px;height:12px;background:linear-gradient(145deg,#ff7777,#c51f35);clip-path:polygon(0 100%,82% 0,100% 100%);pointer-events:none}
+.mobile-brand:after{content:"";position:absolute;left:5px;top:3px;width:18px;height:4px;border-radius:8px;background:#f7fbff;box-shadow:13px -10px 0 -1px #fff;pointer-events:none}
+.avatar img,.profile-big-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.avatar.has-photo,.profile-big-avatar.has-photo{overflow:hidden;padding:0}
+.profile-big-avatar{position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(145deg,#d9f6ff,#4389ae);box-shadow:0 10px 35px rgba(67,164,203,.22)}
+.profile-big-avatar img{position:absolute;inset:0}
+.profile-identity{min-width:0}
+.profile-identity>div{min-width:0}
+.profile-identity h2{overflow-wrap:anywhere}
+.profile-layout{grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr)}
+.profile-main-card,.profile-side-column .surface-card{min-width:0}
+button,a,[role="button"],input,select,textarea{touch-action:manipulation}
+button:not(:disabled){cursor:pointer}
+.snowfall{z-index:25;pointer-events:none!important}
+.snowflake{font-family:"Segoe UI Symbol","Noto Sans Symbols 2",Georgia,serif;font-size:var(--flake-size);font-weight:400;line-height:1;color:rgba(245,252,255,var(--flake-opacity));text-shadow:0 1px 5px rgba(120,196,235,.8),0 0 16px rgba(151,221,255,.48);animation:snowflake-fall var(--flake-duration) linear var(--flake-delay) infinite;pointer-events:none;will-change:transform;user-select:none}
+.snowflake:nth-child(3n){filter:blur(.2px)}
+.snowflake:nth-child(4n){font-size:calc(var(--flake-size)*.78)}
+.snowflake:nth-child(5n){color:rgba(255,255,255,.96)}
+@media(max-width:760px){
+ .profile-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+ .profile-main-card{padding:17px}
+ .profile-identity{gap:12px;margin-bottom:16px}
+ .profile-big-avatar{width:62px;height:62px;border-radius:19px}
+ .profile-identity h2{font-size:18px}
+ .profile-stats{gap:6px}
+ .profile-stats>div{padding:10px 7px;text-align:center}
+ .profile-stats b{font-size:18px}
+ .profile-form-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .profile-form-actions button{width:100%;justify-content:center}
+ .topbar{overflow:visible}
+ .mobile-brand{padding-top:2px}
+ .snowflake{text-shadow:0 1px 4px rgba(120,196,235,.8),0 0 11px rgba(151,221,255,.42)}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .profile-layout{grid-template-columns:minmax(0,1fr) minmax(220px,.7fr)}
+ .main-content{padding-left:24px;padding-right:24px}
+}
