@@ -34,7 +34,7 @@ tasks=tasks.map((task,index)=>({...task,id:task.id||('legacy-task-'+index)}));
 let projects=read(KEYS.projects,[]);
 if(!Array.isArray(projects))projects=[];
 const savedDashboard=read(KEYS.layout,cardDefaults);
-let dashboard=Array.isArray(savedDashboard)?savedDashboard:cardDefaults.map(x=>({...x}));
+let dashboard=Array.isArray(savedDashboard)?savedDashboard.filter(x=>x&&typeof x.id==='string'):cardDefaults.map(x=>({...x}));
 dashboard=cardDefaults.map(item=>({...item,...(dashboard.find(x=>x.id===item.id)||{})}));
 dashboard.sort((a,b)=>{const ai=savedDashboard.findIndex(x=>x.id===a.id),bi=savedDashboard.findIndex(x=>x.id===b.id);return (ai<0?999:ai)-(bi<0?999:bi)});
 let modelSelector=$('#modelSelector');
