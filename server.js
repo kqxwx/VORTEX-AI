@@ -12,7 +12,7 @@ const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
 const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
-const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set(),panelSessions:new Set(),processedBotStartUpdates:new Set(),days:new Map()};
+const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set(),panelSessions:new Set(),onlineSessions:new Map(),processedBotStartUpdates:new Set(),days:new Map()};
 function isAllowedOrigin(req){
  const origin=req.headers.origin;
  if(!origin)return true;
@@ -241,15 +241,19 @@ const server = http.createServer(async (req,res) => {
     let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Invalid request"})}
     const user=verifyTelegramInitData(body.initData);
     if(!user)return send(res,401,{error:"Telegram session is not verified"});
-    if(body.event==="panel_open"){const session=crypto.createHash("sha256").update(body.initData).digest("hex");if(!analytics.panelSessions.has(session)){analytics.panelSessions.add(session);recordPanelOpen(user.id);if(analytics.panelSessions.size>50000)analytics.panelSessions.clear()}}
+    const session=crypto.createHash("sha256").update(body.initData).digest("hex");
+    if(body.event==="panel_open"&&!analytics.panelSessions.has(session)){analytics.panelSessions.add(session);recordPanelOpen(user.id);if(analytics.panelSessions.size>50000)analytics.panelSessions.clear()}
+    if(body.event==="panel_ping")analytics.onlineSessions.set(session,{userId:String(user.id),lastSeen:Date.now()});
     return send(res,200,{ok:true,admin:String(user.username||"").toLowerCase()==="paxexe"});
   }
   if (pathname === "/api/admin/stats") {
     if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
     const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));
     if(!user||String(user.username||"").toLowerCase()!=="paxexe")return send(res,403,{error:"Доступ закрыт"});
+    const now=Date.now();for(const [key,value] of analytics.onlineSessions){if(now-value.lastSeen>90000)analytics.onlineSessions.delete(key)}
+    const today=analytics.days.get(dayKey());
     const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setUTCDate(d.getUTCDate()-i);const key=d.toISOString().slice(0,10);const value=analytics.days.get(key);days.push({date:key,botStarts:value?.botStarts||0,botUsers:value?.botUsers.size||0,panelOpens:value?.panelOpens||0,panelUsers:value?.panelUsers.size||0,totalPeople:value?.allUsers.size||0})}
-    return send(res,200,{botStarts:analytics.botStarts,botUsers:analytics.botUsers.size,panelOpens:analytics.panelOpens,panelUsers:analytics.panelUsers.size,totalPeople:analytics.allUsers.size,days,period:"С момента последнего запуска сервера",updatedAt:new Date().toISOString()});
+    return send(res,200,{botStarts:analytics.botStarts,botUsers:analytics.botUsers.size,panelOpens:analytics.panelOpens,panelUsers:analytics.panelUsers.size,totalPeople:analytics.allUsers.size,onlineNow:analytics.onlineSessions.size,todayBotStarts:today?.botStarts||0,todayPanelOpens:today?.panelOpens||0,days,period:"С момента последнего запуска сервера",updatedAt:new Date().toISOString()});
   }
   if (pathname === "/api/chat") return chat(req,res);
   if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),claudeConfigured:Boolean(process.env.ANTHROPIC_API_KEY),deepseekConfigured:Boolean(process.env.DEEPSEEK_API_KEY),providers:["gemini","openai","claude","deepseek"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS],claudeModels:[...CLAUDE_MODELS],deepseekModels:[...DEEPSEEK_MODELS]});
