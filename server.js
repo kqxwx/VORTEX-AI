@@ -182,19 +182,13 @@ async function chat(req, res) {
   if (provider !== "gemini" || !GEMINI_MODELS.has(model)) return send(res,400,{error:"Выбранная AI-модель не разрешена сервером."});
   if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini пока не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
 
-  const attempts = [model,...GEMINI_FALLBACKS.filter(x => x !== model)];
-  let lastError;
-  for (const candidate of attempts) {
-    try {
-      const text = await callGemini(candidate,prepared.messages,prepared.image,prepared.instructions);
-      return send(res,200,{text,provider:"gemini",model:candidate,fallback:candidate !== model});
-    } catch (e) {
-      lastError = e;
-      const transient = [429,500,502,503,504].includes(e.status);
-      if (!transient) return send(res,e.status === 400 ? 400 : 502,{error:e.message || "Ошибка Gemini API."});
-    }
+  try {
+    const text = await callGemini(model,prepared.messages,prepared.image,prepared.instructions);
+    return send(res,200,{text,provider:"gemini",model});
+  } catch (e) {
+    const status = e.status === 429 ? 429 : e.status === 400 ? 400 : 502;
+    return send(res,status,{error:e.message || "Выбранная модель Gemini сейчас недоступна. Попробуй повторить запрос позже."});
   }
-  return send(res,lastError?.status === 429 ? 429 : 502,{error:"Сейчас перегружены все доступные модели Gemini. Попробуй выбрать ChatGPT или повторить позже."});
 }
 const server = http.createServer(async (req,res) => {
   const origin = req.headers.origin;
@@ -393,15 +387,8 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
     {role:"user",text:userText.slice(0,12000)}
   ];
   try {
-    let answer;
     const model = "gemini-3.5-flash-lite";
-    for (const candidate of [model,...GEMINI_FALLBACKS.filter(x=>x!==model)]) {
-      try { answer = await callGemini(candidate,messages,null); break; }
-      catch (error) {
-        if (![429,500,502,503,504].includes(error.status)) throw error;
-      }
-    }
-    if (!answer) throw new Error("Сейчас AI перегружен. Попробуй ещё раз чуть позже.");
+    const answer = await callGemini(model,messages,null);
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
     await saveTelegramMemory(key);
