@@ -669,3 +669,8 @@ body.reduce-motion .snowflake{display:block!important;animation:none!important;t
 .topbar-action:hover,.topbar-profile:hover{border-color:rgba(173,151,255,.4);background:rgba(155,123,255,.09)}
 @media(max-width:760px){.topbar{height:66px;min-height:66px;margin:0 -15px;padding:0 13px;gap:10px}.topbar-brand{min-width:0;gap:8px;padding:5px 0;border:0;margin-right:auto}.topbar-brand-mark{width:31px;height:31px;border-radius:10px}.topbar-brand-mark i:nth-child(1){height:10px}.topbar-brand-mark i:nth-child(2){height:18px}.topbar-brand-mark i:nth-child(3){height:13px}.topbar-brand-copy strong,.topbar-brand-copy b{font-size:15px}.topbar-brand-copy small{font-size:6px;letter-spacing:1.2px}.topbar-actions{margin-left:0;gap:5px}.topbar-action,.topbar-profile{min-height:34px;padding:0 7px;border-radius:10px}.topbar-profile>span:last-child{display:none}.topbar-profile .avatar{width:25px;height:25px}.topbar .breadcrumbs{display:none}.mobile-menu-button{flex:none}}
 @media(max-width:390px){.topbar{padding:0 10px;gap:8px}.topbar-brand{gap:6px}.topbar-brand-mark{width:28px;height:28px}.topbar-brand-copy strong,.topbar-brand-copy b{font-size:13px}.topbar-brand-copy small{font-size:5px}.topbar-action{width:33px;padding:0}}
+
+
+/* Remove every seasonal character and holiday badge; keep the optional snowfall effect only. */
+#newChatButton:after,#sendButton:after,#startSecretary:after,#createProjectButton:after,#timerToggle:after{content:none!important;display:none!important}
+.brand-mark .santa-hat,.santa-hat,.mobile-brand:before,.mobile-brand:after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
