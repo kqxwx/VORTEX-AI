@@ -163,6 +163,18 @@ function syncCloudChats(){
   await cloudStorageCall('setItem',cloudHistoryMetaKey,JSON.stringify({version:1,count:chunks.length,updatedAt:Date.now()}));
   if(previousCount>chunks.length){const obsolete=Array.from({length:previousCount-chunks.length},(_,i)=>cloudHistoryChunkPrefix+(chunks.length+i));if(typeof tg.CloudStorage.removeItems==='function')await cloudStorageCall('removeItems',obsolete)}
  }).catch(error=>console.warn('[VORTEX] Cloud history save failed:',error.message));
+ return cloudSaveQueue;
+}
+async function clearCloudChats(){
+ if(!tg?.CloudStorage)return;
+ cloudSaveQueue=cloudSaveQueue.then(async()=>{
+  const raw=await cloudStorageCall('getItem',cloudHistoryMetaKey).catch(()=> '');
+  let count=0;try{count=Math.max(0,Math.min(900,Number(JSON.parse(raw||'{}').count)||0))}catch{}
+  const keys=[cloudHistoryMetaKey,...Array.from({length:count},(_,i)=>cloudHistoryChunkPrefix+i)];
+  if(typeof tg.CloudStorage.removeItems==='function')await cloudStorageCall('removeItems',keys);
+  else for(const key of keys)await cloudStorageCall('removeItem',key);
+ }).catch(error=>console.warn('[VORTEX] Cloud history clear failed:',error.message));
+ return cloudSaveQueue;
 }
 async function loadCloudChats(){
  if(!prefs.saveHistory||!tg?.CloudStorage)return;
@@ -185,10 +197,10 @@ async function loadCloudChats(){
  }catch(error){console.warn('[VORTEX] Cloud history load failed:',error.message)}
 }
 function saveChats(){
- if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');renderHistory();return}
+ if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');clearCloudChats();renderHistory();return}
  const current=conversations.find(c=>c.id===activeId);
  if(current){current.messages=chatHistory;current.updatedAt=Date.now();const first=chatHistory.find(m=>m.role==='user')?.text;if((!current.title||current.title==='Новый диалог')&&first)current.title=String(first).slice(0,42)}
- write(KEYS.history,conversations.slice(0,100));syncCloudChats();renderHistory();
+ write(KEYS.history,conversations.slice(0,100));const cloudSave=syncCloudChats();renderHistory();return cloudSave;
 }
 function createConversation(asSecretary){
  const item={id:'c'+Date.now()+Math.random().toString(36).slice(2,7),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:!!asSecretary};
@@ -254,7 +266,7 @@ async function sendToAI(overrideText){
   placeholder.text=data.text||'Не удалось получить текстовый ответ.';
   
  }catch(error){placeholder.text='Не удалось получить ответ: '+(error.message||'ошибка соединения');}
- finally{setSending(false);saveChats();renderChat();input.focus()}
+ finally{setSending(false);await saveChats();renderChat();input.focus()}
 }
 on('#chatForm','submit',e=>{e.preventDefault();sendToAI()});
 on('#newChatButton','click',()=>createConversation(false));
@@ -388,7 +400,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
 on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
-on('#saveChatHistory','change',e=>{prefs.saveHistory=e.target.checked;write(KEYS.prefs,prefs);if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat')}else saveChats();toast(prefs.saveHistory?'История будет сохраняться':'История больше не сохраняется')});
+on('#saveChatHistory','change',e=>{prefs.saveHistory=e.target.checked;write(KEYS.prefs,prefs);if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');clearCloudChats()}else saveChats();toast(prefs.saveHistory?'История будет сохраняться':'История больше не сохраняется')});
 on('#saveProfile','click',()=>{savedNameState=$('#nameInput').value.trim().slice(0,24);setText(KEYS.name,savedNameState);updateProfileUI();toast('Профиль сохранён')});
 function renderPersonalProfile(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
@@ -430,8 +442,8 @@ function exportSettings(){
 on('#exportSettings','click',()=>{exportSettings();toast('Экспорт настроек подготовлен')});
 on('#importSettings','click',()=>$('#importSettingsFile').click());
 on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
-on('#clearChatHistory','click',()=>{if(!confirm('Удалить все сохранённые диалоги на этом устройстве?'))return;conversations=[];activeId=null;activeChat=null;chatHistory=[];remove(KEYS.history);remove('vortex-chat');renderHistory();renderChat();toast('История очищена')});
-on('#resetAllSettings','click',()=>{if(!confirm('Сбросить профиль, настройки и локальные данные VORTEX?'))return;Object.values(KEYS).forEach(remove);remove('vortex-chat');remove('vortex-theme');remove('vortex-dashboard');location.reload()});
+on('#clearChatHistory','click',()=>{if(!confirm('Удалить все сохранённые диалоги на этом устройстве?'))return;conversations=[];activeId=null;activeChat=null;chatHistory=[];remove(KEYS.history);remove('vortex-chat');clearCloudChats();renderHistory();renderChat();toast('История очищена')});
+on('#resetAllSettings','click',()=>{if(!confirm('Сбросить профиль, настройки и локальные данные VORTEX?'))return;Object.values(KEYS).forEach(remove);remove('vortex-chat');remove('vortex-theme');remove('vortex-dashboard');clearCloudChats().finally(()=>location.reload())});
 renderHistory();renderChat();updateChatMode();
 loadCloudChats();
 })();
