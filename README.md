@@ -16,7 +16,7 @@ VORTEX AI is a Telegram Mini App with a Dark Premium interface and a private AI 
 
 - Node.js 20+
 - GEMINI_API_KEY and/or OPENAI_API_KEY
-- TELEGRAM_BOT_TOKEN if the Telegram bot polling features are used
+- TELEGRAM_BOT_TOKEN for verified Telegram Mini App sessions and Telegram bot polling
 
 ## Run locally
 
