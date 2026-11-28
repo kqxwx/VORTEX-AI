@@ -33,9 +33,10 @@ if(!Array.isArray(tasks))tasks=[];
 tasks=tasks.map((task,index)=>({...task,id:task.id||('legacy-task-'+index)}));
 let projects=read(KEYS.projects,[]);
 if(!Array.isArray(projects))projects=[];
-let dashboard=read(KEYS.layout,cardDefaults);
-if(!Array.isArray(dashboard))dashboard=cardDefaults.map(x=>({...x}));
+const savedDashboard=read(KEYS.layout,cardDefaults);
+let dashboard=Array.isArray(savedDashboard)?savedDashboard:cardDefaults.map(x=>({...x}));
 dashboard=cardDefaults.map(item=>({...item,...(dashboard.find(x=>x.id===item.id)||{})}));
+dashboard.sort((a,b)=>{const ai=savedDashboard.findIndex(x=>x.id===a.id),bi=savedDashboard.findIndex(x=>x.id===b.id);return (ai<0?999:ai)-(bi<0?999:bi)});
 let modelSelector=$('#modelSelector');
 if(modelSelector){const saved=getText(KEYS.model,modelDefault);modelSelector.value=Array.from(modelSelector.options).some(o=>o.value===saved)?saved:modelDefault;modelSelector.addEventListener('change',()=>{setText(KEYS.model,modelSelector.value);checkConnection();toast('AI-модель изменена')})}
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#090a10');tg.setBackgroundColor('#090a10');tg.BackButton.hide()}catch{}}
