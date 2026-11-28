@@ -277,6 +277,7 @@ async function sendToAI(overrideText){
 }
 on('#chatForm','submit',e=>{e.preventDefault();sendToAI()});
 on('#newChatButton','click',()=>createConversation(false));
+on('#newChatHeader','click',()=>createConversation(false));
 on('#newChatTop','click',()=>createConversation(secretaryMode));
 on('#clearCurrentChat','click',()=>{if(!chatHistory.length)return;if(!confirm('Очистить сообщения этого диалога?'))return;chatHistory=[];saveChats();renderChat()});
 on('#exportCurrentChat','click',()=>{
