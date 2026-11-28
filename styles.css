@@ -630,3 +630,14 @@ body.no-ambient .ambient{opacity:0!important;visibility:hidden!important}
 .accent-actions{display:flex;gap:8px;flex-wrap:wrap;min-width:0}
 .accent-actions button{min-height:38px;padding:8px 12px;font-size:11px}
 @media(max-width:520px){.accent-picker-row{align-items:stretch}.accent-actions{flex:1}.accent-actions button{flex:1;min-width:0}}
+
+/* Clean VORTEX header and permanently remove seasonal Santa decorations. */
+.brand-mark .santa-hat,.mobile-brand:before,.mobile-brand:after{display:none!important;content:none!important}
+.topbar-brand{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;color:var(--text);font-family:Manrope,sans-serif;font-size:19px;font-weight:900;letter-spacing:-.8px;text-decoration:none;white-space:nowrap}
+.topbar-brand b{color:var(--purple);font-weight:900}
+.topbar .breadcrumbs{min-width:0;flex:1;padding-left:clamp(12px,2vw,28px)}
+.topbar .breadcrumbs strong{font-size:12px;color:var(--muted);font-weight:600}
+.topbar-actions{margin-left:auto}
+.history-open{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.history-item{min-width:0}
+@media(max-width:760px){.topbar-brand{font-size:16px}.topbar .breadcrumbs{display:none}.topbar-actions{gap:6px}}
