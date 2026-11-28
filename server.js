@@ -8,7 +8,6 @@ const PORT = Number(process.env.PORT || 3000);
 const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"]);
 const OPENAI_MODELS = new Set(["gpt-6-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
-const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
 const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set(),panelSessions:new Set(),onlineSessions:new Map(),processedBotStartUpdates:new Set(),days:new Map()};
