@@ -87,11 +87,13 @@ function openConversation(id){const item=conversations.find(c=>c.id===id);if(!it
 function updateChatMode(){if($('#chatModeTitle'))$('#chatModeTitle').textContent=secretaryMode?'VORTEX SECRETARY':'VORTEX CORE'}
 function renderHistory(){
  const root=$('#chatHistoryList');if(!root)return;root.replaceChildren();
- const sorted=[...conversations].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,12);
+ const query=($('#historySearch')?.value||'').trim().toLocaleLowerCase('ru');
+ const sorted=[...conversations].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).filter(item=>!query||String(item.title||'').toLocaleLowerCase('ru').includes(query)||(item.messages||[]).some(m=>String(m.text||'').toLocaleLowerCase('ru').includes(query)));
  $('#chatCount').textContent=String(conversations.length);
- if(!sorted.length){const p=document.createElement('p');p.className='history-empty';p.textContent='Здесь появятся твои чаты';root.append(p);return}
- sorted.forEach(item=>{const row=document.createElement('div');row.className='history-item'+(item.id===activeId?' active':'');const open=document.createElement('button');open.className='history-open';open.type='button';open.dataset.chatId=item.id;open.textContent=item.title||'Новый диалог';const menu=document.createElement('button');menu.className='history-menu';menu.type='button';menu.dataset.chatMenu=item.id;menu.textContent='···';menu.setAttribute('aria-label','Действия с диалогом');row.append(open,menu);root.append(row)});
+ if(!sorted.length){const p=document.createElement('p');p.className='history-empty';p.textContent=query?'Ничего не найдено':'Здесь появятся твои чаты';root.append(p);return}
+ sorted.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='history-item'+(item.id===activeId?' active':'');const open=document.createElement('button');open.className='history-open';open.type='button';open.dataset.chatId=item.id;open.textContent=item.title||'Новый диалог';const menu=document.createElement('button');menu.className='history-menu';menu.type='button';menu.dataset.chatMenu=item.id;menu.textContent='···';menu.setAttribute('aria-label','Действия с диалогом');row.append(open,menu);root.append(row)});
 }
+$('#historySearch').addEventListener('input',renderHistory);
 $('#chatHistoryList').addEventListener('click',e=>{
  const open=e.target.closest('[data-chat-id]');if(open){openConversation(open.dataset.chatId);return}
  const menu=e.target.closest('[data-chat-menu]');if(!menu)return;
@@ -146,6 +148,12 @@ $('#chatForm').addEventListener('submit',e=>{e.preventDefault();sendToAI()});
 $('#newChatButton').addEventListener('click',()=>createConversation(false));
 $('#newChatTop').addEventListener('click',()=>createConversation(secretaryMode));
 $('#clearCurrentChat').addEventListener('click',()=>{if(!chatHistory.length)return;if(!confirm('Очистить сообщения этого диалога?'))return;chatHistory=[];saveChats();renderChat()});
+$('#exportCurrentChat').addEventListener('click',()=>{
+ if(!chatHistory.length){toast('В этом диалоге пока нет сообщений');return}
+ const title=activeChat?.title||'VORTEX AI';
+ const body=['# '+title,'Экспортировано из VORTEX AI · '+new Date().toLocaleString('ru-RU'),''].concat(chatHistory.map(m=>(m.role==='user'?'Ты':'VORTEX AI')+':\n'+String(m.text||'').trim()+'\n')).join('\n');
+ const blob=new Blob([body],{type:'text/markdown;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(title.replace(/[^\\p{L}\\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,48)||'vortex-chat')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Диалог экспортирован');
+});
 $('#startSecretary').addEventListener('click',()=>createConversation(true));
 $('#chatMessages').addEventListener('click',e=>{const b=e.target.closest('[data-prompt]');if(b){$('#chatInput').value=b.dataset.prompt;$('#chatInput').focus()}});
 $('#attachFileButton').addEventListener('click',()=>$('#chatFileInput').click());
@@ -261,12 +269,12 @@ $('#copyPersonalProfile').addEventListener('click',async()=>{
 });
 
 function exportSettings(){
- const data={format:'vortex-settings',version:2,profile:getText(KEYS.name,''),prefs:prefs,dashboard:dashboard,theme:'dark-premium'};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vortex-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:tasks,projects:projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vortex-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $('#exportSettings').addEventListener('click',()=>{exportSettings();toast('Экспорт настроек подготовлен')});
 $('#importSettings').addEventListener('click',()=>$('#importSettingsFile').click());
-$('#importSettingsFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>100000)throw new Error('Файл слишком большой');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));toast('Настройки импортированы. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
+$('#importSettingsFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations))write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
 $('#clearChatHistory').addEventListener('click',()=>{if(!confirm('Удалить все сохранённые диалоги на этом устройстве?'))return;conversations=[];activeId=null;activeChat=null;chatHistory=[];remove(KEYS.history);remove('vortex-chat');renderHistory();renderChat();toast('История очищена')});
 $('#resetAllSettings').addEventListener('click',()=>{if(!confirm('Сбросить профиль, настройки и локальные данные VORTEX?'))return;Object.values(KEYS).forEach(remove);remove('vortex-chat');remove('vortex-theme');remove('vortex-dashboard');location.reload()});
 renderHistory();renderChat();updateChatMode();
