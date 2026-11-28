@@ -650,3 +650,22 @@ body.snow-enabled .snowfall{visibility:visible!important;opacity:1!important}
  .snowflake{display:block!important;animation:none!important;top:var(--flake-left)!important;transform:none!important;opacity:.55!important}
 }
 body.reduce-motion .snowflake{display:block!important;animation:none!important;top:var(--flake-left)!important;transform:none!important;opacity:.55!important}
+
+
+/* VORTEX — visible, structured app header on desktop and Telegram mobile. */
+.topbar{position:relative;z-index:30;min-height:76px;height:76px;justify-content:flex-start;gap:clamp(18px,2.4vw,36px);border-bottom:1px solid rgba(164,145,255,.16);background:linear-gradient(90deg,rgba(17,17,29,.94),rgba(12,17,27,.82));}
+.topbar-brand{display:flex;align-items:center;gap:11px;min-width:190px;padding:8px 14px 8px 0;border-right:1px solid var(--line);}
+.topbar-brand-mark{width:37px;height:37px;display:flex;align-items:center;justify-content:center;gap:3px;flex:none;border:1px solid rgba(174,151,255,.32);border-radius:12px;background:linear-gradient(145deg,rgba(155,123,255,.28),rgba(98,223,243,.08));box-shadow:0 0 24px rgba(139,112,255,.12);transform:rotate(-8deg)}
+.topbar-brand-mark i{display:block;width:4px;border-radius:8px;background:linear-gradient(180deg,#d9ceff,#8e76ff)}
+.topbar-brand-mark i:nth-child(1){height:12px}.topbar-brand-mark i:nth-child(2){height:22px}.topbar-brand-mark i:nth-child(3){height:16px}
+.topbar-brand-copy{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:4px;line-height:1}
+.topbar-brand-copy strong{font:900 18px/1 Manrope,sans-serif;letter-spacing:1px;color:var(--text)}
+.topbar-brand-copy b{font:900 18px/1 Manrope,sans-serif;color:var(--purple)}
+.topbar-brand-copy small{grid-column:1/-1;margin-top:5px;font:700 7px/1 'DM Sans',sans-serif;letter-spacing:1.55px;color:var(--muted)}
+.topbar .breadcrumbs{flex:1;padding-left:0}.topbar .breadcrumbs strong{font-size:11px;letter-spacing:.2px}
+.topbar-actions{margin-left:auto;gap:9px}
+.topbar-action,.topbar-profile{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);color:var(--soft);font-size:10px;text-decoration:none}
+.topbar-profile .avatar{width:27px;height:27px;border-radius:9px}
+.topbar-action:hover,.topbar-profile:hover{border-color:rgba(173,151,255,.4);background:rgba(155,123,255,.09)}
+@media(max-width:760px){.topbar{height:66px;min-height:66px;margin:0 -15px;padding:0 13px;gap:10px}.topbar-brand{min-width:0;gap:8px;padding:5px 0;border:0;margin-right:auto}.topbar-brand-mark{width:31px;height:31px;border-radius:10px}.topbar-brand-mark i:nth-child(1){height:10px}.topbar-brand-mark i:nth-child(2){height:18px}.topbar-brand-mark i:nth-child(3){height:13px}.topbar-brand-copy strong,.topbar-brand-copy b{font-size:15px}.topbar-brand-copy small{font-size:6px;letter-spacing:1.2px}.topbar-actions{margin-left:0;gap:5px}.topbar-action,.topbar-profile{min-height:34px;padding:0 7px;border-radius:10px}.topbar-profile>span:last-child{display:none}.topbar-profile .avatar{width:25px;height:25px}.topbar .breadcrumbs{display:none}.mobile-menu-button{flex:none}}
+@media(max-width:390px){.topbar{padding:0 10px;gap:8px}.topbar-brand{gap:6px}.topbar-brand-mark{width:28px;height:28px}.topbar-brand-copy strong,.topbar-brand-copy b{font-size:13px}.topbar-brand-copy small{font-size:5px}.topbar-action{width:33px;padding:0}}
