@@ -133,6 +133,7 @@ async function chat(req, res) {
   let body;
   try { body = await readBody(req); }
   catch (e) { return send(res,e.message === "BODY_TOO_LARGE" ? 413 : 400,{error:e.message === "BODY_TOO_LARGE" ? "Запрос слишком большой." : "Некорректный JSON."}); }
+  if (TELEGRAM_TOKEN && !verifyTelegramInitData(body.initData)) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
   let prepared;
   try { prepared = prepareMessages(body); }
   catch (e) { return send(res,e.status || 400,{error:e.message}); }
