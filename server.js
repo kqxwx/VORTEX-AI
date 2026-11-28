@@ -11,6 +11,13 @@ const GEMINI_FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gem
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
 const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set(),panelSessions:new Set(),processedBotStartUpdates:new Set(),days:new Map()};
+function isAllowedOrigin(req){
+ const origin=req.headers.origin;
+ if(!origin)return true;
+ const host=String(req.headers["x-forwarded-host"]||req.headers.host||"").split(",")[0].trim();
+ try{if(host&&new URL(origin).host===host)return true}catch{}
+ return new Set(["https://kqxwx.github.io","https://vortex-ai-production-202dd523.up.railway.app"]).has(origin);
+}
 function dayKey(){return new Date().toISOString().slice(0,10)}
 function dayStats(){const key=dayKey();if(!analytics.days.has(key))analytics.days.set(key,{botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set()});return analytics.days.get(key)}
 function recordBotStart(userId,updateId){const updateKey=String(updateId??"");if(updateKey&&analytics.processedBotStartUpdates.has(updateKey))return false;if(updateKey)analytics.processedBotStartUpdates.add(updateKey);const id=String(userId);analytics.botStarts++;analytics.botUsers.add(id);analytics.allUsers.add(id);const day=dayStats();day.botStarts++;day.botUsers.add(id);day.allUsers.add(id);return true}
@@ -117,11 +124,7 @@ async function callOpenAI(model, messages, image, instructions) {
 async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
-  const allowedOrigins = new Set([
-    "https://kqxwx.github.io",
-    "https://vortex-ai-production-202dd523.up.railway.app"
-  ]);
-  if (origin && !allowedOrigins.has(origin)) return send(res,403,{error:"Cross-origin request blocked"});
+  if (origin && !isAllowedOrigin(req)) return send(res,403,{error:"Cross-origin request blocked"});
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
@@ -130,6 +133,7 @@ async function chat(req, res) {
   let body;
   try { body = await readBody(req); }
   catch (e) { return send(res,e.message === "BODY_TOO_LARGE" ? 413 : 400,{error:e.message === "BODY_TOO_LARGE" ? "Запрос слишком большой." : "Некорректный JSON."}); }
+  if (TELEGRAM_TOKEN && !verifyTelegramInitData(body.initData)) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
   let prepared;
   try { prepared = prepareMessages(body); }
   catch (e) { return send(res,e.status || 400,{error:e.message}); }
@@ -168,18 +172,14 @@ async function chat(req, res) {
 }
 const server = http.createServer(async (req,res) => {
   const origin = req.headers.origin;
-  const allowedOrigins = new Set([
-    "https://kqxwx.github.io",
-    "https://vortex-ai-production-202dd523.up.railway.app"
-  ]);
-  if (origin && allowedOrigins.has(origin)) {
+  if (origin && isAllowedOrigin(req)) {
     res.setHeader("Access-Control-Allow-Origin",origin);
     res.setHeader("Vary","Origin");
     res.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers","Content-Type, X-Telegram-Init-Data");
   }
   if (req.method === "OPTIONS") {
-    if (origin && !allowedOrigins.has(origin)) return send(res,403,{error:"Cross-origin request blocked"});
+    if (origin && !isAllowedOrigin(req)) return send(res,403,{error:"Cross-origin request blocked"});
     res.writeHead(204);
     return res.end();
   }
