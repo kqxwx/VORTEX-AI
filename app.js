@@ -308,11 +308,6 @@ function renderProjects(){
 }
 $('#createProjectButton').addEventListener('click',()=>{const name=prompt('Название проекта');if(!name?.trim())return;projects.unshift({id:'p'+Date.now(),name:name.trim().slice(0,50),description:'Личное рабочее пространство'});write(KEYS.projects,projects);renderProjects();toast('Проект создан')});
 renderProjects();
-function renderDashboardEditor(){
- const root=$('#dashboardEditor');root.replaceChildren();
- dashboard.forEach((item,index)=>{const row=document.createElement('div');row.className='dashboard-row';const check=document.createElement('input');check.type='checkbox';check.checked=!item.hidden;check.setAttribute('aria-label','Показывать '+item.label);check.addEventListener('change',()=>{item.hidden=!check.checked;saveDashboard()});const name=document.createElement('b');name.textContent=item.label;const state=document.createElement('small');state.textContent=item.hidden?'Скрыта':'Видна';const up=document.createElement('button');up.type='button';up.textContent='↑';up.disabled=index===0;up.addEventListener('click',()=>{[dashboard[index-1],dashboard[index]]=[dashboard[index],dashboard[index-1]];saveDashboard()});const down=document.createElement('button');down.type='button';down.textContent='↓';down.disabled=index===dashboard.length-1;down.addEventListener('click',()=>{[dashboard[index+1],dashboard[index]]=[dashboard[index],dashboard[index+1]];saveDashboard()});row.append(check,name,state,up,down);root.append(row)});
-}
-function saveDashboard(){write(KEYS.layout,dashboard);applyDashboard();renderDashboardEditor()}
 function applyDashboard(){
  const grid=$('#toolGrid');dashboard.forEach(item=>{const el=$('[data-dashboard-card="'+item.id+'"]');if(el)el.hidden=!!item.hidden});
  const hero=$('[data-dashboard-card="hero"]');const bottom=$('.dashboard-bottom');const ordered=dashboard.map(x=>x.id);
@@ -320,7 +315,7 @@ function applyDashboard(){
  if(bottom){['tasks','projects'].forEach(id=>{const el=$('[data-dashboard-card="'+id+'"]');if(el)bottom.append(el)})}
  if(hero)hero.hidden=!!dashboard.find(x=>x.id==='hero')?.hidden;
 }
-applyDashboard();renderDashboardEditor();
+applyDashboard();
 syncAppearanceUI();
 $('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}if(appearance.theme==='classic'){appearance.snow=true;appearance.snowStyle='dots'}saveAppearance('Тема применена')}));
 $('#snowToggle').addEventListener('change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
@@ -331,7 +326,7 @@ $('#fontScale').addEventListener('change',e=>{appearance.font=e.target.value;sav
 $('#reduceMotion').addEventListener('change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
 $('#snowStyle').addEventListener('change',e=>{appearance.snowStyle=e.target.value;appearance.snow=true;saveAppearance('Эффект обновлён')});
 [['snowDensity','snowCount','snowDensityValue',v=>String(v)],['snowSpeed','snowSpeed','snowSpeedValue',v=>String(v)+'×'],['snowSize','snowSize','snowSizeValue',v=>String(v)+'×']].forEach(([id,key,label,format])=>$('#'+id).addEventListener('input',e=>{appearance[key]=Number(e.target.value);$('#'+label).textContent=format(appearance[key]);appearance.snow=true;saveAppearance('Параметры эффекта обновлены')}));
-$('#resetDashboard').addEventListener('click',()=>{dashboard=cardDefaults.map(x=>({...x}));saveDashboard();toast('Главная восстановлена')});
+
 $$('[data-settings-tab]').forEach(button=>button.addEventListener('click',()=>{const tab=button.dataset.settingsTab;$$('[data-settings-tab]').forEach(x=>x.classList.toggle('active',x===button));$$('[data-settings-panel]').forEach(x=>x.classList.toggle('active',x.dataset.settingsPanel===tab))}));
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
