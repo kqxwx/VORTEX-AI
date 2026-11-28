@@ -674,3 +674,15 @@ body.reduce-motion .snowflake{display:block!important;animation:none!important;t
 /* Remove every seasonal character and holiday badge; keep the optional snowfall effect only. */
 #newChatButton:after,#sendButton:after,#startSecretary:after,#createProjectButton:after,#timerToggle:after{content:none!important;display:none!important}
 .brand-mark .santa-hat,.santa-hat,.mobile-brand:before,.mobile-brand:after{content:none!important;display:none!important;background:none!important;box-shadow:none!important}
+
+
+/* Per-tool model choice in Language Studio */
+.translate-controls{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.translate-controls>label{display:flex;flex-direction:column;gap:7px;min-width:0}
+.translate-controls>label>span,.translate-model-control>span{font-size:9px;font-weight:900;letter-spacing:1.15px;color:var(--muted)}
+.translate-model-control{flex:1 1 220px;max-width:360px}
+.translate-model-control select{width:100%;min-width:0;min-height:44px;padding:0 38px 0 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:var(--text);font-size:12px;font-weight:700}
+.translate-controls>label:not(.translate-model-control){flex:1 1 180px}
+.translate-controls>label:not(.translate-model-control) select{width:100%;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);color:var(--text);font-size:12px}
+.translate-controls>#translateButton{min-height:44px;white-space:nowrap}
+@media(max-width:520px){.translate-controls{display:grid;grid-template-columns:1fr}.translate-model-control,.translate-controls>label:not(.translate-model-control){max-width:none;width:100%}.translate-controls>#translateButton{width:100%}}
