@@ -110,6 +110,23 @@ on('#aiModelTrigger','click',()=>{const menu=$('#aiModelMenu'),trigger=$('#aiMod
 document.addEventListener('click',e=>{if(!e.target.closest('#aiModelPicker'))closeModelPicker()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModelPicker()});
 renderModelPicker();
+const translateModelSelector=$('#translateModelSelector');
+function syncTranslateModelSelector(){
+ if(!translateModelSelector||!modelSelector)return;
+ const selected=translateModelSelector.value;
+ translateModelSelector.replaceChildren(...Array.from(modelSelector.children).map(optionGroup=>optionGroup.cloneNode(true)));
+ translateModelSelector.value=Array.from(translateModelSelector.options).some(option=>option.value===selected&&!option.disabled)?selected:modelSelector.value;
+}
+syncTranslateModelSelector();
+on('#translateModelSelector','change',()=>{
+ if(!translateModelSelector||!modelSelector)return;
+ if(translateModelSelector.selectedOptions[0]?.disabled)return;
+ modelSelector.value=translateModelSelector.value;
+ setText(KEYS.model,modelSelector.value);
+ renderModelPicker();
+ checkConnection();
+ toast('Для перевода выбрана '+translateModelSelector.selectedOptions[0].textContent);
+});
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor('#090a10');tg.setBackgroundColor('#090a10');tg.BackButton.hide()}catch{}}
 const tgUser=tg?.initDataUnsafe?.user||null;
 const savedName=getText(KEYS.name,tgUser?.first_name||'');
@@ -326,6 +343,7 @@ async function checkConnection(){
   if(status)status.textContent=label;
   if(pill){pill.classList.toggle('ready',ready);const pillText=pill.querySelector('span');if(pillText)pillText.textContent=ready?names[provider]+' подключён':'AI не настроен'}
   renderModelPicker();
+  syncTranslateModelSelector();
  }catch{
   if(status)status.textContent='Нет связи с AI-сервером';
   if(pill){pill.classList.remove('ready');const pillText=pill.querySelector('span');if(pillText)pillText.textContent='Нет связи'}
@@ -378,7 +396,7 @@ on('#resetMindButton','click',()=>toast('Сделай глубокий вдох.
 async function translateText(){
  const source=$('#translateInput').value.trim();if(!source){toast('Введи текст для перевода');return}
  const button=$('#translateButton');button.disabled=true;button.textContent='Перевожу…';$('#translationOutput').textContent='Выполняется перевод…';
- try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=data.text||'Пустой ответ'}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message}finally{button.disabled=false;button.textContent='Перевести ↗'}
+ try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:translateModelSelector?.value||modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=data.text||'Пустой ответ'}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message+(/balance|quota|кредит|баланс/i.test(error.message)?'\\n\\nВыбери другую AI-модель в поле «AI-модель» выше.':'')}finally{button.disabled=false;button.textContent='Перевести ↗'}
 }
 on('#translateButton','click',translateText);
 on('#copyTranslation','click',()=>copyText($('#translationOutput').textContent));
