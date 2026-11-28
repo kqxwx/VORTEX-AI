@@ -209,9 +209,35 @@ $('#voiceInputButton').addEventListener('click',()=>{
 });
 $$('[data-study-prompt]').forEach(button=>button.addEventListener('click',()=>{createConversation(false);$('#chatInput').value=button.dataset.studyPrompt;sendToAI()}));
 async function checkConnection(){
- const status=$('#aiConnectionState'),pill=$('#connectionPill');try{const response=await fetch(API.health,{cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error('API offline');const provider=(modelSelector?.value||modelDefault).split(':')[0];const ready=provider==='openai'?data.openaiConfigured:data.geminiConfigured;const label=ready?'Подключено · '+(provider==='openai'?'OpenAI':'Gemini'):'Сервер доступен · нет API-ключа';if(status)status.textContent=label;if(pill){pill.classList.toggle('ready',!!ready);pill.querySelector('span').textContent=ready?'AI подключён':'AI не настроен'}}catch{if(status)status.textContent='Нет связи с AI-сервером';if(pill){pill.classList.remove('ready');pill.querySelector('span').textContent='Нет связи'}}
+ const status=$('#aiConnectionState'),pill=$('#connectionPill');
+ try{
+  const response=await fetch(API.health,{cache:'no-store'});const data=await response.json();
+  if(!response.ok)throw new Error('API offline');
+  const configured={gemini:!!data.geminiConfigured,openai:!!data.openaiConfigured,claude:!!data.claudeConfigured,deepseek:!!data.deepseekConfigured};
+  const names={gemini:'Gemini',openai:'OpenAI',claude:'Claude',deepseek:'DeepSeek'};
+  if(modelSelector){
+   Array.from(modelSelector.options).forEach(option=>{
+    const provider=option.value.split(':')[0];const ready=!!configured[provider];
+    if(!option.dataset.baseLabel)option.dataset.baseLabel=option.textContent.replace(/ — нужен API-ключ$/,'');
+    option.disabled=!ready;
+    option.textContent=ready?option.dataset.baseLabel:option.dataset.baseLabel+' — нужен API-ключ';
+   });
+   const current=modelSelector.selectedOptions[0];
+   if(current?.disabled){
+    const first=Array.from(modelSelector.options).find(option=>!option.disabled);
+    if(first){modelSelector.value=first.value;setText(KEYS.model,first.value)}
+   }
+  }
+  const provider=(modelSelector?.value||modelDefault).split(':')[0];
+  const ready=!!configured[provider];
+  const label=ready?'Подключено · '+(names[provider]||provider):'Сервер доступен · нужен ключ '+({gemini:'GEMINI_API_KEY',openai:'OPENAI_API_KEY',claude:'ANTHROPIC_API_KEY',deepseek:'DEEPSEEK_API_KEY'}[provider]||'провайдера');
+  if(status)status.textContent=label;
+  if(pill){pill.classList.toggle('ready',ready);pill.querySelector('span').textContent=ready?names[provider]+' подключён':'AI не настроен'}
+ }catch{
+  if(status)status.textContent='Нет связи с AI-сервером';
+  if(pill){pill.classList.remove('ready');pill.querySelector('span').textContent='Нет связи'}
+ }
 }
-checkConnection();
 async function registerOpen(){
  if(!tg?.initData)return;
  try{const response=await fetch(API.analytics,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_open',initData:tg.initData})});if(!response.ok)return;const data=await response.json();if(data.admin){$('#adminNavItem').hidden=false}}catch{}
