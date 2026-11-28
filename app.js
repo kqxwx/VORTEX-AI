@@ -14,13 +14,13 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false};
+const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'#8ccfff',ambientGlow:true};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
 if(!['aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
-appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
+appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;appearance.ambientGlow=appearance.ambientGlow!==false;appearance.accentColor=/^#[0-9a-f]{6}$/i.test(appearance.accentColor||'')?appearance.accentColor:'#8ccfff';appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
 function buildSnowfall(){
  const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();
  const count=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));
@@ -40,6 +40,9 @@ function buildSnowfall(){
 }
 function applyAppearance(){
  document.body.dataset.theme=appearance.theme;
+ document.body.style.setProperty('--purple',appearance.accentColor);
+ document.body.style.setProperty('--purple-2',appearance.accentColor);
+ document.body.classList.toggle('no-ambient',!appearance.ambientGlow);
  document.body.dataset.snowStyle=appearance.snowStyle||'flakes';
  document.body.dataset.device=appearance.device;
  document.body.dataset.font=appearance.font;
@@ -59,6 +62,8 @@ function syncAppearanceUI(){
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
  if($('#reduceMotion'))$('#reduceMotion').checked=!!appearance.reduceMotion;
+ if($('#accentColor'))$('#accentColor').value=appearance.accentColor;
+ if($('#ambientGlow'))$('#ambientGlow').checked=!!appearance.ambientGlow;
  if($('#snowDensity'))$('#snowDensity').value=String(appearance.snowCount);
  if($('#snowSpeed'))$('#snowSpeed').value=String(appearance.snowSpeed);
  if($('#snowSize'))$('#snowSize').value=String(appearance.snowSize);
@@ -397,7 +402,11 @@ syncAppearanceUI();
 $$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}if(appearance.theme==='classic'){appearance.snow=true;appearance.snowStyle='flakes'}saveAppearance('Тема применена')}));
 on('#snowToggle','change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
 on('#enableWinter','click',()=>{appearance.theme='winter';appearance.snow=true;saveAppearance('Зимняя сказка включена ❄')});
-on('#restoreClassic','click',()=>{appearance={...appearanceDefaults,theme:'classic',snow:true,snowStyle:'flakes'};saveAppearance('Классический дизайн восстановлен')});
+on('#restoreClassic','click',()=>{appearance={...appearance,theme:'classic',snow:true,snowStyle:'flakes',ambientGlow:true};saveAppearance('Старый дизайн восстановлен — снежинки остаются ❄')});
+on('#accentColor','input',e=>{appearance.accentColor=e.target.value;saveAppearance('Акцентный цвет обновлён')});
+on('#ambientGlow','change',e=>{appearance.ambientGlow=e.target.checked;saveAppearance(e.target.checked?'Свечение включено':'Свечение выключено')});
+on('#randomAccent','click',()=>{const colors=['#8ccfff','#a58cff','#68dbc7','#ff9bba','#f3b86b','#7e9cff','#d58cff','#64c7d9'];const choices=colors.filter(color=>color!==appearance.accentColor);appearance.accentColor=choices[Math.floor(Math.random()*choices.length)];saveAppearance('Новый акцентный цвет ✨')});
+on('#resetAccent','click',()=>{appearance.accentColor='#8ccfff';saveAppearance('Стандартный акцент восстановлен')});
 on('#deviceLayout','change',e=>{appearance.device=e.target.value;saveAppearance('Масштаб интерфейса обновлён')});
 on('#fontScale','change',e=>{appearance.font=e.target.value;saveAppearance('Размер текста обновлён')});
 on('#reduceMotion','change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
