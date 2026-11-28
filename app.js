@@ -14,16 +14,36 @@ function getText(key,fallback){try{return localStorage.getItem(key)||fallback}ca
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
 const appearanceDefaults={theme:'aurora',snow:false,device:'auto',font:'normal',reduceMotion:false};
-let appearance={...appearanceDefaults,...read(KEYS.appearance,{})};
+const savedAppearance=read(KEYS.appearance,{});
+let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
+if(!['aurora','winter','midnight','light'].includes(appearance.theme))appearance.theme='aurora';
+if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
+if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
+appearance.snow=!!appearance.snow;appearance.reduceMotion=!!appearance.reduceMotion;
+function buildSnowfall(){
+ const layer=$('#snowfall');if(!layer||layer.childElementCount)return;
+ const symbols=['❄','❅','❆','✧','❄','·'];
+ for(let i=0;i<48;i++){
+  const flake=document.createElement('span');flake.className='snowflake';
+  flake.textContent=symbols[i%symbols.length];
+  flake.style.setProperty('--flake-left',(Math.random()*100).toFixed(2)+'%');
+  flake.style.setProperty('--flake-duration',(11+Math.random()*19).toFixed(2)+'s');
+  flake.style.setProperty('--flake-delay',(-Math.random()*28).toFixed(2)+'s');
+  flake.style.setProperty('--flake-size',(7+Math.random()*15).toFixed(1)+'px');
+  flake.style.setProperty('--flake-drift',((Math.random()-.5)*150).toFixed(1)+'px');
+  flake.style.setProperty('--flake-opacity',(0.3+Math.random()*.65).toFixed(2));
+  layer.append(flake);
+ }
+}
 function applyAppearance(){
- const root=document.documentElement;
  document.body.dataset.theme=appearance.theme;
  document.body.dataset.device=appearance.device;
  document.body.dataset.font=appearance.font;
  document.body.classList.toggle('snow-enabled',!!appearance.snow);
  document.body.classList.toggle('reduce-motion',!!appearance.reduceMotion);
+ const layer=$('#snowfall');if(layer)layer.setAttribute('aria-hidden',String(!appearance.snow));
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='light'?'#eef3fa':'#090a10';
+ if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
 }
 function saveAppearance(message='Внешний вид сохранён'){
  write(KEYS.appearance,appearance);applyAppearance();syncAppearanceUI();
@@ -36,6 +56,7 @@ function syncAppearanceUI(){
  if($('#fontScale'))$('#fontScale').value=appearance.font;
  if($('#reduceMotion'))$('#reduceMotion').checked=!!appearance.reduceMotion;
 }
+buildSnowfall();
 applyAppearance();
 function toast(message){const el=$('#toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
