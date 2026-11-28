@@ -30,7 +30,7 @@
         <div class="history-list" id="chatHistoryList"><p class="history-empty">Здесь появятся твои чаты</p></div>
       </div>
       <button class="nav-link settings-link" data-view="settings"><span class="nav-icon">⚙</span><span>Настройки</span></button>
-      <button class="profile-shortcut" id="profileShortcut" data-view="settings"><span class="avatar" id="sideAvatar">V</span><span class="profile-shortcut-copy"><b id="sideName">Пользователь</b><small>Личный профиль</small></span><span class="profile-arrow">↗</span></button>
+      <button class="profile-shortcut" id="profileShortcut" data-view="profile"><span class="avatar" id="sideAvatar">V</span><span class="profile-shortcut-copy"><b id="sideName">Пользователь</b><small>Личный профиль</small></span><span class="profile-arrow">↗</span></button>
     </aside>
 
     <main class="main-content">
@@ -40,7 +40,8 @@
         <div class="breadcrumbs"><span>VORTEX AI</span><b>/</b><strong id="crumbCurrent">Моё пространство</strong></div>
         <div class="topbar-actions">
           <span class="connection-pill" id="connectionPill"><i></i><span>Проверяем AI</span></span>
-          <button class="avatar top-avatar" id="topAvatar" aria-label="Открыть профиль">V</button>
+          <button class="topbar-action" data-view="settings"><span aria-hidden="true">⚙</span> Настройки</button>
+          <button class="topbar-profile" data-view="profile"><span class="avatar" id="topProfileAvatar">V</span><span>Профиль</span></button>
         </div>
       </header>
 
@@ -114,6 +115,29 @@
         <div class="page-heading"><div><span class="eyebrow">PRIVATE CONTROL CENTER</span><h1>Панель <span class="gradient-text">администратора</span></h1><p>Агрегированная статистика использования VORTEX AI.</p></div><button class="secondary-button" id="adminRefresh">Обновить ↻</button></div><div id="adminStatsContent" class="admin-content"><p class="empty-state">Загружаем статистику…</p></div>
       </section>
 
+      <section class="view" id="view-profile">
+        <div class="page-heading"><div><span class="eyebrow">YOUR PERSONAL SPACE</span><h1>Личный <span class="gradient-text">профиль</span></h1><p>Твоя информация, цели и личная статистика VORTEX AI.</p></div><button class="secondary-button" data-view="settings">⚙ Настройки</button></div>
+        <div class="profile-layout">
+          <section class="surface-card profile-main-card">
+            <div class="profile-identity"><span class="profile-big-avatar" id="profileBigAvatar">V</span><div><span class="eyebrow">VORTEX MEMBER</span><h2 id="profileDisplayName">Пользователь VORTEX</h2><p id="profileTelegramName">Telegram Mini App</p></div></div>
+            <div class="profile-stats">
+              <div><b id="profileChatStat">0</b><span>Диалогов</span></div>
+              <div><b id="profileTaskStat">0</b><span>Задач</span></div>
+              <div><b id="profileProjectStat">0</b><span>Проектов</span></div>
+            </div>
+            <label class="field-label" for="profileNameEdit">ИМЯ</label><input class="settings-input" id="profileNameEdit" maxlength="24" placeholder="Как к тебе обращаться?">
+            <label class="field-label" for="profileBio">О СЕБЕ</label><textarea class="settings-input" id="profileBio" rows="3" maxlength="240" placeholder="Расскажи немного о себе, интересах или работе..."></textarea>
+            <label class="field-label" for="profileStatus">ТВОЙ СТАТУС</label><select class="settings-input" id="profileStatus"><option>Готов к новым идеям</option><option>В работе</option><option>Учусь новому</option><option>На паузе</option><option>Ищу вдохновение</option></select>
+            <label class="field-label" for="profileGoal">ГЛАВНАЯ ЦЕЛЬ</label><input class="settings-input" id="profileGoal" maxlength="120" placeholder="Например: запустить свой проект">
+            <div class="profile-form-actions"><button class="primary-button" id="savePersonalProfile">Сохранить профиль</button><button class="secondary-button" id="copyPersonalProfile">Копировать карточку</button></div>
+          </section>
+          <aside class="profile-side-column">
+            <section class="surface-card profile-info-card"><span class="eyebrow">ACCOUNT</span><h3>Аккаунт</h3><div class="profile-meta"><span>Платформа</span><b id="profilePlatform">Telegram Mini App</b></div><div class="profile-meta"><span>Telegram</span><b id="profileUsername">Не указан</b></div><div class="profile-meta"><span>Статус</span><b>Локальный профиль</b></div></section>
+            <section class="surface-card profile-goal-card"><span class="eyebrow">YOUR NEXT STEP</span><h3>Твоя цель</h3><p id="profileGoalPreview">Добавь цель, к которой хочешь двигаться.</p><button class="inline-link" data-view="planner">Открыть планировщик →</button></section>
+            <section class="surface-card"><span class="eyebrow">PERSONALIZE</span><h3>Настрой VORTEX</h3><p class="profile-help">Управляй AI, главной страницей, историей и экспортом данных отдельно от личного профиля.</p><button class="secondary-button" data-view="settings">Перейти в настройки ↗</button></section>
+          </aside>
+        </div>
+      </section>
       <section class="view" id="view-settings">
         <div class="page-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h1>Настройки <span class="gradient-text">пространства</span></h1><p>Настрой профиль, главную страницу и поведение AI.</p></div></div>
         <div class="settings-tabs" role="tablist"><button class="settings-tab active" data-settings-tab="profile">Профиль</button><button class="settings-tab" data-settings-tab="dashboard">Главная</button><button class="settings-tab" data-settings-tab="ai">AI</button><button class="settings-tab" data-settings-tab="data">Данные</button></div>
@@ -125,8 +149,8 @@
       <footer class="app-footer"><span>VORTEX AI</span><span>Твоё пространство. Твои правила.</span></footer>
     </main>
   </div>
-  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><span>⌂</span><small>Главная</small></button><button data-view="assistant"><span>✳</span><small>AI</small></button><button data-view="planner"><span>◷</span><small>Задачи</small></button><button data-view="settings"><span>⚙</span><small>Профиль</small></button></nav>
+  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><span>⌂</span><small>Главная</small></button><button data-view="assistant"><span>✳</span><small>AI</small></button><button data-view="planner"><span>◷</span><small>Задачи</small></button><button data-view="settings"><span>⚙</span><small>Настройки</small></button></nav>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>
