@@ -35,12 +35,12 @@
 
     <main class="main-content">
       <header class="topbar">
-        <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Открыть меню">☰</button>
+        <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Открыть меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <a class="mobile-brand" href="#" data-view="home">VORTEX<span>AI</span></a>
         <div class="breadcrumbs"><span>VORTEX AI</span><b>/</b><strong id="crumbCurrent">Моё пространство</strong></div>
         <div class="topbar-actions">
           <span class="connection-pill" id="connectionPill"><i></i><span>Проверяем AI</span></span>
-          <button class="topbar-action" data-view="settings"><span aria-hidden="true">⚙</span> Настройки</button>
+          <button class="topbar-action" data-view="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span class="topbar-action-label">Настройки</span></button>
           <button class="topbar-profile" data-view="profile"><span class="avatar" id="topProfileAvatar">V</span><span>Профиль</span></button>
         </div>
       </header>
@@ -57,12 +57,12 @@
         </section>
         <div class="section-heading"><div><span class="eyebrow">БЫСТРЫЙ ДОСТУП</span><h2>Инструменты</h2></div><button class="text-button" data-view="settings">Настроить главную ↗</button></div>
         <div class="tool-grid" id="toolGrid">
-          <button class="tool-card dashboard-card" data-dashboard-card="assistant" data-view="assistant"><span class="tool-icon violet">✳</span><span class="tool-arrow">↗</span><b>AI-ассистент</b><small>Идеи, вопросы и решения</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="study" data-view="study"><span class="tool-icon blue">▤</span><span class="tool-arrow">↗</span><b>Обучение</b><small>Разбирай сложное просто</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="planner" data-view="planner"><span class="tool-icon cyan">◷</span><span class="tool-arrow">↗</span><b>Планировщик</b><small>Задачи и фокус</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="translate" data-view="translate"><span class="tool-icon pink">文</span><span class="tool-arrow">↗</span><b>Переводчик</b><small>Тексты без границ</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="secretary" data-view="secretary"><span class="tool-icon amber">✧</span><span class="tool-arrow">↗</span><b>AI-секретарь</b><small>Письма, ответы и порядок</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="play" data-view="play"><span class="tool-icon green">◇</span><span class="tool-arrow">↗</span><b>Перезагрузка</b><small>Идеи и таймер фокуса</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="assistant" data-view="assistant"><span class="tool-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow">↗</span><b>AI-ассистент</b><small>Идеи, вопросы и решения</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="study" data-view="study"><span class="tool-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8"/></svg></span><span class="tool-arrow">↗</span><b>Обучение</b><small>Разбирай сложное просто</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="planner" data-view="planner"><span class="tool-icon cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tool-arrow">↗</span><b>Планировщик</b><small>Задачи и фокус</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="translate" data-view="translate"><span class="tool-icon pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4 4-4M9 4v8m-5 8h10M14 5h7m-3.5-2v2m-3 5 5 8m2-8-5 8"/></svg></span><span class="tool-arrow">↗</span><b>Переводчик</b><small>Тексты без границ</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="secretary" data-view="secretary"><span class="tool-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><span class="tool-arrow">↗</span><b>AI-секретарь</b><small>Письма, ответы и порядок</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="play" data-view="play"><span class="tool-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow">↗</span><b>Перезагрузка</b><small>Идеи и таймер фокуса</small></button>
         </div>
         <div class="dashboard-bottom">
           <section class="surface-card dashboard-card" data-dashboard-card="tasks"><div class="surface-heading"><div><span class="eyebrow">ТВОЙ РИТМ</span><h3>Задачи на сегодня</h3></div><button class="icon-button" data-view="planner" aria-label="Открыть планировщик">↗</button></div><div class="mini-task-summary" id="miniTaskSummary">Пока нет задач. Добавь первую.</div><button class="inline-link" data-view="planner">Перейти к плану <span>→</span></button></section>
@@ -149,7 +149,7 @@
       <footer class="app-footer"><span>VORTEX AI</span><span>Твоё пространство. Твои правила.</span></footer>
     </main>
   </div>
-  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><span>⌂</span><small>Главная</small></button><button data-view="assistant"><span>✳</span><small>AI</small></button><button data-view="planner"><span>◷</span><small>Задачи</small></button><button data-view="settings"><span>⚙</span><small>Настройки</small></button></nav>
+  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/app.js?v=4"></script>
 </body>
