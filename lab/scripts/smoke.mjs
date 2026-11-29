@@ -51,6 +51,10 @@ try {
   assert(homeHtml.includes('class="view active" id="view-assistant"'));
   assert(homeHtml.includes('data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span>'));
   assert(!homeHtml.includes('<nav class="mobile-nav"'));
+  assert(homeHtml.includes('data-legal="faq"'));
+  assert(homeHtml.includes('data-legal="terms"'));
+  assert(homeHtml.includes('data-legal="privacy"'));
+  assert(homeHtml.includes('id="legalDialog"'));
 
   const moduleAsset = await get("/modules/dom.js");
   assert.equal(moduleAsset.status, 200);
