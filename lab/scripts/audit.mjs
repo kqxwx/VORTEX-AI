@@ -34,7 +34,7 @@ assert(server.includes('process.env.ENABLE_TELEGRAM_BOT === "true"'), "Telegram 
 assert(server.includes('process.env.LAB_ALLOW_UNAUTHENTICATED_CHAT !== "true"'), "LAB chat auth guard is missing");
 assert(!server.includes("vortex-ai-production-202dd523.up.railway.app") && !server.includes("https://kqxwx.github.io"), "LAB server must not allow production origins");
 assert(html.includes('/styles.css?v=27'), "Expected current VORTEX stylesheet cache key");
-assert(html.includes('type="module" src="/app.js?v=34"'), "Expected modular VORTEX script entrypoint");
+assert(html.includes('type="module" src="/app.js?v=35"'), "Expected modular VORTEX script entrypoint");
 assert(html.includes('id="view-assistant" class="view active"') || html.includes('class="view active" id="view-assistant"'), "AI assistant must be the initial view");
 assert(html.includes('data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span>'), "Sidebar must lead with the AI assistant");
 assert(!html.includes('<span>Главная</span>') && !html.includes('<small>Обучение</small>') && !html.includes('<nav class="mobile-nav"'), "Legacy dashboard navigation must be removed");
