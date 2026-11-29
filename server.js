@@ -203,6 +203,24 @@ const server = http.createServer(async (req,res) => {
     return res.end();
   }
   const pathname = new URL(req.url,"http://localhost").pathname;
+  if (pathname === TELEGRAM_WEBHOOK_PATH) {
+    if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
+    const received = String(req.headers["x-telegram-bot-api-secret-token"] || "");
+    const expected = TELEGRAM_WEBHOOK_SECRET || "";
+    const a = Buffer.from(received), b = Buffer.from(expected);
+    if (!expected || a.length !== b.length || !crypto.timingSafeEqual(a,b)) return send(res,403,{error:"Forbidden"});
+    let update;
+    try { update = await readBody(req,1_000_000); }
+    catch { return send(res,400,{error:"Invalid update"}); }
+    const updateId = String(update?.update_id ?? "");
+    if (!updateId) return send(res,200,{ok:true,ignored:true});
+    if (processedTelegramWebhookUpdates.has(updateId)) return send(res,200,{ok:true,duplicate:true});
+    processedTelegramWebhookUpdates.add(updateId);
+    if (processedTelegramWebhookUpdates.size > 5000) processedTelegramWebhookUpdates.clear();
+    send(res,200,{ok:true});
+    setImmediate(() => telegramHandleUpdate(update).catch(error => console.error("Telegram webhook update failed:",error.message)));
+    return;
+  }
   if (pathname === "/api/analytics/open") {
     if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
     let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Invalid request"})}
@@ -275,7 +293,12 @@ async function loadTelegramMemory() {
     const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?select=chat_id,history", {
       headers: {apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY}
     });
-    if (!response.ok) throw new Error("Supabase read failed with HTTP " + response.status);
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      let reason = "";
+      try { const parsed = JSON.parse(detail); reason = parsed.code || parsed.message || parsed.error || ""; } catch {}
+      throw new Error("Supabase read failed with HTTP " + response.status + (reason ? " (" + String(reason).slice(0,240) + ")" : ""));
+    }
     const rows = await response.json();
     for (const row of rows) if (row && row.chat_id && Array.isArray(row.history)) telegramHistories.set(String(row.chat_id),row.history.slice(-50));
     console.log("Persistent Telegram memory loaded from Supabase for " + telegramHistories.size + " chats");
@@ -299,7 +322,12 @@ async function saveTelegramMemory(chatId) {
         },
         body:JSON.stringify({chat_id:key,history:history.slice(-50),updated_at:new Date().toISOString()})
       });
-      if (!response.ok) throw new Error("Supabase write failed with HTTP " + response.status);
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        let reason = "";
+        try { const parsed = JSON.parse(detail); reason = parsed.code || parsed.message || parsed.error || ""; } catch {}
+        throw new Error("Supabase write failed with HTTP " + response.status + (reason ? " (" + String(reason).slice(0,240) + ")" : ""));
+      }
       return;
     } catch (error) { console.error("Supabase memory save failed:",error.message); }
   }
@@ -448,6 +476,12 @@ async function telegramHandleUpdate(update) {
   const mode = telegramModes.get(String(chatId)) || "chat";
   await telegramAnswer(chatId,text,mode);
 }
+const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
+const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
+  ? crypto.createHash("sha256").update("vortex-ai-webhook:" + TELEGRAM_TOKEN).digest("hex")
+  : null;
+const processedTelegramWebhookUpdates = new Set();
+
 async function startTelegramBot() {
   if (!TELEGRAM_TOKEN) {
     console.log("Telegram bot is not started: TELEGRAM_BOT_TOKEN is not set.");
@@ -465,31 +499,21 @@ async function startTelegramBot() {
     {command:"clear",description:"Очистить контекст диалога"},
     {command:"ask",description:"Задать вопрос"}
   ];
+  const domain = String(process.env.RAILWAY_PUBLIC_DOMAIN || "vortex-ai-production-202dd523.up.railway.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const webhookUrl = "https://" + domain + TELEGRAM_WEBHOOK_PATH;
   try {
-    await telegramCall("deleteWebhook",{drop_pending_updates:false});
+    await telegramCall("setWebhook", {
+      url: webhookUrl,
+      secret_token: TELEGRAM_WEBHOOK_SECRET,
+      allowed_updates: ["message"],
+      drop_pending_updates: false
+    });
     await telegramCall("setMyCommands",{commands});
     const me = await telegramCall("getMe");
-    console.log("Telegram bot polling started: @" + me.username);
+    console.log("Telegram webhook enabled: @" + me.username + " -> " + webhookUrl);
   } catch (error) {
-    console.error("Telegram bot setup failed:",error.message);
-    return;
+    console.error("Telegram webhook setup failed:",error.message);
   }
-  let offset = 0;
-  const poll = async () => {
-    try {
-      const updates = await telegramCall("getUpdates",{offset,timeout:30,allowed_updates:["message"]});
-      for (const update of updates) {
-        offset = Math.max(offset,update.update_id + 1);
-        try { await telegramHandleUpdate(update); }
-        catch (error) { console.error("Telegram update failed:",error.message); }
-      }
-    } catch (error) {
-      console.error("Telegram polling error:",error.message);
-      await new Promise(resolve=>setTimeout(resolve,3000));
-    }
-    setImmediate(poll);
-  };
-  poll();
 }
 
 server.listen(PORT,"0.0.0.0",() => console.log("VORTEX AI listening on " + PORT));
