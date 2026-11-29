@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=24">
+  <link rel="stylesheet" href="/styles.css?v=25">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -200,11 +200,22 @@
         <section class="settings-panel" data-settings-panel="ai"><div class="surface-heading"><div><span class="eyebrow">AI PREFERENCES</span><h3>Поведение ассистента</h3></div></div><label class="field-label" for="prefLanguage">ЯЗЫК ОТВЕТОВ</label><select class="settings-input" id="prefLanguage"><option>Автоматически</option><option>Русский</option><option>English</option><option>Polski</option><option>Deutsch</option><option>Українська</option></select><label class="field-label" for="prefStyle">СТИЛЬ ОТВЕТА</label><select class="settings-input" id="prefStyle"><option value="Естественный и дружелюбный">Дружелюбный</option><option value="Краткий и по делу">Краткий</option><option value="Подробный и объясняющий">Подробный</option><option value="Профессиональный и структурированный">Профессиональный</option></select><label class="field-label" for="prefDetail">ПОДРОБНОСТЬ</label><select class="settings-input" id="prefDetail"><option value="Сбалансированно">Сбалансированно</option><option value="Максимально кратко">Кратко</option><option value="Подробно, с примерами и шагами">Подробно</option></select><label class="field-label" for="customInstructions">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУКЦИИ</label><textarea class="settings-input" id="customInstructions" rows="4" maxlength="1200" placeholder="Что AI должен учитывать в ответах?"></textarea><button class="primary-button" id="saveAIPrefs">Сохранить настройки AI</button></section>
         <section class="settings-panel" data-settings-panel="data"><div class="surface-heading"><div><span class="eyebrow">PRIVACY & BACKUP</span><h3>Данные и конфиденциальность</h3></div></div><label class="toggle-row"><span><b>Сохранять историю чатов</b><small>Хранить диалоги на этом устройстве.</small></span><input type="checkbox" id="saveChatHistory" checked></label><div class="settings-actions"><button class="secondary-button" id="exportSettings">Экспорт настроек</button><button class="secondary-button" id="importSettings">Импорт настроек</button><input type="file" id="importSettingsFile" accept="application/json,.json" hidden><button class="danger-button" id="clearChatHistory">Очистить историю чатов</button><button class="danger-button" id="resetAllSettings">Сбросить локальные настройки</button></div><p class="settings-note">История и настройки хранятся локально. API-ключи не передаются в экспорт.</p></section>
       </section>
-      <footer class="app-footer"><span>VORTEX AI</span><span>Твоё пространство. Твои правила.</span></footer>
+      <footer class="app-footer">
+        <div class="footer-brand"><strong>VORTEX AI</strong><span>Твоё пространство. Твои правила.</span></div>
+        <nav class="footer-legal" aria-label="Информация и документы">
+          <button type="button" data-legal="faq">FAQ</button>
+          <button type="button" data-legal="terms">Пользовательское соглашение</button>
+          <button type="button" data-legal="privacy">Политика конфиденциальности</button>
+        </nav>
+      </footer>
     </main>
   </div>
   
+  <dialog class="legal-dialog" id="legalDialog" aria-labelledby="legalTitle">
+    <div class="legal-dialog-head"><div><span class="eyebrow">VORTEX AI · INFORMATION</span><h2 id="legalTitle">Информация</h2></div><button type="button" class="legal-close" id="legalClose" aria-label="Закрыть">×</button></div>
+    <div class="legal-dialog-body" id="legalBody"></div>
+  </dialog>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=31"></script>
+  <script type="module" src="/app.js?v=32"></script>
 </body>
 </html>
