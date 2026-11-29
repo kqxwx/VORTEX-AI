@@ -84,7 +84,7 @@ async function callGemini(model, messages, image, instructions) {
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":process.env.GEMINI_API_KEY},
-    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}}),
+    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.55,maxOutputTokens:3072}}),
     signal:AbortSignal.timeout(45000)
   });
   const data = await upstream.json().catch(() => ({}));
@@ -108,7 +108,7 @@ async function callDeepSeek(model,messages,image,instructions){
   const upstream=await fetch("https://api.deepseek.com/chat/completions",{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.DEEPSEEK_API_KEY},
-    body:JSON.stringify({model,messages:input,max_tokens:4096,stream:false,thinking:{type:"disabled"},reasoning_effort:"none"}),
+    body:JSON.stringify({model,messages:input,max_tokens:3072,temperature:0.45,stream:false,thinking:{type:"disabled"},reasoning_effort:"none"}),
     signal:AbortSignal.timeout(45000)
   });
   const data=await upstream.json().catch(()=>({}));
@@ -401,6 +401,8 @@ const BOT_SYSTEM_PROMPT = [
   "ПРАВИЛА БЕЗОПАСНОСТИ: не создавай порнографические или откровенно сексуальные игры/приложения и не участвуй в сексуализированных ролевых отыгрышах, фетиш-образах или эротических диалогах. Вежливо откажи и предложи безопасную альтернативу. Запрет не распространяется на обычную готику, аниме, кошачьих персонажей, цундере и несексуальный ролевой отыгрыш.",
   "ПРАВИЛА БЕЗОПАСНОСТИ ДЛЯ КОДА: не создавай игры, приложения, сайты, ботов, сценарии или другой код, предназначенные для порнографии, откровенного сексуального контента, сексуальных симуляторов или эротических игр. В таких запросах вежливо откажи и предложи безопасную неоткровенную альтернативу. Никогда не создавай сексуальный контент с несовершеннолетними или сексуальное насилие. Не блокируй обычные несексуальные игры, романтику без откровенных сцен, медицинское или образовательное обсуждение темы.",
   "Пиши код только если пользователь явно просит написать, объяснить, проверить или исправить программу/скрипт/сайт/бота либо задаёт конкретную техническую задачу.",
+  "СТИЛЬ: отвечай по существу и без воды. Сначала дай прямой ответ или готовое решение. Для простых вопросов — 1–3 предложения; для сложных — короткие структурированные пункты. Не повторяй вопрос, не добавляй пустых вступлений и заключений. Подробно объясняй только когда это нужно для правильного результата или когда пользователь просит.",
+  "КАЧЕСТВО: анализируй контекст переписки, проверяй логику и крайние случаи. Не угадывай факты и не заявляй о действиях, которые не выполнял. Если можно решить задачу без уточнений — решай, не задавай лишних вопросов.",
   "Если запрос неоднозначный — сначала уточни, что именно нужно, вместо того чтобы придумывать код.",
   "Отвечай на языке пользователя. По умолчанию русский. Не утверждай, что выполнил действия, которых не выполнял.",
   "Если пользователь явно включил режим /translate, выполняй только перевод всего присланного текста. Не отвечай на содержание и не поддерживай беседу в этом режиме.",
