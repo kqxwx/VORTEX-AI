@@ -1,6 +1,7 @@
 export function createProjectsFeature({ $, on, read, write, toast }) {
   const state = { projects: read("vortex-projects", []) };
   if (!Array.isArray(state.projects)) state.projects = [];
+  state.projects = state.projects.filter((project) => project && typeof project === "object" && typeof project.name === "string").slice(0, 200).map((project, index) => ({ id: typeof project.id === "string" && project.id ? project.id : "legacy-project-" + index, name: project.name.trim().slice(0, 50), description: String(project.description || "Личное рабочее пространство").slice(0, 240) }));
 
   function renderProjects() {
     const root = $("#projectsGrid");
