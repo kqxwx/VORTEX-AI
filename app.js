@@ -86,6 +86,8 @@ let activeId=conversations[0]?.id||null;
 let activeChat=activeId?conversations.find(c=>c.id===activeId):null;
 let chatHistory=activeChat?activeChat.messages:[];
 let secretaryMode=!!activeChat?.secretary;
+let agentMode=activeChat?.agentMode||'general';
+const agentModePrompts={programmer:'Ты специализированный AI-программист. Помогай проектировать архитектуру, писать и отлаживать код, объясняй решения. Уточняй стек и ограничения, если они неизвестны.',analyst:'Ты аналитик. Разбирай данные, аргументы и ситуации структурно, отделяй факты от предположений, показывай выводы и ограничения.',translator:'Ты профессиональный переводчик. Сохраняй смысл, тон, терминологию и форматирование. Если язык назначения не указан, уточни его или определи по контексту.',writer:'Ты профессиональный автор и редактор. Создавай ясные, выразительные тексты под аудиторию и задачу. Предлагай готовый вариант, а не только советы.',tutor:'Ты персональный репетитор. Объясняй пошагово, подстраивай сложность, задавай вопросы для проверки понимания и не стыди за ошибки.',researcher:'Ты исследователь. Формулируй гипотезы, сравнивай подходы, явно отмечай неопределённость и не выдумывай источники.'};
 let attachedFile=null;
 let isSending=false;
 let tasks=read(KEYS.tasks,[]);
@@ -232,12 +234,12 @@ function saveChats(){
  write(KEYS.history,conversations.slice(0,100));const cloudSave=syncCloudChats();renderHistory();return cloudSave;
 }
 function createConversation(asSecretary){
- const item={id:'c'+Date.now()+Math.random().toString(36).slice(2,7),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:!!asSecretary};
+ const item={id:'c'+Date.now()+Math.random().toString(36).slice(2,7),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:!!asSecretary,agentMode:'general'};
  conversations.unshift(item);activeId=item.id;activeChat=item;chatHistory=[];secretaryMode=!!asSecretary;attachedFile=null;
  updateChatMode();renderChat();renderHistory();navigate('assistant');saveChats();$('#chatInput').focus();
 }
-function openConversation(id){const item=conversations.find(c=>c.id===id);if(!item)return;activeId=item.id;activeChat=item;if(!Array.isArray(item.messages))item.messages=[];chatHistory=item.messages.filter(m=>m&&typeof m==='object'&&['user','assistant','model'].includes(m.role)).map(m=>({role:m.role==='model'?'assistant':m.role,text:String(m.text??'')}));item.messages=chatHistory;secretaryMode=!!item.secretary;attachedFile=null;setSending(false);updateChatMode();renderChat();renderHistory();navigate('assistant');$('#chatInput').focus()}
-function updateChatMode(){if($('#chatModeTitle'))$('#chatModeTitle').textContent=secretaryMode?'VORTEX SECRETARY':'VORTEX CORE'}
+function openConversation(id){const item=conversations.find(c=>c.id===id);if(!item)return;activeId=item.id;activeChat=item;if(!Array.isArray(item.messages))item.messages=[];chatHistory=item.messages.filter(m=>m&&typeof m==='object'&&['user','assistant','model'].includes(m.role)).map(m=>({role:m.role==='model'?'assistant':m.role,text:String(m.text??'')}));item.messages=chatHistory;secretaryMode=!!item.secretary;agentMode=item.agentMode||'general';attachedFile=null;setSending(false);updateChatMode();renderChat();renderHistory();navigate('assistant');$('#chatInput').focus()}
+function updateChatMode(){if($('#chatModeTitle'))$('#chatModeTitle').textContent=secretaryMode?'VORTEX SECRETARY':(agentMode==='general'?'VORTEX CORE':'VORTEX '+agentMode.toUpperCase());const selector=$('#agentModeSelector');if(selector){selector.value=agentMode;selector.disabled=secretaryMode}}
 function renderHistory(){
  const root=$('#chatHistoryList');if(!root)return;root.replaceChildren();
  const query=($('#historySearch')?.value||'').trim().toLocaleLowerCase('ru');
@@ -264,7 +266,7 @@ function renderChat(){
 }
 async function copyText(value){try{await navigator.clipboard.writeText(value);toast('Скопировано')}catch{toast('Не удалось скопировать')}}
 function buildInstructions(){
- return ['Ты — VORTEX AI, универсальный помощник внутри Telegram Mini App.','Отвечай точно, естественно и полезно. Не выдумывай факты и выполненные действия.','Если задача сложная, предложи ясные шаги и практический результат.','Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'.',prefs.instructions?'Дополнительные пожелания: '+prefs.instructions:'',secretaryMode?'Ты работаешь в режиме личного секретаря: помогай писать сообщения и письма, планировать дела и организовывать информацию. Не утверждай, что отправил сообщение или выполнил действие вне чата.':''].filter(Boolean).join('\n');
+ return ['Ты — VORTEX AI, универсальный помощник внутри Telegram Mini App.',agentModePrompts[agentMode]||'', 'Отвечай точно, естественно и полезно. Не выдумывай факты и выполненные действия.','Если задача сложная, предложи ясные шаги и практический результат.','Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'.',prefs.instructions?'Дополнительные пожелания: '+prefs.instructions:'',secretaryMode?'Ты работаешь в режиме личного секретаря: помогай писать сообщения и письма, планировать дела и организовывать информацию. Не утверждай, что отправил сообщение или выполнил действие вне чата.':''].filter(Boolean).join('\n');
 }
 function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const result=String(reader.result||'');resolve(result.includes(',')?result.split(',')[1]:result)};reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsDataURL(file)})}
 function readTextFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsText(file)})}
@@ -285,9 +287,9 @@ async function sendToAI(overrideText){
    try{const content=(await readTextFile(file)).slice(0,10000);text=(text?text+'\n\n':'')+'Содержимое файла "'+file.name+'":\n'+content}catch(err){toast(err.message);return}
   }
  }
- if(!activeId){const item={id:'c'+Date.now(),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:secretaryMode};conversations.unshift(item);activeId=item.id;activeChat=item;chatHistory=item.messages}
+ if(!activeId){const item={id:'c'+Date.now(),title:'Новый диалог',messages:[],updatedAt:Date.now(),secretary:secretaryMode,agentMode:agentMode};conversations.unshift(item);activeId=item.id;activeChat=item;chatHistory=item.messages}
  if(!Array.isArray(chatHistory))chatHistory=[];
- if(activeChat)activeChat.messages=chatHistory;
+ if(activeChat){activeChat.messages=chatHistory;activeChat.agentMode=agentMode;}
  chatHistory.push({role:'user',text:text});input.value='';attachedFile=null;$('#attachmentPreview').hidden=true;$('#chatFileInput').value='';saveChats();renderChat();setSending(true);
  const placeholder={role:'assistant',text:'Думаю…'};chatHistory.push(placeholder);renderChat();
  try{
@@ -299,6 +301,7 @@ async function sendToAI(overrideText){
  }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
 }
+on('#agentModeSelector','change',e=>{agentMode=e.target.value;if(activeChat){activeChat.agentMode=agentMode;activeChat.updatedAt=Date.now()}updateChatMode();saveChats();toast('Режим AI изменён')});
 on('#chatForm','submit',e=>{e.preventDefault();sendToAI()});
 on('#newChatButton','click',()=>createConversation(false));
 on('#clearCurrentChat','click',()=>{if(!chatHistory.length)return;if(!confirm('Очистить сообщения этого диалога?'))return;chatHistory=[];saveChats();renderChat()});
