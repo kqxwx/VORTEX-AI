@@ -4,6 +4,7 @@ import { API } from "./modules/api.js";
 import { createAppearanceFeature } from "./modules/features/appearance.js";
 import { createPlannerFeature } from "./modules/features/planner.js";
 import { createProjectsFeature } from "./modules/features/projects.js";
+import { createTranslationFeature } from "./modules/features/translation.js";
 
 (() => {
 'use strict';
@@ -320,13 +321,7 @@ async function loadAdminStats(){
 }
 on('#adminRefresh','click',loadAdminStats);
 setInterval(()=>{if($('#view-admin')?.classList.contains('active'))loadAdminStats()},30000);
-async function translateText(){
- const source=$('#translateInput').value.trim();if(!source){toast('Введи текст для перевода');return}
- const button=$('#translateButton');button.disabled=true;button.textContent='Перевожу…';$('#translationOutput').textContent='Выполняется перевод…';
- try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:translateModelSelector?.value||modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=data.text||'Пустой ответ'}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message+(/balance|quota|кредит|баланс/i.test(error.message)?'\\n\\nВыбери другую AI-модель в поле «AI-модель» выше.':'')}finally{button.disabled=false;button.textContent='Перевести ↗'}
-}
-on('#translateButton','click',translateText);
-on('#copyTranslation','click',()=>copyText($('#translationOutput').textContent));
+const translationFeature = createTranslationFeature({ $, on, API, modelSelector, translateModelSelector, modelDefault, tg, toast, copyText });
 function applyDashboard(){
  const grid=$('#toolGrid');dashboard.forEach(item=>{const el=$('[data-dashboard-card="'+item.id+'"]');if(el)el.hidden=!!item.hidden});
  const hero=$('[data-dashboard-card="hero"]');const bottom=$('.dashboard-bottom');const ordered=dashboard.map(x=>x.id);
