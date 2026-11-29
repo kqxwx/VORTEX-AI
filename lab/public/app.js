@@ -1,19 +1,16 @@
-(()=>{
+import { createDOM } from "./modules/dom.js";
+import { createStorage } from "./modules/storage.js";
+import { API } from "./modules/api.js";
+
+(() => {
 'use strict';
-const $=s=>document.querySelector(s);
-const $$=s=>Array.from(document.querySelectorAll(s));
-const on=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);else console.warn('[VORTEX] Не найден элемент для обработчика:',selector)};
+const { $, $$, on } = createDOM();
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
-const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats'};
 const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
 const modelDefault='gemini:gemini-3.5-flash-lite';
-function read(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
-function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(error){toast('Не удалось сохранить данные на устройстве');return false}}
-function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
-function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
-function remove(key){try{localStorage.removeItem(key)}catch{}}
+const { read, write, getText, setText, remove } = createStorage((message) => toast(message));
 const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
