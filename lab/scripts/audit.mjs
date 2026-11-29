@@ -32,7 +32,7 @@ for (const endpoint of ["/api/chat", "/api/health", "/api/analytics/open", "/api
 assert(server.includes('pathname === "/health"'), "Railway /health endpoint is missing");
 assert(server.includes('process.env.ENABLE_TELEGRAM_BOT === "true"'), "Telegram bot must be opt-in in LAB");
 assert(server.includes('process.env.LAB_ALLOW_UNAUTHENTICATED_CHAT !== "true"'), "LAB chat auth guard is missing");
-assert(!server.includes("vortex-ai-production-202dd523.up.railway.app"), "LAB server must not contain production references");
+assert(!server.includes("vortex-ai-production-202dd523.up.railway.app") && !server.includes("https://kqxwx.github.io"), "LAB server must not allow production origins");
 assert(html.includes('/styles.css?v=23'), "Expected current VORTEX stylesheet cache key");
 assert(html.includes('type="module" src="/app.js?v=25"'), "Expected modular VORTEX script entrypoint");
 assert(css.length > 10000, "VORTEX stylesheet unexpectedly small");
