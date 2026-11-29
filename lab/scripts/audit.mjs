@@ -13,6 +13,8 @@ const api = read("public/modules/api.js");
 const dom = read("public/modules/dom.js");
 const storage = read("public/modules/storage.js");
 const appearance = read("public/modules/features/appearance.js");
+const planner = read("public/modules/features/planner.js");
+const projects = read("public/modules/features/projects.js");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
@@ -34,13 +36,15 @@ assert(server.includes('process.env.ENABLE_TELEGRAM_BOT === "true"'), "Telegram 
 assert(server.includes('process.env.LAB_ALLOW_UNAUTHENTICATED_CHAT !== "true"'), "LAB chat auth guard is missing");
 assert(!server.includes("vortex-ai-production-202dd523.up.railway.app") && !server.includes("https://kqxwx.github.io"), "LAB server must not allow production origins");
 assert(html.includes('/styles.css?v=23'), "Expected current VORTEX stylesheet cache key");
-assert(html.includes('type="module" src="/app.js?v=27"'), "Expected modular VORTEX script entrypoint");
+assert(html.includes('type="module" src="/app.js?v=28"'), "Expected modular VORTEX script entrypoint");
 assert(css.length > 10000, "VORTEX stylesheet unexpectedly small");
 assert(app.length > 30000, "VORTEX client unexpectedly small");
 assert(app.includes("./modules/dom.js") && dom.includes("createDOM"), "DOM module is not wired");
 assert(app.includes("./modules/storage.js") && storage.includes("createStorage"), "Storage module is not wired");
 assert(app.includes("./modules/api.js") && api.includes("requestJSON"), "API module is not wired");
 assert(app.includes("./modules/features/appearance.js") && appearance.includes("createAppearanceFeature"), "Appearance feature is not wired");
+assert(app.includes("./modules/features/planner.js") && planner.includes("createPlannerFeature"), "Planner feature is not wired");
+assert(app.includes("./modules/features/projects.js") && projects.includes("createProjectsFeature"), "Projects feature is not wired");
 
 console.log(JSON.stringify({
   ok: true,
@@ -48,7 +52,7 @@ console.log(JSON.stringify({
   views: [...views],
   eventBindings: listeners.length,
   apiEndpoints: ["/api/chat", "/api/health", "/api/analytics/open", "/api/admin/stats"],
-  modularFiles: 3,
+  modularFiles: 6,
   cssBytes: css.length,
   appBytes: app.length
 }, null, 2));
