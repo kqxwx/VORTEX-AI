@@ -84,7 +84,8 @@ async function callGemini(model, messages, image, instructions) {
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":process.env.GEMINI_API_KEY},
-    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}})
+    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}}),
+    signal:AbortSignal.timeout(45000)
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
@@ -107,7 +108,8 @@ async function callDeepSeek(model,messages,image,instructions){
   const upstream=await fetch("https://api.deepseek.com/chat/completions",{
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.DEEPSEEK_API_KEY},
-    body:JSON.stringify({model,messages:input,max_tokens:4096,stream:false,thinking:{type:"disabled"},reasoning_effort:"none"})
+    body:JSON.stringify({model,messages:input,max_tokens:4096,stream:false,thinking:{type:"disabled"},reasoning_effort:"none"}),
+    signal:AbortSignal.timeout(45000)
   });
   const data=await upstream.json().catch(()=>({}));
   if(!upstream.ok){const error=new Error(String(data?.error?.message||"Ошибка DeepSeek API.").slice(0,350));error.status=upstream.status;throw error}
@@ -128,7 +130,8 @@ async function callOpenAI(model, messages, image, instructions) {
   const upstream = await fetch("https://api.openai.com/v1/responses", {
     method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.OPENAI_API_KEY},
-    body:JSON.stringify({model,input,instructions:instructions||undefined,max_output_tokens:4096})
+    body:JSON.stringify({model,input,instructions:instructions||undefined,max_output_tokens:4096}),
+    signal:AbortSignal.timeout(45000)
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
@@ -144,8 +147,12 @@ async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
   if (origin && !isAllowedOrigin(req)) return send(res,403,{error:"Cross-origin request blocked"});
-  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+  const forwarded = String(req.headers["x-forwarded-for"] || "").slice(0,512).split(",").map(value => value.trim()).filter(Boolean);
+  const ip = forwarded.length ? forwarded[forwarded.length - 1] : String(req.socket.remoteAddress || "unknown");
   const now = Date.now();
+  if (hits.size > 10000) {
+    for (const [key, timestamps] of hits) if (!timestamps.some(timestamp => now - timestamp < 60_000)) hits.delete(key);
+  }
   const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
   if (recent.length >= 20) return send(res,429,{error:"Слишком много запросов. Подожди минуту."});
   recent.push(now); hits.set(ip,recent);
