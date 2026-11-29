@@ -33,8 +33,8 @@ assert(server.includes('pathname === "/health"'), "Railway /health endpoint is m
 assert(server.includes('process.env.ENABLE_TELEGRAM_BOT === "true"'), "Telegram bot must be opt-in in LAB");
 assert(server.includes('process.env.LAB_ALLOW_UNAUTHENTICATED_CHAT !== "true"'), "LAB chat auth guard is missing");
 assert(!server.includes("vortex-ai-production-202dd523.up.railway.app") && !server.includes("https://kqxwx.github.io"), "LAB server must not allow production origins");
-assert(html.includes('/styles.css?v=26'), "Expected current VORTEX stylesheet cache key");
-assert(html.includes('type="module" src="/app.js?v=33"'), "Expected modular VORTEX script entrypoint");
+assert(html.includes('/styles.css?v=27'), "Expected current VORTEX stylesheet cache key");
+assert(html.includes('type="module" src="/app.js?v=34"'), "Expected modular VORTEX script entrypoint");
 assert(html.includes('id="view-assistant" class="view active"') || html.includes('class="view active" id="view-assistant"'), "AI assistant must be the initial view");
 assert(html.includes('data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span>'), "Sidebar must lead with the AI assistant");
 assert(!html.includes('<span>Главная</span>') && !html.includes('<small>Обучение</small>') && !html.includes('<nav class="mobile-nav"'), "Legacy dashboard navigation must be removed");
@@ -44,6 +44,8 @@ assert(css.length > 10000 && app.length > 30000, "VORTEX client assets unexpecte
 assert(html.includes('data-legal="faq"') && html.includes('data-legal="terms"') && html.includes('data-legal="privacy"'), "Footer legal links are missing");
 assert(html.includes('id="legalDialog"') && html.includes('id="legalBody"'), "Legal dialog container is missing");
 assert(app.includes("legalDocuments") && app.includes("Политика конфиденциальности") && app.includes("Пользовательское соглашение"), "Legal document content is missing");
+assert(app.includes("$(`[data-legal]`)")===false && app.includes("$([data-legal])")===false, "Invalid selector guard");
+assert(app.includes("$(`[data-legal]`)")===false && app.includes("$\u0027[data-legal]\u0027).forEach(button=>button.addEventListener"), "Legal buttons must bind directly to each button element");
 assert(css.includes(".footer-legal") && css.includes(".legal-dialog"), "Legal footer styles are missing");
 assert(app.includes("./modules/dom.js") && dom.includes("createDOM"), "DOM module is not wired");
 assert(app.includes("./modules/storage.js") && storage.includes("createStorage"), "Storage module is not wired");
