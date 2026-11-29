@@ -52,6 +52,17 @@ try {
   assert.equal(moduleAsset.status, 200);
   assert((await moduleAsset.text()).includes("createDOM"));
 
+  for (const [asset, marker] of [
+    ["/modules/features/appearance.js", "createAppearanceFeature"],
+    ["/modules/features/planner.js", "createPlannerFeature"],
+    ["/modules/features/projects.js", "createProjectsFeature"],
+    ["/modules/features/translation.js", "createTranslationFeature"]
+  ]) {
+    const response = await get(asset);
+    assert.equal(response.status, 200, "Missing module asset " + asset);
+    assert((await response.text()).includes(marker), "Invalid module asset " + asset);
+  }
+
   const getChat = await get("/api/chat");
   assert.equal(getChat.status, 405);
 
