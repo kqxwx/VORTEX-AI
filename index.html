@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=22">
+  <link rel="stylesheet" href="/styles.css?v=28">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -18,11 +18,12 @@
   <div class="snowfall" id="snowfall" aria-hidden="true"></div>
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-view="home"><span class="brand-mark"><i></i><i></i><i></i></span><span>VORTEX<span class="brand-ai">AI</span></span></a>
+      <a class="brand" href="#" data-view="assistant"><span class="brand-mark"><i></i><i></i><i></i></span><span>VORTEX<span class="brand-ai">AI</span></span></a>
       <button class="new-chat-button" id="newChatButton"><span>＋</span> Новый диалог</button>
-      <div class="side-caption">НАВИГАЦИЯ</div>
+      <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Основная навигация">
-        <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+        <button class="nav-link active" data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span></button>
+        <button class="nav-link" data-view="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
         <button class="nav-link admin-link" id="adminNavItem" data-view="admin" hidden><span class="nav-icon">▥</span><span>Администрирование</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
@@ -38,15 +39,15 @@
     <main class="main-content">
       <header class="topbar">
         <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Открыть боковое меню и историю" title="Открыть меню, историю и профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <a class="topbar-brand" href="#" data-view="home" aria-label="VORTEX AI — на главную"><span class="topbar-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="topbar-brand-copy"><strong>VORTEX</strong><b>AI</b><small>PERSONAL AI SPACE</small></span></a>
-        <div class="breadcrumbs"><strong id="crumbCurrent">Моё пространство</strong></div>
+        <a class="topbar-brand" href="#" data-view="assistant" aria-label="VORTEX AI — открыть ассистента"><span class="topbar-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="topbar-brand-copy"><strong>VORTEX</strong><b>AI</b><small>PERSONAL AI SPACE</small></span></a>
+        <div class="breadcrumbs"><strong id="crumbCurrent">AI-ассистент</strong></div>
         <div class="topbar-actions">
           <button class="topbar-action" data-view="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span class="topbar-action-label">Настройки</span></button>
           <button class="topbar-profile" data-view="profile"><span class="avatar" id="topProfileAvatar">V</span><span>Профиль</span></button>
         </div>
       </header>
 
-      <section class="view active" id="view-home">
+      <section class="view" id="view-home">
         <div class="welcome-header">
           <div><span class="eyebrow">ТВОЙ ЛИЧНЫЙ AI HUB</span><h1>Моё <span class="gradient-text">пространство</span></h1><p id="welcomeSubtitle">Всё важное — в одном месте. С чего начнём?</p></div>
           <div class="welcome-date"><span>СЕГОДНЯ</span><b id="todayLabel">—</b></div>
@@ -71,8 +72,8 @@
         </div>
       </section>
 
-      <section class="view" id="view-assistant">
-        <div class="page-heading"><div><span class="eyebrow">VORTEX CORE</span><h1>AI-<span class="gradient-text">ассистент</span></h1><p>Обсуждай идеи, решай задачи и работай с файлами.</p></div></div>
+      <section class="view active" id="view-assistant">
+        <div class="page-heading"><div><span class="eyebrow">VORTEX CORE</span><h1>AI-<span class="gradient-text">ассистент</span></h1><p>Помощь с любыми задачами, кодом, текстами, анализом и файлами.</p></div></div>
         <div class="chat-shell">
           <div class="chat-toolbar">
             <div class="ai-identity"><span class="ai-status-orb">✳</span><span><b id="chatModeTitle">VORTEX CORE</b><small id="aiConnectionState">Проверяем доступность моделей…</small></span></div>
@@ -200,11 +201,22 @@
         <section class="settings-panel" data-settings-panel="ai"><div class="surface-heading"><div><span class="eyebrow">AI PREFERENCES</span><h3>Поведение ассистента</h3></div></div><label class="field-label" for="prefLanguage">ЯЗЫК ОТВЕТОВ</label><select class="settings-input" id="prefLanguage"><option>Автоматически</option><option>Русский</option><option>English</option><option>Polski</option><option>Deutsch</option><option>Українська</option></select><label class="field-label" for="prefStyle">СТИЛЬ ОТВЕТА</label><select class="settings-input" id="prefStyle"><option value="Естественный и дружелюбный">Дружелюбный</option><option value="Краткий и по делу">Краткий</option><option value="Подробный и объясняющий">Подробный</option><option value="Профессиональный и структурированный">Профессиональный</option></select><label class="field-label" for="prefDetail">ПОДРОБНОСТЬ</label><select class="settings-input" id="prefDetail"><option value="Сбалансированно">Сбалансированно</option><option value="Максимально кратко">Кратко</option><option value="Подробно, с примерами и шагами">Подробно</option></select><label class="field-label" for="customInstructions">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУКЦИИ</label><textarea class="settings-input" id="customInstructions" rows="4" maxlength="1200" placeholder="Что AI должен учитывать в ответах?"></textarea><button class="primary-button" id="saveAIPrefs">Сохранить настройки AI</button></section>
         <section class="settings-panel" data-settings-panel="data"><div class="surface-heading"><div><span class="eyebrow">PRIVACY & BACKUP</span><h3>Данные и конфиденциальность</h3></div></div><label class="toggle-row"><span><b>Сохранять историю чатов</b><small>Хранить диалоги на этом устройстве.</small></span><input type="checkbox" id="saveChatHistory" checked></label><div class="settings-actions"><button class="secondary-button" id="exportSettings">Экспорт настроек</button><button class="secondary-button" id="importSettings">Импорт настроек</button><input type="file" id="importSettingsFile" accept="application/json,.json" hidden><button class="danger-button" id="clearChatHistory">Очистить историю чатов</button><button class="danger-button" id="resetAllSettings">Сбросить локальные настройки</button></div><p class="settings-note">История и настройки хранятся локально. API-ключи не передаются в экспорт.</p></section>
       </section>
-      <footer class="app-footer"><span>VORTEX AI</span><span>Твоё пространство. Твои правила.</span></footer>
+      <footer class="app-footer">
+        <div class="footer-brand"><strong>VORTEX AI</strong><span>Твоё пространство. Твои правила.</span></div>
+        <nav class="footer-legal" aria-label="Информация и документы">
+          <button type="button" data-legal="faq">FAQ</button>
+          <button type="button" data-legal="terms">Пользовательское соглашение</button>
+          <button type="button" data-legal="privacy">Политика конфиденциальности</button>
+        </nav>
+      </footer>
     </main>
   </div>
-  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
+  <nav class="mobile-nav" aria-label="Быстрая навигация"><button data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button class="active" data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
+  <dialog class="legal-dialog" id="legalDialog" aria-labelledby="legalTitle">
+    <div class="legal-dialog-head"><div><span class="eyebrow">VORTEX AI · INFORMATION</span><h2 id="legalTitle">Информация</h2></div><button type="button" class="legal-close" id="legalClose" aria-label="Закрыть">×</button></div>
+    <div class="legal-dialog-body" id="legalBody"></div>
+  </dialog>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js?v=22"></script>
+  <script src="/app.js?v=23"></script>
 </body>
 </html>

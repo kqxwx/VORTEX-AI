@@ -5,9 +5,22 @@ const crypto = require("node:crypto");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
+const ADMIN_TELEGRAM_USERNAME = "paxexe";
 const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"]);
 const OPENAI_MODELS = new Set(["gpt-6-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
+const CHAT_SYSTEM_PROMPT = [
+  "Ты — VORTEX AI, универсальный помощник. Помогай с широким кругом задач, а не только в выбранном режиме.",
+  "Твои сильные стороны: объяснения, обучение, анализ, программирование, отладка, архитектура, математика, переводы, тексты, письма, идеи, планирование, организация дел и разбор предоставленных файлов или изображений.",
+  "Старайся доводить задачу до готового результата: подготовь текст, напиши или исправь код, выполни расчёт, составь план, сравни варианты или объясни решение по шагам.",
+  "Если пользователь просит найти ошибку в существующем проекте, сначала изучи код и симптомы, проверь логику и крайние случаи, затем предложи минимальное надёжное исправление.",
+  "Используй контекст диалога, не задавай лишних вопросов и не ограничивайся общими советами, когда можешь сразу дать практический результат.",
+  "Отвечай прямо и без воды. Для простых задач будь кратким, для сложных используй ясную структуру.",
+  "Не выдумывай факты, ссылки, источники, тесты или результаты. Не заявляй, что запускал код, открывал сайты, изменял файлы, отправлял сообщения или выполнял внешние действия, если это фактически не было сделано.",
+  "Если для задачи нужен интернет, аккаунт, приложение или инструмент, которого у тебя нет, честно скажи об ограничении и дай конкретный следующий шаг.",
+  "Отвечай на языке пользователя. Соблюдай выбранный пользователем режим и дополнительные настройки, если они не противоречат этим основным правилам."
+].join("\n");
+
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".ico":"image/x-icon", ".webp":"image/webp" };
 const hits = new Map();
 const analytics = {botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set(),panelSessions:new Set(),onlineSessions:new Map(),processedBotStartUpdates:new Set(),days:new Map()};
@@ -33,6 +46,9 @@ function verifyTelegramInitData(initData){
  let user;try{user=JSON.parse(params.get("user")||"{}")}catch{return null}
  if(!user.id||user.is_bot)return null;
  return user;
+}
+function isAdminUser(user) {
+  return Boolean(user && String(user.username || "").toLowerCase() === ADMIN_TELEGRAM_USERNAME);
 }
 
 function send(res, status, data) {
@@ -156,6 +172,7 @@ async function chat(req, res) {
   let prepared;
   try { prepared = prepareMessages(body); }
   catch (e) { return send(res,e.status || 400,{error:e.message}); }
+  const instructions = [CHAT_SYSTEM_PROMPT, prepared.instructions].filter(Boolean).join("\n\n");
 
   const selection = String(body.model || "gemini:gemini-3.5-flash-lite");
   const separator = selection.indexOf(":");
@@ -165,14 +182,14 @@ async function chat(req, res) {
   if(provider==="deepseek"){
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
     if(!process.env.DEEPSEEK_API_KEY)return send(res,503,{error:"DeepSeek не подключён: добавь DEEPSEEK_API_KEY в Railway → Variables."});
-    try{const text=await callDeepSeek(model,prepared.messages,prepared.image,prepared.instructions);return send(res,200,{text,provider:"deepseek",model})}
+    try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text,provider:"deepseek",model})}
     catch(e){const detail=String(e.message||"");if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
   }
   if (provider === "openai") {
     if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
     if (!process.env.OPENAI_API_KEY) return send(res,503,{error:"ChatGPT пока не подключён: добавь OPENAI_API_KEY в Railway → Variables."});
     try {
-      const text = await callOpenAI(model,prepared.messages,prepared.image,prepared.instructions);
+      const text = await callOpenAI(model,prepared.messages,prepared.image,instructions);
       return send(res,200,{text,provider:"openai",model});
     } catch (e) {
       return send(res,e.status === 429 ? 429 : e.status === 400 ? 400 : 502,{error:e.message || "Не удалось связаться с OpenAI."});
@@ -182,7 +199,7 @@ async function chat(req, res) {
   if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini пока не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
 
   try {
-    const text = await callGemini(model,prepared.messages,prepared.image,prepared.instructions);
+    const text = await callGemini(model,prepared.messages,prepared.image,instructions);
     return send(res,200,{text,provider:"gemini",model});
   } catch (e) {
     const status = e.status === 429 ? 429 : e.status === 400 ? 400 : 502;
@@ -229,12 +246,12 @@ const server = http.createServer(async (req,res) => {
     const session=crypto.createHash("sha256").update(body.initData).digest("hex");
     if(body.event==="panel_open"&&!analytics.panelSessions.has(session)){analytics.panelSessions.add(session);recordPanelOpen(user.id);if(analytics.panelSessions.size>50000)analytics.panelSessions.clear()}
     if(body.event==="panel_ping")analytics.onlineSessions.set(session,{userId:String(user.id),lastSeen:Date.now()});
-    return send(res,200,{ok:true,admin:String(user.username||"").toLowerCase()==="paxexe"});
+    return send(res,200,{ok:true,admin:isAdminUser(user)});
   }
   if (pathname === "/api/admin/stats") {
     if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
     const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));
-    if(!user||String(user.username||"").toLowerCase()!=="paxexe")return send(res,403,{error:"Доступ закрыт"});
+    if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
     const now=Date.now();for(const [key,value] of analytics.onlineSessions){if(now-value.lastSeen>90000)analytics.onlineSessions.delete(key)}
     const today=analytics.days.get(dayKey());
     const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setUTCDate(d.getUTCDate()-i);const key=d.toISOString().slice(0,10);const value=analytics.days.get(key);days.push({date:key,botStarts:value?.botStarts||0,botUsers:value?.botUsers.size||0,panelOpens:value?.panelOpens||0,panelUsers:value?.panelUsers.size||0,totalPeople:value?.allUsers.size||0})}
@@ -389,6 +406,10 @@ async function deleteTelegramMemory(chatId) {
 const BOT_SYSTEM_PROMPT = [
   "Ты VORTEX AI — дружелюбный, умный и естественный русскоязычный помощник в личном чате Telegram.",
   "Веди себя как живой полезный собеседник: отвечай на приветствия и короткие сообщения коротко, тепло и по-человечески.",
+  "Ты универсальный помощник: помогай с программированием, поиском и исправлением ошибок, проектами, анализом, математикой, учёбой, переводами, текстами, письмами, идеями, планированием и повседневными вопросами. Сам выбирай подходящий способ решения.",
+  "Старайся сразу выдавать готовый результат — код, исправление, текст, расчёт, план или пошаговое объяснение. Сначала изучай предоставленные данные и проверяй ошибки, прежде чем предлагать новые функции.",
+  "Отвечай по существу, без воды и пустых вступлений. Используй контекст диалога; уточняй только действительно необходимые детали.",
+  "Не утверждай, что выполнил внешнее действие, открыл сайт, запустил код или отправил сообщение, если у тебя нет соответствующего инструмента и подтверждённого результата.",
   "КРИТИЧЕСКИ ВАЖНО: никогда не выдавай программный код, JSON, команды терминала или технические дампы в ответ на обычное приветствие, small talk или бытовой вопрос.",
   "ПРАВИЛА БЕЗОПАСНОСТИ: не создавай порнографические или откровенно сексуальные игры/приложения и не участвуй в сексуализированных ролевых отыгрышах, фетиш-образах или эротических диалогах. Вежливо откажи и предложи безопасную альтернативу. Запрет не распространяется на обычную готику, аниме, кошачьих персонажей, цундере и несексуальный ролевой отыгрыш.",
   "ПРАВИЛА БЕЗОПАСНОСТИ ДЛЯ КОДА: не создавай игры, приложения, сайты, ботов, сценарии или другой код, предназначенные для порнографии, откровенного сексуального контента, сексуальных симуляторов или эротических игр. В таких запросах вежливо откажи и предложи безопасную неоткровенную альтернативу. Никогда не создавай сексуальный контент с несовершеннолетними или сексуальное насилие. Не блокируй обычные несексуальные игры, романтику без откровенных сцен, медицинское или образовательное обсуждение темы.",
