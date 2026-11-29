@@ -12,6 +12,7 @@ const server = read("server.js");
 const api = read("public/modules/api.js");
 const dom = read("public/modules/dom.js");
 const storage = read("public/modules/storage.js");
+const appearance = read("public/modules/features/appearance.js");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
@@ -39,6 +40,7 @@ assert(app.length > 30000, "VORTEX client unexpectedly small");
 assert(app.includes("./modules/dom.js") && dom.includes("createDOM"), "DOM module is not wired");
 assert(app.includes("./modules/storage.js") && storage.includes("createStorage"), "Storage module is not wired");
 assert(app.includes("./modules/api.js") && api.includes("requestJSON"), "API module is not wired");
+assert(app.includes("./modules/features/appearance.js") && appearance.includes("createAppearanceFeature"), "Appearance feature is not wired");
 
 console.log(JSON.stringify({
   ok: true,
