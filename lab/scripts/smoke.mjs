@@ -46,7 +46,11 @@ try {
 
   const home = await get("/");
   assert.equal(home.status, 200);
-  assert((await home.text()).includes("<title>VORTEX AI</title>"));
+  const homeHtml = await home.text();
+  assert(homeHtml.includes("<title>VORTEX AI</title>"));
+  assert(homeHtml.includes('class="view active" id="view-assistant"'));
+  assert(homeHtml.includes('data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span>'));
+  assert(!homeHtml.includes('<nav class="mobile-nav"'));
 
   const moduleAsset = await get("/modules/dom.js");
   assert.equal(moduleAsset.status, 200);
