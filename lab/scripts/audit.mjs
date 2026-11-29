@@ -33,11 +33,11 @@ assert(server.includes('pathname === "/health"'), "Railway /health endpoint is m
 assert(server.includes('process.env.ENABLE_TELEGRAM_BOT === "true"'), "Telegram bot must be opt-in in LAB");
 assert(server.includes('process.env.LAB_ALLOW_UNAUTHENTICATED_CHAT !== "true"'), "LAB chat auth guard is missing");
 assert(!server.includes("vortex-ai-production-202dd523.up.railway.app") && !server.includes("https://kqxwx.github.io"), "LAB server must not allow production origins");
-assert(html.includes('/styles.css?v=23'), "Expected current VORTEX stylesheet cache key");
-assert(html.includes('type="module" src="/app.js?v=30"'), "Expected modular VORTEX script entrypoint");
+assert(html.includes('/styles.css?v=24'), "Expected current VORTEX stylesheet cache key");
+assert(html.includes('type="module" src="/app.js?v=31"'), "Expected modular VORTEX script entrypoint");
 assert(html.includes('id="view-assistant" class="view active"') || html.includes('class="view active" id="view-assistant"'), "AI assistant must be the initial view");
 assert(html.includes('data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span>'), "Sidebar must lead with the AI assistant");
-assert(!html.includes('<span>Главная</span>') && !html.includes('<small>Обучение</small>'), "Legacy dashboard navigation must be removed");
+assert(!html.includes('<span>Главная</span>') && !html.includes('<small>Обучение</small>') && !html.includes('<nav class="mobile-nav"'), "Legacy dashboard navigation must be removed");
 assert(app.includes("начинай сразу с сути") && app.includes("обычно 1–4 предложения"), "Concise assistant instructions are missing");
 assert(css.includes(".view:not(#view-assistant)") && css.includes(".agent-mode-wrap{display:none!important}"), "Focused assistant layout rules are missing");
 assert(css.length > 10000 && app.length > 30000, "VORTEX client assets unexpectedly small");
