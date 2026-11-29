@@ -264,7 +264,19 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const hasSupabaseMemory = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const telegramHistories = new Map();
 const telegramModes = new Map();
+const telegramMemoryQueues = new Map();
+let telegramMemoryAvailable = !hasSupabaseMemory;
+let telegramMemoryLastError = "";
 
+function supabaseHeaders(extra = {}) {
+  const headers = { apikey: SUPABASE_SERVICE_ROLE_KEY, ...extra };
+  // New sb_secret_* keys are API keys, not JWTs. Do not send them as Bearer tokens.
+  // Legacy service_role keys are JWTs and remain valid in Authorization.
+  if (!SUPABASE_SERVICE_ROLE_KEY.startsWith("sb_secret_")) {
+    headers.Authorization = "Bearer " + SUPABASE_SERVICE_ROLE_KEY;
+  }
+  return headers;
+}
 function localMemorySnapshot() {
   return Object.fromEntries([...telegramHistories.entries()].map(([id, history]) => [id, history.slice(-50)]));
 }
@@ -283,69 +295,96 @@ function saveLocalTelegramMemory() {
     fs.renameSync(temp, telegramMemoryFile);
   } catch (error) { console.error("Telegram local memory save failed:", error.message); }
 }
+function queueTelegramMemoryWrite(chatId, operation) {
+  const key = String(chatId);
+  const previous = telegramMemoryQueues.get(key) || Promise.resolve();
+  const next = previous.catch(() => {}).then(operation);
+  telegramMemoryQueues.set(key, next);
+  return next.finally(() => { if (telegramMemoryQueues.get(key) === next) telegramMemoryQueues.delete(key); });
+}
+async function supabaseRequest(url, options = {}) {
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers: supabaseHeaders(options.headers || {}),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (response.ok) return response;
+      const detail = await response.text().catch(() => "");
+      let reason = "";
+      try { const parsed = JSON.parse(detail); reason = parsed.code || parsed.message || parsed.error || ""; } catch {}
+      const error = new Error("Supabase request failed with HTTP " + response.status + (reason ? " (" + String(reason).slice(0,180) + ")" : ""));
+      if (![429,500,502,503,504].includes(response.status)) throw error;
+      lastError = error;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 1 || !/timeout|fetch failed|ECONNRESET|429|500|502|503|504/i.test(String(error.message))) throw error;
+    }
+    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 500));
+  }
+  throw lastError || new Error("Supabase request failed");
+}
 async function loadTelegramMemory() {
   if (!hasSupabaseMemory) {
     console.warn("Persistent Telegram memory is not configured; using temporary local storage.");
     loadLocalTelegramMemory();
+    telegramMemoryAvailable = true;
     return;
   }
   try {
-    const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?select=chat_id,history", {
-      headers: {apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY}
-    });
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      let reason = "";
-      try { const parsed = JSON.parse(detail); reason = parsed.code || parsed.message || parsed.error || ""; } catch {}
-      throw new Error("Supabase read failed with HTTP " + response.status + (reason ? " (" + String(reason).slice(0,240) + ")" : ""));
-    }
+    const response = await supabaseRequest(SUPABASE_URL + "/rest/v1/telegram_memories?select=chat_id,history");
     const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("Supabase returned an unexpected memory payload");
     for (const row of rows) if (row && row.chat_id && Array.isArray(row.history)) telegramHistories.set(String(row.chat_id),row.history.slice(-50));
+    telegramMemoryAvailable = true;
+    telegramMemoryLastError = "";
     console.log("Persistent Telegram memory loaded from Supabase for " + telegramHistories.size + " chats");
   } catch (error) {
-    console.error("Supabase memory load failed:",error.message);
-    loadLocalTelegramMemory();
+    telegramMemoryAvailable = false;
+    telegramMemoryLastError = error.message;
+    console.error("CRITICAL: Supabase memory unavailable; no ephemeral fallback will be used:",error.message);
   }
 }
 async function saveTelegramMemory(chatId) {
   const key = String(chatId);
-  const history = telegramHistories.get(key) || [];
-  if (hasSupabaseMemory) {
+  if (!hasSupabaseMemory) { saveLocalTelegramMemory(); return true; }
+  return queueTelegramMemoryWrite(key, async () => {
+    const history = telegramHistories.get(key) || [];
     try {
-      const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?on_conflict=chat_id", {
+      await supabaseRequest(SUPABASE_URL + "/rest/v1/telegram_memories?on_conflict=chat_id", {
         method:"POST",
-        headers:{
-          apikey:SUPABASE_SERVICE_ROLE_KEY,
-          Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY,
-          "Content-Type":"application/json",
-          Prefer:"resolution=merge-duplicates,return=minimal"
-        },
+        headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
         body:JSON.stringify({chat_id:key,history:history.slice(-50),updated_at:new Date().toISOString()})
       });
-      if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        let reason = "";
-        try { const parsed = JSON.parse(detail); reason = parsed.code || parsed.message || parsed.error || ""; } catch {}
-        throw new Error("Supabase write failed with HTTP " + response.status + (reason ? " (" + String(reason).slice(0,240) + ")" : ""));
-      }
-      return;
-    } catch (error) { console.error("Supabase memory save failed:",error.message); }
-  }
-  saveLocalTelegramMemory();
+      telegramMemoryAvailable = true;
+      telegramMemoryLastError = "";
+      return true;
+    } catch (error) {
+      telegramMemoryAvailable = false;
+      telegramMemoryLastError = error.message;
+      console.error("Supabase memory save failed (not stored locally):",error.message);
+      return false;
+    }
+  });
 }
 async function deleteTelegramMemory(chatId) {
   const key = String(chatId);
-  if (hasSupabaseMemory) {
+  if (!hasSupabaseMemory) { saveLocalTelegramMemory(); return true; }
+  return queueTelegramMemoryWrite(key, async () => {
     try {
-      const response = await fetch(SUPABASE_URL + "/rest/v1/telegram_memories?chat_id=eq." + encodeURIComponent(key), {
-        method:"DELETE",
-        headers:{apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:"Bearer " + SUPABASE_SERVICE_ROLE_KEY}
-      });
-      if (!response.ok) throw new Error("Supabase delete failed with HTTP " + response.status);
-      return;
-    } catch (error) { console.error("Supabase memory delete failed:",error.message); }
-  }
-  saveLocalTelegramMemory();
+      await supabaseRequest(SUPABASE_URL + "/rest/v1/telegram_memories?chat_id=eq." + encodeURIComponent(key), {method:"DELETE"});
+      telegramMemoryAvailable = true;
+      telegramMemoryLastError = "";
+      return true;
+    } catch (error) {
+      telegramMemoryAvailable = false;
+      telegramMemoryLastError = error.message;
+      console.error("Supabase memory delete failed:",error.message);
+      return false;
+    }
+  });
 }
 const BOT_SYSTEM_PROMPT = [
   "Ты VORTEX AI — дружелюбный, умный и естественный русскоязычный помощник в личном чате Telegram.",
@@ -418,8 +457,8 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
     const answer = await callGemini(model,messages,null);
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
-    await saveTelegramMemory(key);
-    await telegramSend(chatId,answer);
+    const memorySaved = await saveTelegramMemory(key);
+    await telegramSend(chatId,answer + (memorySaved ? "" : "\n\n⚠️ Не удалось сохранить историю в облаке. Контекст может не восстановиться после перезапуска."));
   } catch (error) {
     console.error("Telegram AI reply failed:",error.message);
     await telegramSend(chatId,"Сейчас не получилось получить ответ от AI. Попробуй ещё раз через минуту.");
