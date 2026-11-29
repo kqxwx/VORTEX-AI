@@ -16,7 +16,7 @@ function isAllowedOrigin(req){
  if(!origin)return true;
  const host=String(req.headers["x-forwarded-host"]||req.headers.host||"").split(",")[0].trim();
  try{if(host&&new URL(origin).host===host)return true}catch{}
- return new Set(["https://kqxwx.github.io"]).has(origin);
+ return false;
 }
 function dayKey(){return new Date().toISOString().slice(0,10)}
 function dayStats(){const key=dayKey();if(!analytics.days.has(key))analytics.days.set(key,{botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set()});return analytics.days.get(key)}
