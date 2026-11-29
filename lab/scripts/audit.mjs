@@ -15,14 +15,13 @@ const storage = read("public/modules/storage.js");
 const appearance = read("public/modules/features/appearance.js");
 const planner = read("public/modules/features/planner.js");
 const projects = read("public/modules/features/projects.js");
+const translation = read("public/modules/features/translation.js");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
-
 const views = new Set([...html.matchAll(/\bid=["']view-([^"']+)["']/g)].map((match) => match[1]));
 const targets = new Set([...html.matchAll(/data-view=["']([^"']+)["']/g)].map((match) => match[1]));
 for (const target of targets) assert(views.has(target), "data-view=" + target + " has no matching view");
-
 const listeners = [...app.matchAll(/\bon\(\s*['"]#([^'"]+)['"]/g)].map((match) => match[1]);
 for (const id of listeners) assert(ids.includes(id), "Event listener references missing #" + id);
 
@@ -30,21 +29,20 @@ for (const endpoint of ["/api/chat", "/api/health", "/api/analytics/open", "/api
   assert(api.includes(endpoint), "Client API module no longer declares " + endpoint);
   assert(server.includes(endpoint), "LAB server is missing " + endpoint);
 }
-
 assert(server.includes('pathname === "/health"'), "Railway /health endpoint is missing");
 assert(server.includes('process.env.ENABLE_TELEGRAM_BOT === "true"'), "Telegram bot must be opt-in in LAB");
 assert(server.includes('process.env.LAB_ALLOW_UNAUTHENTICATED_CHAT !== "true"'), "LAB chat auth guard is missing");
 assert(!server.includes("vortex-ai-production-202dd523.up.railway.app") && !server.includes("https://kqxwx.github.io"), "LAB server must not allow production origins");
 assert(html.includes('/styles.css?v=23'), "Expected current VORTEX stylesheet cache key");
-assert(html.includes('type="module" src="/app.js?v=28"'), "Expected modular VORTEX script entrypoint");
-assert(css.length > 10000, "VORTEX stylesheet unexpectedly small");
-assert(app.length > 30000, "VORTEX client unexpectedly small");
+assert(html.includes('type="module" src="/app.js?v=29"'), "Expected modular VORTEX script entrypoint");
+assert(css.length > 10000 && app.length > 30000, "VORTEX client assets unexpectedly small");
 assert(app.includes("./modules/dom.js") && dom.includes("createDOM"), "DOM module is not wired");
 assert(app.includes("./modules/storage.js") && storage.includes("createStorage"), "Storage module is not wired");
 assert(app.includes("./modules/api.js") && api.includes("requestJSON"), "API module is not wired");
 assert(app.includes("./modules/features/appearance.js") && appearance.includes("createAppearanceFeature"), "Appearance feature is not wired");
 assert(app.includes("./modules/features/planner.js") && planner.includes("createPlannerFeature"), "Planner feature is not wired");
 assert(app.includes("./modules/features/projects.js") && projects.includes("createProjectsFeature"), "Projects feature is not wired");
+assert(app.includes("./modules/features/translation.js") && translation.includes("createTranslationFeature"), "Translation feature is not wired");
 
 console.log(JSON.stringify({
   ok: true,
@@ -52,7 +50,7 @@ console.log(JSON.stringify({
   views: [...views],
   eventBindings: listeners.length,
   apiEndpoints: ["/api/chat", "/api/health", "/api/analytics/open", "/api/admin/stats"],
-  modularFiles: 6,
+  modularFiles: 7,
   cssBytes: css.length,
   appBytes: app.length
 }, null, 2));
