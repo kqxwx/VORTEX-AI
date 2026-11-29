@@ -4,7 +4,7 @@
   "private": true,
   "description": "Isolated VORTEX AI rebuild laboratory",
   "scripts": {
-    "check": "node --check server.js && node --check public/app.js && node --check public/modules/dom.js && node --check public/modules/storage.js && node --check public/modules/api.js && node --check public/modules/features/appearance.js && node --check public/modules/features/planner.js && node --check public/modules/features/projects.js && node scripts/audit.mjs",
+    "check": "node --check server.js && node --check public/app.js && node --check public/modules/dom.js && node --check public/modules/storage.js && node --check public/modules/api.js && node --check public/modules/features/appearance.js && node --check public/modules/features/planner.js && node --check public/modules/features/projects.js && node --check public/modules/features/translation.js && node scripts/audit.mjs",
     "start": "node server.js",
     "prestart": "npm run check && npm run smoke",
     "smoke": "node scripts/smoke.mjs"
