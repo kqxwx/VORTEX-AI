@@ -11,12 +11,9 @@ const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profil
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
 const modelDefault='gemini:gemini-3.5-flash-lite';
-const { read, writconst appearanceFeature = createAppearanceFeature({ $, $$, read, write });
+const { read, write, getText, setText, remove } = createStorage((message) => toast(message));
+const appearanceFeature = createAppearanceFeature({ $, $$, read, write });
 const { appearance, buildSnowfall, applyAppearance, saveAppearance, syncAppearanceUI } = appearanceFeature;
-tent=String(appearance.snowSize)+'×';
-}
-buildSnowfall();
-applyAppearance();
 function toast(message){const el=$('#toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function safeDate(value){try{return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long'}).format(value)}catch{return ''}}
