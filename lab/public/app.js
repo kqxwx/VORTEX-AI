@@ -2,6 +2,8 @@ import { createDOM } from "./modules/dom.js";
 import { createStorage } from "./modules/storage.js";
 import { API } from "./modules/api.js";
 import { createAppearanceFeature } from "./modules/features/appearance.js";
+import { createPlannerFeature } from "./modules/features/planner.js";
+import { createProjectsFeature } from "./modules/features/projects.js";
 
 (() => {
 'use strict';
@@ -31,11 +33,8 @@ let agentMode=activeChat?.agentMode||'general';
 const agentModePrompts={programmer:'Ты специализированный AI-программист. Помогай проектировать архитектуру, писать и отлаживать код, объясняй решения. Уточняй стек и ограничения, если они неизвестны.',analyst:'Ты аналитик. Разбирай данные, аргументы и ситуации структурно, отделяй факты от предположений, показывай выводы и ограничения.',translator:'Ты профессиональный переводчик. Сохраняй смысл, тон, терминологию и форматирование. Если язык назначения не указан, уточни его или определи по контексту.',writer:'Ты профессиональный автор и редактор. Создавай ясные, выразительные тексты под аудиторию и задачу. Предлагай готовый вариант, а не только советы.',tutor:'Ты персональный репетитор. Объясняй пошагово, подстраивай сложность, задавай вопросы для проверки понимания и не стыди за ошибки.',researcher:'Ты исследователь. Формулируй гипотезы, сравнивай подходы, явно отмечай неопределённость и не выдумывай источники.'};
 let attachedFile=null;
 let isSending=false;
-let tasks=read(KEYS.tasks,[]);
-if(!Array.isArray(tasks))tasks=[];
-tasks=tasks.map((task,index)=>({...task,id:task.id||('legacy-task-'+index)}));
-let projects=read(KEYS.projects,[]);
-if(!Array.isArray(projects))projects=[];
+const plannerFeature = createPlannerFeature({ $, on, read, write, toast });
+const projectsFeature = createProjectsFeature({ $, on, read, write, toast });
 const savedDashboard=read(KEYS.layout,cardDefaults);
 let dashboard=Array.isArray(savedDashboard)?savedDashboard.filter(x=>x&&typeof x.id==='string'):cardDefaults.map(x=>({...x}));
 dashboard=cardDefaults.map(item=>({...item,...(dashboard.find(x=>x.id===item.id)||{})}));
@@ -321,22 +320,6 @@ async function loadAdminStats(){
 }
 on('#adminRefresh','click',loadAdminStats);
 setInterval(()=>{if($('#view-admin')?.classList.contains('active'))loadAdminStats()},30000);
-function readTasks(){tasks=read(KEYS.tasks,[]);if(!Array.isArray(tasks))tasks=[]}
-function saveTasks(){write(KEYS.tasks,tasks);renderTasks()}
-function renderTasks(){
- const list=$('#taskList');list.replaceChildren();const done=tasks.filter(t=>t.done).length;$('#taskCount').textContent=tasks.length+' задач';$('#miniTaskSummary').textContent=tasks.length?done+' из '+tasks.length+' выполнено · '+(tasks.length-done)+' осталось':'Пока нет задач. Добавь первую.';
- if(!tasks.length){const p=document.createElement('p');p.className='empty-state';p.textContent='Пока задач нет. Добавь первую.';list.append(p);return}
- tasks.forEach(item=>{const row=document.createElement('label');row.className='task-item'+(item.done?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.addEventListener('change',()=>{item.done=check.checked;saveTasks()});const text=document.createElement('span');text.textContent=item.text;const del=document.createElement('button');del.type='button';del.className='task-delete';del.textContent='×';del.setAttribute('aria-label','Удалить задачу');del.addEventListener('click',e=>{e.preventDefault();tasks=tasks.filter(t=>t.id!==item.id);saveTasks()});row.append(check,text,del);list.append(row)});
-}
-on('#taskForm','submit',e=>{e.preventDefault();const input=$('#taskInput');const text=input.value.trim();if(!text)return;tasks.unshift({id:'t'+Date.now()+Math.random().toString(36).slice(2,5),text:text,done:false});input.value='';saveTasks()});
-renderTasks();
-let timerSeconds=1500,timerId=null;
-function updateTimer(){const m=String(Math.floor(timerSeconds/60)).padStart(2,'0'),s=String(timerSeconds%60).padStart(2,'0');$('#timerText').textContent=m+':'+s;$('#timerStatus').textContent=timerId?'Фокус-сессия идёт. Ты справишься.':'Один спокойный шаг за раз.'}
-on('#timerToggle','click',()=>{if(timerId){clearInterval(timerId);timerId=null;$('#timerToggle').textContent='Продолжить'}else{if(timerSeconds<=0)timerSeconds=1500;timerId=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){clearInterval(timerId);timerId=null;$('#timerToggle').textContent='Начать заново';toast('Фокус-сессия завершена!')}},1000);$('#timerToggle').textContent='Пауза'}updateTimer()});
-on('#timerReset','click',()=>{if(timerId)clearInterval(timerId);timerId=null;timerSeconds=1500;$('#timerToggle').textContent='Начать';updateTimer()});
-const ideas=['Запиши идею, которую давно откладывал.','Посмотри на привычную задачу под новым углом.','Выдели 10 минут на то, что давно хотел изучить.','Преврати одну мысль в конкретный следующий шаг.','Сделай паузу и выбери одну главную цель на сегодня.','Начни с маленького действия — не жди идеального момента.'];
-on('#newIdeaButton','click',()=>{$('#ideaText').textContent=ideas[Math.floor(Math.random()*ideas.length)]});
-on('#resetMindButton','click',()=>toast('Сделай глубокий вдох. Ты можешь продолжить в своём темпе.'));
 async function translateText(){
  const source=$('#translateInput').value.trim();if(!source){toast('Введи текст для перевода');return}
  const button=$('#translateButton');button.disabled=true;button.textContent='Перевожу…';$('#translationOutput').textContent='Выполняется перевод…';
@@ -344,14 +327,6 @@ async function translateText(){
 }
 on('#translateButton','click',translateText);
 on('#copyTranslation','click',()=>copyText($('#translationOutput').textContent));
-function renderProjects(){
- const root=$('#projectsGrid');root.replaceChildren();$('#homeProjectList').replaceChildren();
- if(!projects.length){const p=document.createElement('p');p.textContent='Создай отдельное пространство для своей идеи.';$('#homeProjectList').append(p);const empty=document.createElement('p');empty.className='empty-state';empty.textContent='Пока проектов нет. Создай первый.';root.append(empty);return}
- projects.forEach(project=>{const card=document.createElement('article');card.className='project-card';const h=document.createElement('h3');h.textContent=project.name;const p=document.createElement('p');p.textContent=project.description||'Личное рабочее пространство';const del=document.createElement('button');del.className='danger-button';del.type='button';del.textContent='Удалить';del.addEventListener('click',()=>{if(!confirm('Удалить проект «'+project.name+'»?'))return;projects=projects.filter(x=>x.id!==project.id);write(KEYS.projects,projects);renderProjects()});card.append(h,p,del);root.append(card)});
- const first=document.createElement('p');first.textContent=projects.length+' '+(projects.length===1?'проект':projects.length<5?'проекта':'проектов')+' в твоём пространстве.';$('#homeProjectList').append(first);
-}
-on('#createProjectButton','click',()=>{const name=prompt('Название проекта');if(!name?.trim())return;projects.unshift({id:'p'+Date.now(),name:name.trim().slice(0,50),description:'Личное рабочее пространство'});write(KEYS.projects,projects);renderProjects();toast('Проект создан')});
-renderProjects();
 function applyDashboard(){
  const grid=$('#toolGrid');dashboard.forEach(item=>{const el=$('[data-dashboard-card="'+item.id+'"]');if(el)el.hidden=!!item.hidden});
  const hero=$('[data-dashboard-card="hero"]');const bottom=$('.dashboard-bottom');const ordered=dashboard.map(x=>x.id);
@@ -389,8 +364,8 @@ function renderPersonalProfile(){
  $('#profilePlatform').textContent=tg?'Telegram Mini App':'Локальный предпросмотр';
  $('#profileUsername').textContent=tgUser?.username?'@'+tgUser.username:'Не указан';
  $('#profileChatStat').textContent=String(conversations.length);
- $('#profileTaskStat').textContent=String(tasks.length);
- $('#profileProjectStat').textContent=String(projects.length);
+ $('#profileTaskStat').textContent=String(plannerFeature.state.tasks.length);
+ $('#profileProjectStat').textContent=String(projectsFeature.state.projects.length);
 }
 on('#savePersonalProfile','click',()=>{
  const name=$('#profileNameEdit').value.trim().slice(0,24)||'Пользователь VORTEX';
@@ -404,12 +379,12 @@ on('#copyPersonalProfile','click',async()=>{
 });
 
 function exportSettings(){
- const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:tasks,projects:projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
+ const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:plannerFeature.state.tasks,projects:projectsFeature.state.projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vortex-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 on('#exportSettings','click',()=>{exportSettings();toast('Экспорт настроек подготовлен')});
 on('#importSettings','click',()=>$('#importSettingsFile').click());
-on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
+on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))plannerFeature.setTasks(data.tasks.slice(0,500));if(Array.isArray(data.projects))projectsFeature.setProjects(data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
 on('#clearChatHistory','click',()=>{if(!confirm('Удалить все сохранённые диалоги на этом устройстве?'))return;conversations=[];activeId=null;activeChat=null;chatHistory=[];remove(KEYS.history);remove('vortex-chat');clearCloudChats();renderHistory();renderChat();toast('История очищена')});
 on('#resetAllSettings','click',()=>{if(!confirm('Сбросить профиль, настройки и локальные данные VORTEX?'))return;Object.values(KEYS).forEach(remove);remove('vortex-chat');remove('vortex-theme');remove('vortex-dashboard');clearCloudChats().finally(()=>location.reload())});
 renderHistory();renderChat();updateChatMode();
