@@ -432,7 +432,7 @@ const legalDocuments={
 const legalDialog=$('#legalDialog');
 const legalTitle=$('#legalTitle');
 const legalBody=$('#legalBody');
-$('[data-legal]').forEach(button=>on(button,'click',()=>{
+$('[data-legal]').forEach(button=>button.addEventListener('click',()=>{
  const doc=legalDocuments[button.dataset.legal];if(!doc||!legalDialog||!legalBody)return;
  legalTitle.textContent=doc.title;legalBody.innerHTML=doc.html;
  if(typeof legalDialog.showModal==='function')legalDialog.showModal();
