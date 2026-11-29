@@ -18,11 +18,11 @@
   <div class="snowfall" id="snowfall" aria-hidden="true"></div>
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-view="home"><span class="brand-mark"><i></i><i></i><i></i></span><span>VORTEX<span class="brand-ai">AI</span></span></a>
+      <a class="brand" href="#" data-view="assistant"><span class="brand-mark"><i></i><i></i><i></i></span><span>VORTEX<span class="brand-ai">AI</span></span></a>
       <button class="new-chat-button" id="newChatButton"><span>＋</span> Новый диалог</button>
-      <div class="side-caption">НАВИГАЦИЯ</div>
+      <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Основная навигация">
-        <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+        <button class="nav-link active" data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span></button>
         <button class="nav-link admin-link" id="adminNavItem" data-view="admin" hidden><span class="nav-icon">▥</span><span>Администрирование</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
@@ -38,15 +38,15 @@
     <main class="main-content">
       <header class="topbar">
         <button class="icon-button mobile-menu-button" id="mobileMenuButton" aria-label="Открыть боковое меню и историю" title="Открыть меню, историю и профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <a class="topbar-brand" href="#" data-view="home" aria-label="VORTEX AI — на главную"><span class="topbar-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="topbar-brand-copy"><strong>VORTEX</strong><b>AI</b><small>PERSONAL AI SPACE</small></span></a>
-        <div class="breadcrumbs"><strong id="crumbCurrent">Моё пространство</strong></div>
+        <a class="topbar-brand" href="#" data-view="assistant" aria-label="VORTEX AI — на главную"><span class="topbar-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="topbar-brand-copy"><strong>VORTEX</strong><b>AI</b><small>PERSONAL AI SPACE</small></span></a>
+        <div class="breadcrumbs"><strong id="crumbCurrent">AI-ассистент</strong></div>
         <div class="topbar-actions">
           <button class="topbar-action" data-view="settings"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span class="topbar-action-label">Настройки</span></button>
           <button class="topbar-profile" data-view="profile"><span class="avatar" id="topProfileAvatar">V</span><span>Профиль</span></button>
         </div>
       </header>
 
-      <section class="view active" id="view-home">
+      <section class="view" id="view-home">
         <div class="welcome-header">
           <div><span class="eyebrow">ТВОЙ ЛИЧНЫЙ AI HUB</span><h1>Моё <span class="gradient-text">пространство</span></h1><p id="welcomeSubtitle">Всё важное — в одном месте. С чего начнём?</p></div>
           <div class="welcome-date"><span>СЕГОДНЯ</span><b id="todayLabel">—</b></div>
@@ -71,8 +71,8 @@
         </div>
       </section>
 
-      <section class="view" id="view-assistant">
-        <div class="page-heading"><div><span class="eyebrow">VORTEX CORE</span><h1>AI-<span class="gradient-text">ассистент</span></h1><p>Обсуждай идеи, решай задачи и работай с файлами.</p></div></div>
+      <section class="view active" id="view-assistant">
+        <div class="page-heading"><div><span class="eyebrow">VORTEX CORE</span><h1>AI-<span class="gradient-text">ассистент</span></h1><p>Точные ответы, помощь с кодом и файлами — без лишних слов.</p></div></div>
         <div class="chat-shell">
           <div class="chat-toolbar">
             <div class="ai-identity"><span class="ai-status-orb">✳</span><span><b id="chatModeTitle">VORTEX CORE</b><small id="aiConnectionState">Проверяем доступность моделей…</small></span></div>
@@ -203,8 +203,8 @@
       <footer class="app-footer"><span>VORTEX AI</span><span>Твоё пространство. Твои правила.</span></footer>
     </main>
   </div>
-  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
+  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=29"></script>
+  <script type="module" src="/app.js?v=30"></script>
 </body>
 </html>
