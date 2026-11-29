@@ -1,12 +1,11 @@
 {
   "name": "vortex-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Isolated VORTEX AI experimental playground",
+  "description": "Isolated VORTEX AI rebuild laboratory",
   "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.21.2"
+    "check": "node --check server.js && node --check public/app.js",
+    "start": "node server.js",
+    "prestart": "npm run check"
   }
 }
