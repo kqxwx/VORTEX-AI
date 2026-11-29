@@ -15,14 +15,14 @@ assert.equal(new Set(ids).size, ids.length, "HTML contains duplicate IDs");
 
 const views = new Set([...html.matchAll(/\bid=["']view-([^"']+)["']/g)].map((match) => match[1]));
 const targets = new Set([...html.matchAll(/data-view=["']([^"']+)["']/g)].map((match) => match[1]));
-for (const target of targets) assert(views.has(target), \`data-view="\${target}" has no matching view\`);
+for (const target of targets) assert(views.has(target), "data-view=" + target + " has no matching view");
 
 const listeners = [...app.matchAll(/\bon\(\s*['"]#([^'"]+)['"]/g)].map((match) => match[1]);
-for (const id of listeners) assert(ids.includes(id), \`Event listener references missing #\${id}\`);
+for (const id of listeners) assert(ids.includes(id), "Event listener references missing #" + id);
 
 for (const endpoint of ["/api/chat", "/api/health", "/api/analytics/open", "/api/admin/stats"]) {
-  assert(app.includes(endpoint), \`Client no longer declares \${endpoint}\`);
-  assert(server.includes(endpoint), \`LAB server is missing \${endpoint}\`);
+  assert(app.includes(endpoint), "Client no longer declares " + endpoint);
+  assert(server.includes(endpoint), "LAB server is missing " + endpoint);
 }
 
 assert(server.includes('pathname === "/health"'), "Railway /health endpoint is missing");
