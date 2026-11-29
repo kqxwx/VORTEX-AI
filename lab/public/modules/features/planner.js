@@ -1,7 +1,7 @@
 export function createPlannerFeature({ $, on, read, write, toast }) {
   const state = { tasks: read("vortex-tasks", []) };
   if (!Array.isArray(state.tasks)) state.tasks = [];
-  state.tasks = state.tasks.map((task, index) => ({ ...task, id: task.id || "legacy-task-" + index }));
+  state.tasks = state.tasks.filter((task) => task && typeof task === "object" && typeof task.text === "string").slice(0, 500).map((task, index) => ({ ...task, id: typeof task.id === "string" && task.id ? task.id : "legacy-task-" + index, text: task.text.slice(0, 160), done: !!task.done }));
 
   function renderTasks() {
     const list = $("#taskList");
@@ -57,7 +57,7 @@ export function createPlannerFeature({ $, on, read, write, toast }) {
 
   function setTasks(next) {
     state.tasks = Array.isArray(next)
-      ? next.slice(0, 500).map((task, index) => ({
+      ? next.filter((task) => task && typeof task === "object" && typeof task.text === "string").slice(0, 500).map((task, index) => ({
           ...task,
           id: typeof task.id === "string" && task.id ? task.id : "imported-task-" + index,
           text: String(task.text || "").slice(0, 160),
