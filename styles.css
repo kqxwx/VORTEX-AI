@@ -711,49 +711,44 @@ body.reduce-motion .snowflake{display:block!important;animation:none!important;t
 @media(max-width:600px){.app-footer{gap:12px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}.footer-legal{display:grid;grid-template-columns:1fr;gap:12px}.legal-dialog{max-height:88dvh;border-radius:17px}.legal-dialog-head{padding:18px 18px 14px}.legal-dialog-body{padding:16px 18px 22px}}
 
 
-/* Mobile dock — refined VORTEX icon system */
+/* Mobile navigation — match the desktop VORTEX sidebar */
 @media(max-width:760px){
   .mobile-nav{
     height:68px;left:12px;right:12px;bottom:max(9px,env(safe-area-inset-bottom));
     display:flex;align-items:center;justify-content:space-around;gap:5px;
-    padding:6px 8px;border:1px solid rgba(151,220,232,.2);border-radius:22px;
-    background:linear-gradient(145deg,rgba(13,31,43,.94),rgba(12,21,35,.96));
-    box-shadow:0 12px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(230,250,255,.07);
-    -webkit-backdrop-filter:blur(24px) saturate(1.35);backdrop-filter:blur(24px) saturate(1.35);
+    padding:6px 8px;border:1px solid var(--line);border-radius:19px;
+    background:rgba(17,19,29,.97);
+    box-shadow:0 12px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.035);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
   }
   .mobile-nav button{
-    position:relative;min-width:0;height:56px;flex:1;gap:3px;
+    position:relative;min-width:0;height:54px;flex:1;gap:4px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    border:0;border-radius:15px;background:transparent;color:#8da8b5;
-    transition:color .2s ease,transform .2s ease;
+    border:1px solid transparent;border-radius:13px;background:transparent;
+    color:#a995ed;transition:background .18s ease,color .18s ease,transform .18s ease;
     -webkit-tap-highlight-color:transparent;
   }
   .mobile-nav button svg{
-    box-sizing:content-box;width:22px;height:22px;padding:5px;
-    overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;
-    stroke-linecap:round;stroke-linejoin:round;
-    border:1px solid transparent;border-radius:12px;
-    transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+    width:21px;height:21px;overflow:visible;fill:none;stroke:currentColor;
+    stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+    transition:transform .18s ease,color .18s ease;
   }
   .mobile-nav button small{
     display:block;color:inherit;font-size:9px;font-weight:650;
-    line-height:1.1;letter-spacing:.18px;white-space:nowrap;
+    line-height:1.1;letter-spacing:.15px;white-space:nowrap;
   }
-  .mobile-nav button.active{color:#dffaff;background:transparent}
-  .mobile-nav button.active svg{
-    color:#b9f4f3;
-    background:linear-gradient(145deg,rgba(57,166,183,.27),rgba(106,122,218,.22));
-    border-color:rgba(139,226,235,.28);
-    box-shadow:0 4px 16px rgba(43,173,191,.16),inset 0 1px 0 rgba(255,255,255,.12);
-    transform:translateY(-1px);
+  .mobile-nav button.active{
+    color:#e4dcff;background:linear-gradient(145deg,#29243c,#211d31);
+    border-color:#a88cff2b;box-shadow:inset 0 1px 0 #ffffff0a,0 4px 16px #0002;
   }
-  .mobile-nav button.active small{color:#d9faff}
-  .mobile-nav button:active{transform:scale(.94)}
-  .mobile-nav button:focus-visible{outline:2px solid rgba(141,217,231,.75);outline-offset:1px}
+  .mobile-nav button.active svg{color:#c2adff;transform:translateY(-1px)}
+  .mobile-nav button.active small{color:#e4dcff}
+  .mobile-nav button:active{transform:scale(.95)}
+  .mobile-nav button:focus-visible{outline:2px solid #a88cff;outline-offset:2px}
 }
 @media(max-width:390px){
   .mobile-nav{left:9px;right:9px;gap:2px;padding:5px 6px}
-  .mobile-nav button svg{width:21px;height:21px;padding:4px}
+  .mobile-nav button svg{width:20px;height:20px}
   .mobile-nav button small{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){
