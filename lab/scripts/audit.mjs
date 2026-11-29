@@ -44,8 +44,8 @@ assert(css.length > 10000 && app.length > 30000, "VORTEX client assets unexpecte
 assert(html.includes('data-legal="faq"') && html.includes('data-legal="terms"') && html.includes('data-legal="privacy"'), "Footer legal links are missing");
 assert(html.includes('id="legalDialog"') && html.includes('id="legalBody"'), "Legal dialog container is missing");
 assert(app.includes("legalDocuments") && app.includes("Политика конфиденциальности") && app.includes("Пользовательское соглашение"), "Legal document content is missing");
-assert(app.includes("$(`[data-legal]`)")===false && app.includes("$([data-legal])")===false, "Invalid selector guard");
-assert(app.includes("$(`[data-legal]`)")===false && app.includes("$\u0027[data-legal]\u0027).forEach(button=>button.addEventListener"), "Legal buttons must bind directly to each button element");
+assert(app.includes("$$('[data-legal]').forEach(button=>button.addEventListener"), "Legal buttons must bind to all three footer buttons");
+assert(!app.includes("$('[data-legal]').forEach"), "A single-element query must not be used for the footer button list");
 assert(css.includes(".footer-legal") && css.includes(".legal-dialog"), "Legal footer styles are missing");
 assert(app.includes("./modules/dom.js") && dom.includes("createDOM"), "DOM module is not wired");
 assert(app.includes("./modules/storage.js") && storage.includes("createStorage"), "Storage module is not wired");
