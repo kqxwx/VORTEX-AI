@@ -221,8 +221,8 @@ async function loadCloudChats(){
   const merged=new Map(conversations.map(chat=>[chat.id,chat]));
   for(const cloudChat of restored){if(!cloudChat||typeof cloudChat.id!=='string'||!Array.isArray(cloudChat.messages))continue;const local=merged.get(cloudChat.id);if(!local||(cloudChat.updatedAt||0)>(local.updatedAt||0))merged.set(cloudChat.id,cloudChat)}
   conversations=[...merged.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,100);
-  if(activeId){activeChat=conversations.find(chat=>chat.id===activeId)||null;if(activeChat){chatHistory=activeChat.messages;secretaryMode=!!activeChat.secretary}}
-  else{activeId=conversations[0]?.id||null;activeChat=conversations[0]||null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary}
+  if(activeId){activeChat=conversations.find(chat=>chat.id===activeId)||null;if(activeChat){chatHistory=activeChat.messages;secretaryMode=!!activeChat.secretary;agentMode=activeChat.agentMode||'general'}}
+  else{activeId=conversations[0]?.id||null;activeChat=conversations[0]||null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;agentMode=activeChat?.agentMode||'general'}
   write(KEYS.history,conversations);updateChatMode();renderHistory();renderChat();
  }catch(error){console.warn('[VORTEX] Cloud history load failed:',error.message)}
 }
