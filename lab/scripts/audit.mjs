@@ -17,7 +17,7 @@ const views = new Set([...html.matchAll(/\\bid=["']view-([^"']+)["']/g)].map((ma
 const targets = new Set([...html.matchAll(/data-view=["']([^"']+)["']/g)].map((match) => match[1]));
 for (const target of targets) assert(views.has(target), `data-view="${target}" has no matching view`);
 
-const listeners = [...app.matchAll(/\\bon\\(\\s*['"]#([^'"]+)['"]/g)].map((match) => match[1]);
+const listeners = [...app.matchAll(/\bon\(\s*['"]#([^'"]+)['"]/g)].map((match) => match[1]);
 for (const id of listeners) assert(ids.includes(id), `Event listener references missing #${id}`);
 
 for (const endpoint of ["/api/chat", "/api/health", "/api/analytics/open", "/api/admin/stats"]) {
