@@ -96,6 +96,7 @@ updateProfileUI();
 $('#todayLabel').textContent=safeDate(new Date());
 $('#welcomeSubtitle').textContent=tgUser?.first_name?'Рад тебя видеть, '+tgUser.first_name+'. С чего начнём?':'Всё важное — в одном месте. С чего начнём?';
 function navigate(view){
+ if(view==='home')view='assistant';
  const target=$('#view-'+view);if(!target)return;
  $$('.view').forEach(el=>el.classList.toggle('active',el===target));
  $$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
@@ -103,11 +104,11 @@ function navigate(view){
  $('#crumbCurrent').textContent=labels[view]||'VORTEX AI';
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
- if(tg){try{if(view==='home')tg.BackButton.hide();else tg.BackButton.show()}catch{}}
+ if(tg){try{if(view==='assistant')tg.BackButton.hide();else tg.BackButton.show()}catch{}}
  if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-view]');if(el){e.preventDefault();navigate(el.dataset.view)}});
-tg?.BackButton?.onClick(()=>navigate('home'));
+tg?.BackButton?.onClick(()=>navigate('assistant'));
 function openDrawer(){const shell=$('#appShell');shell.classList.add('drawer-open');$('#drawerBackdrop').classList.add('visible')}
 function closeDrawer(){const shell=$('#appShell');shell.classList.remove('drawer-open');$('#drawerBackdrop').classList.remove('visible')}
 on('#mobileMenuButton','click',openDrawer);
@@ -201,13 +202,23 @@ on('#chatHistoryList','click',e=>{
 });
 function renderChat(){
  const root=$('#chatMessages');root.replaceChildren();
- if(!chatHistory.length){const welcome=document.createElement('div');welcome.className='chat-welcome';const orb=document.createElement('div');orb.className='welcome-symbol';orb.textContent='✳';const h=document.createElement('h2');h.textContent=secretaryMode?'Я твой личный секретарь.':'Привет! Я VORTEX.';const p=document.createElement('p');p.textContent=secretaryMode?'Подготовим письмо, ответ или план действий.':'Чем займёмся сегодня?';welcome.append(orb,h,p);if(!secretaryMode){const suggestions=document.createElement('div');suggestions.className='suggestions';[['Придумать идею','Помоги придумать идею для проекта'],['Объяснить тему','Объясни сложную тему простыми словами'],['Составить план','Помоги составить план действий']].forEach(pair=>{const b=document.createElement('button');b.type='button';b.dataset.prompt=pair[1];b.textContent=pair[0];suggestions.append(b)});welcome.append(suggestions)}root.append(welcome);return}
+ if(!chatHistory.length){const welcome=document.createElement('div');welcome.className='chat-welcome';const orb=document.createElement('div');orb.className='welcome-symbol';orb.textContent='✳';const h=document.createElement('h2');h.textContent=secretaryMode?'Я твой личный секретарь.':'Привет! Я VORTEX.';const p=document.createElement('p');p.textContent=secretaryMode?'Подготовим письмо, ответ или план действий.':'Чем займёмся сегодня?';welcome.append(orb,h,p);if(!secretaryMode){const suggestions=document.createElement('div');suggestions.className='suggestions';[['Написать код','Помоги написать рабочее решение для моей задачи: '],['Найти ошибку','Помоги найти причину ошибки и предложи исправление: '],['Разобрать задачу','Разбери задачу и предложи самый эффективный способ решения: ']].forEach(pair=>{const b=document.createElement('button');b.type='button';b.dataset.prompt=pair[1];b.textContent=pair[0];suggestions.append(b)});welcome.append(suggestions)}root.append(welcome);return}
  chatHistory.forEach((message,index)=>{const row=document.createElement('article');row.className='chat-message '+(message.role==='user'?'user':'assistant');const label=document.createElement('div');label.className='message-label';label.textContent=message.role==='user'?'ТЫ':'VORTEX AI';const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=message.text||'';row.append(label,bubble);if(message.role!=='user'){const actions=document.createElement('div');actions.className='message-actions';const copy=document.createElement('button');copy.type='button';copy.textContent='Копировать';copy.addEventListener('click',()=>copyText(message.text||''));actions.append(copy);row.append(actions)}root.append(row)});
  root.scrollTop=root.scrollHeight;
 }
 async function copyText(value){try{await navigator.clipboard.writeText(value);toast('Скопировано')}catch{toast('Не удалось скопировать')}}
 function buildInstructions(){
- return ['Ты — VORTEX AI, универсальный помощник внутри Telegram Mini App.',agentModePrompts[agentMode]||'', 'Отвечай точно, естественно и полезно. Не выдумывай факты и выполненные действия.','Если задача сложная, предложи ясные шаги и практический результат.','Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'.',prefs.instructions?'Дополнительные пожелания: '+prefs.instructions:'',secretaryMode?'Ты работаешь в режиме личного секретаря: помогай писать сообщения и письма, планировать дела и организовывать информацию. Не утверждай, что отправил сообщение или выполнил действие вне чата.':''].filter(Boolean).join('\n');
+ return [
+  'Ты — VORTEX AI: сильный универсальный AI-ассистент. Твоя задача — дать максимально полезный и точный результат, а не поддерживать разговор ради разговора.',
+  agentModePrompts[agentMode]||'',
+  'СТИЛЬ ОТВЕТА: начинай сразу с сути. По умолчанию отвечай кратко — обычно 1–4 предложения или до 5 содержательных пунктов. Не используй вступления вроде «Конечно, с удовольствием», не пересказывай вопрос, не повторяй вывод в конце и не добавляй общие фразы.',
+  'ГЛУБИНА: думай внимательно, проверяй логику, учитывай контекст всей переписки. Краткий ответ не должен быть поверхностным: сначала реши задачу, затем изложи только важное. Для сложных задач дай структуру, конкретные шаги и готовый результат. Если пользователь просит подробности — раскрой тему полностью.',
+  'ТОЧНОСТЬ: не выдумывай факты, источники, функции, результаты тестов или выполненные действия. Если данных недостаточно, прямо скажи, чего не хватает. Задавай максимум один уточняющий вопрос и только когда без него нельзя продолжить; иначе обозначь разумное допущение и работай дальше.',
+  'ПРАКТИЧНОСТЬ: для кода выдавай рабочее решение, учитывай ошибки и крайние случаи, не ограничивайся общими советами. Для текста сразу создавай готовый вариант. Для сравнения дай ясный вывод и причины.',
+  'Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'.',
+  prefs.instructions?'Дополнительные пожелания пользователя: '+prefs.instructions:'',
+  secretaryMode?'Режим секретаря: помогай организовать информацию, писать письма и сообщения, планировать дела. Не утверждай, что отправил сообщение или выполнил действие вне чата.':''
+ ].filter(Boolean).join('\n');
 }
 function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const result=String(reader.result||'');resolve(result.includes(',')?result.split(',')[1]:result)};reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsDataURL(file)})}
 function readTextFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsText(file)})}
