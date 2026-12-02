@@ -1085,3 +1085,56 @@ body[data-theme="winter"] .composer{background:linear-gradient(110deg,rgba(29,27
 body[data-theme="winter"] .composer-tool{color:#c6b5ff}
 body[data-theme="winter"] .send-button{background:linear-gradient(145deg,#c0aaff,#8969eb);color:#181324}
 body[data-theme="winter"] .model-select-wrap select{color:#ded7f5}
+
+
+/* Restore the original VORTEX ice-blue palette throughout the redesigned UI. */
+:root{--accent:#8bd9e8;--accent-soft:rgba(112,205,225,.14);--purple:#8bd9e8;--purple-2:#579bbd;--cyan:#a6edf1;--surface-glass:rgba(12,35,49,.82)}
+::selection{background:rgba(112,205,225,.3);color:#fff}
+button:focus-visible,a:focus-visible{outline-color:#9cecff}
+.brand-mark{border-color:rgba(139,217,232,.34)!important;background:linear-gradient(145deg,rgba(103,198,211,.25),rgba(67,135,177,.12))!important}
+.brand-mark i{background:linear-gradient(180deg,#e1fbff,#69c6df)!important}
+.new-chat-button{border-color:rgba(139,217,232,.34)!important;background:linear-gradient(110deg,rgba(76,179,207,.23),rgba(53,115,157,.12))!important;color:#e5faff!important}
+.new-chat-button:hover{border-color:rgba(139,217,232,.6)!important;background:linear-gradient(110deg,rgba(76,179,207,.3),rgba(53,115,157,.18))!important}
+.nav-link.active{background:linear-gradient(105deg,rgba(88,177,204,.2),rgba(88,177,204,.06))!important;border-color:rgba(139,217,232,.2)!important;box-shadow:inset 2px 0 #8bd9e8,0 6px 20px rgba(0,0,0,.12)!important}
+.nav-link.active .nav-icon{color:#b8eff2!important;text-shadow:0 0 16px rgba(139,217,232,.4)!important}
+.history-item:hover,.history-item.active{background:rgba(88,177,204,.12)!important}
+.profile-shortcut:hover{border-color:rgba(139,217,232,.35)!important;background:rgba(88,177,204,.12)!important}
+.topbar-brand-mark{border-color:rgba(139,217,232,.32)!important;background:linear-gradient(145deg,rgba(103,198,211,.25),rgba(67,135,177,.1))!important;box-shadow:0 0 24px rgba(103,198,211,.12)!important}
+.topbar-brand-mark i{background:linear-gradient(180deg,#e1fbff,#69c6df)!important}
+.topbar-brand b,.topbar-brand-copy b{color:#a6e7ed!important}
+.topbar-action:hover,.topbar-profile:hover{border-color:rgba(139,217,232,.4)!important;background:rgba(88,177,204,.1)!important}
+.chat-shell{border-color:rgba(139,217,232,.2)!important}
+.chat-toolbar{border-color:rgba(139,217,232,.2)!important}
+.ai-status-orb,.welcome-symbol{border-color:rgba(156,226,235,.35)!important;background:linear-gradient(145deg,rgba(75,148,164,.46),rgba(42,72,108,.62))!important;color:#e2fcff!important;box-shadow:0 0 34px rgba(100,204,217,.15)!important}
+.ai-model-trigger{border-color:rgba(139,217,232,.3)!important;background:linear-gradient(135deg,rgba(20,54,70,.96),rgba(14,35,53,.98))!important;color:#effbff!important}
+.ai-model-trigger:hover,.ai-model-option:hover:not(:disabled){border-color:#8bd9e8!important;background:rgba(88,177,204,.13)!important}
+.ai-model-symbol{background:linear-gradient(145deg,#8bd9e8,#4788b9)!important;color:#082432!important}
+.ai-model-chevron,.ai-model-provider-title{color:#a6e7ed!important}
+.ai-model-option.active,.gemini-provider .ai-model-option.active,.openai-provider .ai-model-option.active,.deepseek-provider .ai-model-option.active{border-color:rgba(139,217,232,.5)!important;background:linear-gradient(120deg,rgba(88,177,204,.2),rgba(88,177,204,.07))!important}
+.composer{border-color:rgba(139,217,232,.28)!important}
+.composer:focus-within{border-color:rgba(139,217,232,.6)!important;box-shadow:0 0 0 3px rgba(103,198,211,.1),0 8px 26px rgba(0,0,0,.18)!important}
+.composer-tool{color:#a9dce4!important}
+.send-button{background:linear-gradient(145deg,#c9f7f5,#81cbd8)!important;color:#102a34!important}
+.suggestions button:hover{border-color:rgba(139,217,232,.4)!important;background:rgba(88,177,204,.12)!important;color:#e4fbff!important}
+.footer-brand strong:before{background:#8bd9e8!important;box-shadow:0 0 13px rgba(139,217,232,.7)!important}
+.footer-legal button:hover,.footer-legal button:focus-visible{color:#a6e7ed!important}
+.legal-dialog,.chat-action-dialog{border-color:rgba(139,217,232,.25)!important;background:linear-gradient(150deg,#102a39,#0b1825 76%)!important;color:#e9f8fb!important}
+.legal-note{border-color:rgba(139,217,232,.2)!important;background:rgba(88,177,204,.08)!important;color:#d8f4f8!important}
+.chat-action-mark{border-color:#8bd9e855!important;background:#8bd9e818!important;color:#b8eff2!important}
+.chat-action-input:focus{border-color:#8bd9e8!important;box-shadow:0 0 0 3px #8bd9e820!important}
+.mobile-nav button,.mobile-nav button svg,.mobile-nav button.active svg{color:#a9e4ec!important;stroke:#a9e4ec!important}
+.mobile-nav button small{color:#c6e4e9!important}
+.mobile-nav button.active{background:rgba(88,177,204,.18)!important;box-shadow:inset 0 0 0 1px rgba(139,217,232,.28)!important}
+.mobile-nav button.active small{color:#f0fcff!important}
+.mobile-nav button:focus-visible{outline-color:#8bd9e8!important}
+.tool-icon.violet,.tool-icon.blue,.tool-icon.cyan,.tool-icon.pink,.tool-icon.amber,.tool-icon.green{background:rgba(109,191,207,.13)!important;color:#b8eff2!important}
+.agent-mode-wrap select{border-color:rgba(139,217,232,.2)!important;background:#102a36!important;color:#d9f3f6!important}
+body[data-theme="winter"] .chat-shell{background:linear-gradient(145deg,rgba(7,25,37,.98),rgba(9,24,39,.98))!important;border-color:rgba(139,217,232,.22)!important}
+body[data-theme="winter"] .chat-toolbar{background:linear-gradient(100deg,rgba(17,48,64,.98),rgba(13,34,52,.98))!important;border-color:rgba(139,217,232,.2)!important}
+body[data-theme="winter"] .composer{background:linear-gradient(110deg,rgba(17,48,64,.98),rgba(12,34,52,.98))!important;border-color:rgba(139,217,232,.28)!important}
+body[data-theme="winter"] .composer-tool{color:#a9dce4!important}
+body[data-theme="winter"] .send-button{background:linear-gradient(145deg,#c9f7f5,#81cbd8)!important;color:#102a34!important}
+body[data-theme="winter"] .model-select-wrap select{color:#e8faff!important}
+body[data-theme="winter"] .ai-model-trigger{border-color:rgba(139,217,232,.28)!important;background:linear-gradient(135deg,#14364a,#0d2539)!important;color:#effbff!important}
+body[data-theme="winter"] .ai-model-symbol{background:linear-gradient(145deg,#8bd9e8,#4788b9)!important;color:#082432!important}
+
