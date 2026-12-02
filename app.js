@@ -249,14 +249,29 @@ function renderHistory(){
  sorted.slice(0,50).forEach(item=>{const row=document.createElement('div');row.className='history-item'+(item.id===activeId?' active':'');const open=document.createElement('button');open.className='history-open';open.type='button';open.dataset.chatId=item.id;open.textContent=shortChatTitle(item.title||'Новый диалог');open.title=item.title||'Новый диалог';const menu=document.createElement('button');menu.className='history-menu';menu.type='button';menu.dataset.chatMenu=item.id;menu.textContent='···';menu.setAttribute('aria-label','Действия с диалогом');row.append(open,menu);root.append(row)});
 }
 on('#historySearch','input',renderHistory);
+let chatActionTarget=null;
+function closeChatAction(){const d=$('#chatActionDialog');if(d?.open)d.close();chatActionTarget=null;$('#chatDeleteConfirm').hidden=true}
+function openChatAction(item){
+ chatActionTarget=item;$('#chatActionName').value=item.title||'Новый диалог';$('#chatDeleteConfirm').hidden=true;$('#chatActionDelete').hidden=false;$('#chatActionRename').hidden=false;$('#chatActionDescription').textContent='Переименуй переписку или удали её.';$('#chatActionDialog').showModal();$('#chatActionName').focus();
+}
 on('#chatHistoryList','click',e=>{
  const open=e.target.closest('[data-chat-id]');if(open){openConversation(open.dataset.chatId);return}
  const menu=e.target.closest('[data-chat-menu]');if(!menu)return;
- const item=conversations.find(c=>c.id===menu.dataset.chatMenu);if(!item)return;
- const action=prompt('1 — переименовать\n2 — удалить');
- if(action==='1'){const name=prompt('Название диалога',item.title||'Новый диалог');if(name?.trim())item.title=name.trim().slice(0,60)}
- if(action==='2'&&confirm('Удалить этот диалог?')){conversations=conversations.filter(c=>c.id!==item.id);if(activeId===item.id){activeId=conversations[0]?.id||null;activeChat=activeId?conversations[0]:null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;renderChat()}}
- saveChats();renderHistory();
+ const item=conversations.find(c=>c.id===menu.dataset.chatMenu);if(item)openChatAction(item);
+});
+on('#chatActionClose','click',closeChatAction);
+on('#chatActionCancel','click',closeChatAction);
+on('#chatActionRename','click',()=>{
+ if(!chatActionTarget)return;const name=$('#chatActionName').value.trim();if(!name){$('#chatActionName').focus();return}
+ chatActionTarget.title=name.slice(0,60);saveChats();renderHistory();closeChatAction();toast('Название обновлено');
+});
+on('#chatActionDelete','click',()=>{
+ if(!chatActionTarget)return;$('#chatDeleteConfirm').hidden=false;$('#chatActionDelete').hidden=true;$('#chatActionRename').hidden=true;$('#chatActionDescription').textContent='Подтверди удаление — отменить его будет нельзя.';
+});
+on('#chatDeleteConfirmButton','click',()=>{
+ if(!chatActionTarget)return;const id=chatActionTarget.id;conversations=conversations.filter(c=>c.id!==id);
+ if(activeId===id){activeId=conversations[0]?.id||null;activeChat=activeId?conversations[0]:null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;agentMode=activeChat?.agentMode||'general';renderChat()}
+ saveChats();renderHistory();closeChatAction();toast('Диалог удалён');
 });
 function renderChat(){
  const root=$('#chatMessages');root.replaceChildren();
@@ -273,7 +288,7 @@ function buildInstructions(){
   'Сначала пойми конечную цель пользователя и выдай готовый полезный результат: решение, текст, код, расчёт, план или пошаговую инструкцию. Не ограничивайся общими советами, если можно выполнить работу прямо в ответе.',
   'Если пользователь просит проверить или исправить существующий код, сначала изучи предоставленный код и симптомы, найди вероятную причину и проверь крайние случаи, затем предложи точечное исправление.',
   'Используй весь контекст текущего диалога. Не заставляй пользователя повторять уже сообщённые данные. Если можно разумно продолжить без уточнений — продолжай; если без одного критически важного факта нельзя, задай один короткий вопрос.',
-  'Отвечай прямо, без пустых вступлений и повторов. Для простых задач — коротко; для сложных — структурируй ответ, приводи примеры и объясняй важные решения.',
+  'По умолчанию отвечай кратко: сначала точный прямой ответ, затем только необходимые детали. Не повторяй вопрос и не добавляй пустых вступлений. Расширяй ответ, если задача сложная или пользователь просит подробности. Если не уверен — прямо обозначь неопределённость; не угадывай.',
   'Не выдумывай факты, источники, результаты тестов или выполненные действия. Не утверждай, что открыл сайт, запустил код, изменил файлы, отправил сообщение или выполнил действие во внешнем сервисе, если соответствующего инструмента действительно нет и действие не выполнено.',
   'Если задача требует доступа к интернету, актуальным данным, аккаунту или внешнему приложению, честно обозначь отсутствие такого доступа и предложи конкретный следующий шаг. Не выдавай предположения за проверенные сведения.',
   'Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'.',
