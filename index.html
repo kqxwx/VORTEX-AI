@@ -23,7 +23,7 @@
       <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Основная навигация">
         <button class="nav-link active" data-view="assistant"><span class="nav-icon">✳</span><span>AI-ассистент</span></button>
-        <button class="nav-link" data-view="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+        
         <button class="nav-link admin-link" id="adminNavItem" data-view="admin" hidden><span class="nav-icon">▥</span><span>Администрирование</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
@@ -211,7 +211,14 @@
       </footer>
     </main>
   </div>
-  <nav class="mobile-nav" aria-label="Быстрая навигация"><button data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><small>Главная</small></button><button class="active" data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
+  <nav class="mobile-nav" aria-label="Быстрая навигация"><button class="active" data-view="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg><small>AI</small></button><button data-view="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><small>Задачи</small></button><button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg><small>Настройки</small></button></nav>
+  <dialog class="chat-action-dialog" id="chatActionDialog" aria-labelledby="chatActionTitle">
+    <div class="chat-action-head"><span class="chat-action-mark">✳</span><div><h2 id="chatActionTitle">Действия с диалогом</h2><p id="chatActionDescription">Измени название или удали переписку.</p></div><button type="button" class="legal-close" id="chatActionClose" aria-label="Закрыть">×</button></div>
+    <label class="chat-action-label" for="chatActionName">Название диалога</label>
+    <input id="chatActionName" class="chat-action-input" maxlength="60" autocomplete="off">
+    <div class="chat-action-confirm" id="chatDeleteConfirm" hidden><span>Удалить этот диалог без возможности восстановления?</span><button type="button" class="danger-button" id="chatDeleteConfirmButton">Да, удалить</button></div>
+    <div class="chat-action-buttons"><button type="button" class="secondary-button" id="chatActionCancel">Отмена</button><button type="button" class="danger-button" id="chatActionDelete">Удалить</button><button type="button" class="primary-button" id="chatActionRename">Сохранить название</button></div>
+  </dialog>
   <dialog class="legal-dialog" id="legalDialog" aria-labelledby="legalTitle">
     <div class="legal-dialog-head"><div><span class="eyebrow">VORTEX AI · INFORMATION</span><h2 id="legalTitle">Информация</h2></div><button type="button" class="legal-close" id="legalClose" aria-label="Закрыть">×</button></div>
     <div class="legal-dialog-body" id="legalBody"></div>
