@@ -5,8 +5,8 @@ const css=fs.readFileSync("styles.css","utf8");
 const server=fs.readFileSync("server.js","utf8");
 const checks=[
  ["AI assistant is the initial view",/<section class="view active" id="view-assistant">/.test(html)],
- ["Home dashboard remains available",/<section class="view" id="view-home">/.test(html)&&html.includes('data-view="home"')],
- ["All primary views have navigation targets",["home","assistant","secretary","study","planner","translate","projects","play","profile","settings"].every(id=>html.includes('id="view-'+id+'"')&&html.includes('data-view="'+id+'"'))],
+ ["Home dashboard remains available without a redundant navigation item",/<section class="view" id="view-home">/.test(html)&&!html.includes('class="nav-link" data-view="home"')&&!html.includes('<small>Главная</small>')],
+ ["All primary views have navigation targets",["assistant","secretary","study","planner","translate","projects","play","profile","settings"].every(id=>html.includes('id="view-'+id+'"')&&html.includes('data-view="'+id+'"'))],
  ["Admin item is hidden by default",/id="adminNavItem"[^>]*hidden/.test(html)],
  ["Admin username is server allowlisted",server.includes('const ADMIN_TELEGRAM_USERNAME = "paxexe";')&&server.includes("function isAdminUser(user)")],
  ["Admin statistics endpoint enforces the allowlist",server.includes("if(!isAdminUser(user))return send(res,403")],
