@@ -17,6 +17,8 @@ function remove(key){try{localStorage.removeItem(key)}catch{}}
 const appearanceDefaults={theme:'galaxy',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
+// One-time restore of the user's previous winter appearance after the temporary Galaxy preset.
+if(!read('vortex-winter-palette-restored-v1',false)){appearance.theme='winter';appearance.accentColor='';appearance.snow=true;write(KEYS.appearance,appearance);write('vortex-winter-palette-restored-v1',true);}
 if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
