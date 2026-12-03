@@ -28,7 +28,7 @@ class ChatRequest(BaseModel):
     initData: str | None = None
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
     image: ImagePayload | None = None
-    instructions: str | None = Field(default=None, max_length=5000)
+    instructions: str | None = Field(default=None, max_length=10_000)
     model: str | None = None
 
 
