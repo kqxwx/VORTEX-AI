@@ -84,7 +84,7 @@ function prepareMessages(body) {
   let image = null;
   if (body.image) {
     image = body.image;
-    if (typeof image.data !== "string" || image.data.length > 2_500_000 || !["image/jpeg","image/png","image/webp","image/gif"].includes(image.mimeType)) {
+    if (typeof image.data !== "string" || image.data.length > 8_500_000 || !["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"].includes(image.mimeType)) {
       throw Object.assign(new Error("Фото слишком большое или неподдерживаемого формата."),{status:400});
     }
   }
