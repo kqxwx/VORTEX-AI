@@ -15,6 +15,10 @@ use url::form_urlencoded;
 
 type HmacSha256 = Hmac<Sha256>;
 
+extern "C" {
+    fn vortex_count_tokens(data: *const std::os::raw::c_char, length: usize) -> usize;
+}
+
 #[derive(Clone)]
 struct AppState {
     client: Client,
@@ -113,14 +117,22 @@ async fn chat(
         }
     }
 
+    let token_text = payload.messages.iter().map(|m| m.text.as_str()).collect::<Vec<_>>().join(" ");
+    let estimated_tokens = unsafe {
+        vortex_count_tokens(token_text.as_ptr() as *const std::os::raw::c_char, token_text.len())
+    };
+
     let response = state.client.post(format!("{}/chat", state.ai_url))
         .json(&payload).send().await
         .map_err(|_| (StatusCode::BAD_GATEWAY, Json(ErrorResponse { error: "AI service is unavailable".into() })))?;
     let status = response.status();
-    let body = response.json::<Value>().await.unwrap_or_else(|_| json!({"error":"invalid AI service response"}));
+    let mut body = response.json::<Value>().await.unwrap_or_else(|_| json!({"error":"invalid AI service response"}));
     if !status.is_success() {
         let message = body.get("error").or_else(|| body.get("detail")).and_then(Value::as_str).unwrap_or("AI request failed").to_string();
         return Err((StatusCode::from_u16(status.as_u16()).unwrap_or(StatusCode::BAD_GATEWAY), Json(ErrorResponse { error: message })));
+    }
+    if let Some(object) = body.as_object_mut() {
+        object.insert("metrics".into(), json!({"estimatedTokens": estimated_tokens}));
     }
     Ok(Json(body))
 }
