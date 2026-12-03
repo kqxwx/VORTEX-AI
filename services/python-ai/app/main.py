@@ -52,10 +52,7 @@ async def call_gemini(model: str, payload: ChatRequest, instructions: str) -> st
         role = "model" if item.role in {"assistant", "model"} else "user"
         contents.append({"role": role, "parts": [{"text": item.text}]})
     if payload.image:
-        if payload.image.mimeType.startswith("video/"):
-            contents[-1]["parts"].append({"fileData": {"mimeType": payload.image.mimeType, "fileUri": payload.image.data}})
-        else:
-            contents[-1]["parts"].append({"inlineData": {"mimeType": payload.image.mimeType, "data": payload.image.data}})
+        contents[-1]["parts"].append({"inlineData": {"mimeType": payload.image.mimeType, "data": payload.image.data}})
     body: dict[str, Any] = {"contents": contents, "generationConfig": {"temperature": 0.7, "maxOutputTokens": 4096}}
     if instructions:
         body["systemInstruction"] = {"parts": [{"text": instructions}]}
