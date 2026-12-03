@@ -1417,3 +1417,12 @@ button,input,textarea,select{max-width:100%}
   .mobile-nav button{height:46px!important}
   .mobile-nav button svg{width:18px!important;height:18px!important}
 }
+
+
+/* Desktop grid correction: keep the dashboard tool cards at the intended three-column rhythm. */
+@media(min-width:1101px){
+  .tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
