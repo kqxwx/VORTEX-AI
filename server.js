@@ -592,7 +592,8 @@ async function startTelegramBot() {
   }
   const commands = [
     {command:"start",description:"Запустить VORTEX AI"},
-    {command:"help",description:"Список команд"},\n    {command:"menu",description:"Открыть меню кнопок"},\n    {command:"daily",description:"Получить задание дня"},\n    {command:"level",description:"Возможности и профиль"},
+    {command:"help",description:"Список команд"},
+    {command:"menu",description:"Открыть меню кнопок"},\n    {command:"daily",description:"Получить задание дня"},\n    {command:"level",description:"Возможности и профиль"},
     {command:"programming",description:"Программирование и отладка"},
     {command:"code",description:"Режим написания кода"},
     {command:"study",description:"Учёба и объяснения"},
