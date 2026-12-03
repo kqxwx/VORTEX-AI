@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=38">
+  <link rel="stylesheet" href="/styles.css?v=39">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -66,6 +66,18 @@
           <button class="tool-card dashboard-card" data-dashboard-card="secretary" data-view="secretary"><span class="tool-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><span class="tool-arrow">↗</span><b>AI-секретарь</b><small>Письма, ответы и порядок</small></button>
           <button class="tool-card dashboard-card" data-dashboard-card="play" data-view="play"><span class="tool-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow">↗</span><b>Перезагрузка</b><small>Идеи и таймер фокуса</small></button>
         </div>
+        <section class="daily-quest-card" aria-labelledby="dailyQuestTitle">
+          <div class="daily-quest-main">
+            <span class="daily-quest-kicker"><span class="daily-quest-spark">✦</span> МАЛЕНЬКИЙ ШАГ К БОЛЬШОМУ</span>
+            <h2 id="dailyQuestTitle">Твой челлендж дня</h2>
+            <p id="dailyQuestText">Загружаем задание…</p>
+            <div class="daily-quest-meta"><span id="dailyQuestReward">✧ +20 XP</span><span id="dailyQuestProgress">Небольшой шаг — уже прогресс</span></div>
+          </div>
+          <div class="daily-quest-side">
+            <div class="quest-level"><span>ТВОЙ УРОВЕНЬ</span><b id="questLevel">1</b><small id="questXp">0 XP</small></div>
+            <button class="daily-quest-button" id="dailyQuestComplete" type="button">Я сделал(а) это <span>↗</span></button>
+          </div>
+        </section>
         <div class="dashboard-bottom">
           <section class="surface-card dashboard-card" data-dashboard-card="tasks"><div class="surface-heading"><div><span class="eyebrow">ТВОЙ РИТМ</span><h3>Задачи на сегодня</h3></div><button class="icon-button" data-view="planner" aria-label="Открыть планировщик">↗</button></div><div class="mini-task-summary" id="miniTaskSummary">Пока нет задач. Добавь первую.</div><button class="inline-link" data-view="planner">Перейти к плану <span>→</span></button></section>
           <section class="surface-card dashboard-card" data-dashboard-card="projects"><div class="surface-heading"><div><span class="eyebrow">ТВОИ ИДЕИ</span><h3>Проекты</h3></div><button class="icon-button" data-view="projects" aria-label="Открыть проекты">↗</button></div><div id="homeProjectList" class="home-project-list"><p>Создай отдельное пространство для своей идеи.</p></div><button class="inline-link" data-view="projects">Все проекты <span>→</span></button></section>
