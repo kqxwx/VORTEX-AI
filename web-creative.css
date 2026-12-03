@@ -1,0 +1,139 @@
+/* VORTEX AI — OFF-WINTER WEB EDITION / CREATIVE OPERATING SYSTEM
+   Standalone website only. Telegram Mini App keeps its winter appearance. */
+body.vortex-web-site{
+  --bg:#f1efe8;--panel:#fffefa;--panel-2:#e8e6dd;--panel-3:#dedbd0;
+  --line:rgba(23,25,20,.13);--text:#171914;--muted:#77796f;--soft:#42463c;
+  --purple:#b7ef31;--purple-2:#8dc51a;--cyan:#ff704b;--green:#a4d928;
+  color:#171914!important;background:#f1efe8!important;color-scheme:light!important;
+  font-family:"DM Sans",sans-serif!important;
+}
+body.vortex-web-site:before{display:none!important}
+body.vortex-web-site:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")!important}
+body.vortex-web-site .app-shell{max-width:1800px!important;grid-template-columns:244px minmax(0,1fr)!important;gap:0!important;background:#f1efe8!important}
+body.vortex-web-site .sidebar{position:sticky!important;top:0!important;height:100dvh!important;padding:27px 19px 18px!important;background:#e8e6dd!important;border-right:1px solid rgba(23,25,20,.15)!important;box-shadow:none!important;backdrop-filter:none!important}
+body.vortex-web-site .brand{margin:0 4px 34px!important;gap:11px!important;color:#171914!important;font-size:19px!important;font-weight:900!important;letter-spacing:-.7px!important}
+body.vortex-web-site .brand-ai{color:#8ab91b!important}
+body.vortex-web-site .brand-mark{width:34px!important;height:34px!important;border-radius:10px!important;background:#171914!important;box-shadow:none!important;transform:rotate(-8deg)!important}
+body.vortex-web-site .brand-mark i{background:#d5ff3f!important}
+body.vortex-web-site .new-chat-button{height:49px!important;border-radius:9px!important;justify-content:center!important;background:#d5ff3f!important;border:1px solid #171914!important;color:#171914!important;font-size:12px!important;font-weight:900!important;box-shadow:4px 4px 0 #171914!important}
+body.vortex-web-site .new-chat-button:hover{transform:translate(2px,2px)!important;box-shadow:2px 2px 0 #171914!important}
+body.vortex-web-site .side-caption{margin:32px 9px 12px!important;color:#85877b!important;font-size:9px!important;font-weight:900!important;letter-spacing:2px!important}
+body.vortex-web-site .side-nav{gap:5px!important}
+body.vortex-web-site .nav-link{min-height:45px!important;padding:0 12px!important;border-radius:8px!important;color:#55584e!important;font-size:12px!important;font-weight:700!important}
+body.vortex-web-site .nav-link.active{background:#171914!important;color:#d5ff3f!important;box-shadow:none!important}
+body.vortex-web-site .nav-link.active .nav-icon{color:#d5ff3f!important}
+body.vortex-web-site .nav-link:hover:not(.active){background:#dcdacf!important;color:#171914!important}
+body.vortex-web-site .nav-icon{color:#77796e!important}
+body.vortex-web-site .history-block{margin-top:30px!important}
+body.vortex-web-site .history-title{color:#77796e!important;font-size:8px!important;letter-spacing:1.5px!important;font-weight:900!important}
+body.vortex-web-site .history-search-wrap{height:39px!important;background:#f7f6f0!important;border:1px solid rgba(23,25,20,.14)!important;border-radius:8px!important}
+body.vortex-web-site .history-search-wrap input{color:#171914!important}
+body.vortex-web-site .history-list{color:#77796e!important}
+body.vortex-web-site .history-item{border-radius:7px!important;color:#55584e!important}
+body.vortex-web-site .history-item:hover{background:#dedbd0!important}
+body.vortex-web-site .profile-shortcut{border:1px solid rgba(23,25,20,.14)!important;border-radius:10px!important;background:#f4f2eb!important}
+body.vortex-web-site .profile-shortcut b{color:#171914!important}
+body.vortex-web-site .profile-shortcut small{color:#77796e!important}
+body.vortex-web-site .avatar{background:#d5ff3f!important;color:#171914!important;border:1px solid #171914!important}
+body.vortex-web-site .main-content{padding:0 clamp(24px,4vw,66px) 48px!important;min-width:0!important}
+body.vortex-web-site .topbar{height:78px!important;margin-bottom:27px!important;border-bottom:1px solid rgba(23,25,20,.15)!important;background:transparent!important;backdrop-filter:none!important}
+body.vortex-web-site .breadcrumbs{color:#77796e!important;font-size:11px!important}
+body.vortex-web-site .breadcrumbs strong{color:#171914!important}
+body.vortex-web-site .topbar-action,body.vortex-web-site .topbar-profile{min-height:39px!important;border:1px solid rgba(23,25,20,.17)!important;border-radius:8px!important;background:#f8f7f1!important;color:#171914!important;font-size:10px!important;font-weight:800!important}
+body.vortex-web-site .topbar-action:hover,body.vortex-web-site .topbar-profile:hover{background:#d5ff3f!important;border-color:#171914!important}
+body.vortex-web-site .view{max-width:1480px!important;margin:0 auto!important;padding-top:8px!important}
+body.vortex-web-site .welcome-header,body.vortex-web-site .page-heading{margin:10px 0 27px!important}
+body.vortex-web-site .eyebrow{color:#7d806f!important;letter-spacing:2px!important;font-size:9px!important;font-weight:900!important}
+body.vortex-web-site .welcome-header .eyebrow,body.vortex-web-site .page-heading .eyebrow{display:inline-flex!important;padding:7px 10px!important;border:1px solid rgba(23,25,20,.17)!important;border-radius:4px!important;background:#e7e5dc!important;color:#55594c!important}
+body.vortex-web-site .welcome-header h1,body.vortex-web-site .page-heading h1{font-family:"Manrope",sans-serif!important;font-size:clamp(38px,5vw,66px)!important;line-height:.98!important;letter-spacing:-3.8px!important;font-weight:900!important;color:#171914!important}
+body.vortex-web-site .welcome-header p,body.vortex-web-site .page-heading p{color:#77796e!important;font-size:13px!important;line-height:1.7!important}
+body.vortex-web-site .gradient-text{background:linear-gradient(100deg,#91c51b,#c0ef3d 58%,#ff704b)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+body.vortex-web-site .welcome-date{border:1px solid rgba(23,25,20,.16)!important;border-radius:8px!important;background:#e7e5dc!important}
+body.vortex-web-site .welcome-date span{color:#77796e!important}
+body.vortex-web-site .welcome-date b{color:#171914!important}
+body.vortex-web-site .hero-card{min-height:300px!important;padding:44px!important;margin-bottom:38px!important;border:1px solid #171914!important;border-radius:4px!important;background:#171914!important;box-shadow:8px 8px 0 #d5ff3f!important}
+body.vortex-web-site .hero-card:before{inset:13px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:0!important}
+body.vortex-web-site .hero-card:after{content:"V / 01";position:absolute;right:28px;top:22px;color:#d5ff3f;font:900 11px "DM Sans",sans-serif;letter-spacing:2px}
+body.vortex-web-site .hero-copy{max-width:59%!important}
+body.vortex-web-site .hero-kicker{color:#d5ff3f!important;font-size:9px!important;font-weight:900!important;letter-spacing:2.4px!important}
+body.vortex-web-site .hero-copy h2{color:#f5f4ed!important;font-size:clamp(38px,5vw,62px)!important;line-height:.98!important;letter-spacing:-3px!important;font-weight:900!important}
+body.vortex-web-site .hero-copy p{color:#b4b6a9!important;font-size:13px!important;line-height:1.75!important}
+body.vortex-web-site .hero-card .gradient-text{background:linear-gradient(100deg,#d5ff3f,#a6dc2d)!important;background-clip:text!important;-webkit-background-clip:text!important}
+body.vortex-web-site .primary-button{min-height:47px!important;padding:0 19px!important;border:1px solid #d5ff3f!important;border-radius:5px!important;background:#d5ff3f!important;color:#171914!important;font-size:11px!important;font-weight:900!important;box-shadow:4px 4px 0 rgba(213,255,63,.2)!important}
+body.vortex-web-site .primary-button:hover{transform:translate(2px,2px)!important;box-shadow:1px 1px 0 rgba(213,255,63,.2)!important}
+body.vortex-web-site .hero-art{right:12%!important;transform:translateY(-50%) scale(1.13)!important;filter:saturate(.75)!important}
+body.vortex-web-site .orb-core{background:radial-gradient(circle at 35% 25%,#eaffad,#b9ed31 39%,#416016 78%)!important;border:1px solid #e6ff9a!important;box-shadow:0 0 80px rgba(181,239,49,.24),inset 0 0 24px #fff8!important}
+body.vortex-web-site .orb-core span{color:#171914!important;font-weight:900!important}
+body.vortex-web-site .orbit{border-color:rgba(213,255,63,.55)!important;box-shadow:none!important}
+body.vortex-web-site .spark{background:#ff704b!important;box-shadow:0 0 13px #ff704b!important}
+body.vortex-web-site .section-heading{margin:0 0 17px!important}
+body.vortex-web-site .section-heading h2{font-size:24px!important;letter-spacing:-1px!important;font-weight:900!important;color:#171914!important}
+body.vortex-web-site .text-button{color:#687d25!important;font-size:10px!important;font-weight:900!important}
+body.vortex-web-site .tool-grid{gap:14px!important;margin-bottom:30px!important}
+body.vortex-web-site .tool-card{min-height:164px!important;padding:20px!important;border:1px solid rgba(23,25,20,.17)!important;border-radius:4px!important;background:#faf9f4!important;box-shadow:4px 4px 0 rgba(23,25,20,.1)!important}
+body.vortex-web-site .tool-card:after{background:linear-gradient(135deg,rgba(255,255,255,.75),transparent 50%)!important}
+body.vortex-web-site .tool-card:hover{transform:translate(-2px,-3px)!important;border-color:#171914!important;background:#fff!important;box-shadow:7px 8px 0 #d5ff3f!important}
+body.vortex-web-site .tool-icon{width:40px!important;height:40px!important;margin-bottom:18px!important;border-radius:8px!important;background:#e7e5dc!important;color:#171914!important;border:1px solid rgba(23,25,20,.12)!important}
+body.vortex-web-site .tool-icon.violet,body.vortex-web-site .tool-icon.blue,body.vortex-web-site .tool-icon.cyan,body.vortex-web-site .tool-icon.pink,body.vortex-web-site .tool-icon.amber,body.vortex-web-site .tool-icon.green{background:#e7e5dc!important;color:#171914!important}
+body.vortex-web-site .tool-card b{color:#171914!important;font-size:13px!important;font-weight:900!important}
+body.vortex-web-site .tool-card small{color:#77796e!important;font-size:10px!important}
+body.vortex-web-site .tool-arrow{color:#7a9e22!important}
+body.vortex-web-site .daily-quest-card{border:1px solid #171914!important;border-radius:4px!important;background:#d5ff3f!important;box-shadow:5px 5px 0 #171914!important;color:#171914!important}
+body.vortex-web-site .daily-quest-card *{color:#171914!important}
+body.vortex-web-site .surface-card,body.vortex-web-site .settings-panel,body.vortex-web-site .project-card,body.vortex-web-site .feature-card,body.vortex-web-site .chat-shell,body.vortex-web-site .secretary-card,body.vortex-web-site .studio-feature{border:1px solid rgba(23,25,20,.16)!important;border-radius:5px!important;background:#faf9f4!important;box-shadow:5px 5px 0 rgba(23,25,20,.09)!important;color:#171914!important}
+body.vortex-web-site .surface-heading h3,body.vortex-web-site .feature-card b,body.vortex-web-site .project-card b{color:#171914!important}
+body.vortex-web-site .chat-shell{overflow:hidden!important;background:#171914!important;border-color:#171914!important;box-shadow:8px 8px 0 #d5ff3f!important}
+body.vortex-web-site .chat-toolbar{background:#20221b!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
+body.vortex-web-site .ai-identity b{color:#f5f4ed!important}
+body.vortex-web-site .ai-identity small{color:#b4b6a9!important}
+body.vortex-web-site .ai-status-orb,body.vortex-web-site .welcome-symbol{background:#d5ff3f!important;color:#171914!important;box-shadow:none!important}
+body.vortex-web-site .chat-messages{background:#171914!important}
+body.vortex-web-site .chat-welcome{background:#20221b!important;border:1px solid rgba(213,255,63,.22)!important;border-radius:4px!important}
+body.vortex-web-site .chat-welcome h2{color:#f5f4ed!important}
+body.vortex-web-site .chat-welcome p{color:#b4b6a9!important}
+body.vortex-web-site .composer{background:#272a21!important;border:1px solid rgba(213,255,63,.35)!important;border-radius:7px!important;box-shadow:none!important}
+body.vortex-web-site .composer input{color:#f5f4ed!important}
+body.vortex-web-site .send-button{background:#d5ff3f!important;color:#171914!important;box-shadow:none!important;border-radius:5px!important}
+body.vortex-web-site .suggestions button{background:#292c23!important;border:1px solid rgba(213,255,63,.25)!important;border-radius:5px!important;color:#e8eadf!important}
+body.vortex-web-site .settings-tabs{background:#e8e6dd!important;border:1px solid rgba(23,25,20,.14)!important;border-radius:6px!important}
+body.vortex-web-site .settings-tab{color:#55584e!important}
+body.vortex-web-site .settings-tab.active{background:#171914!important;color:#d5ff3f!important;border-radius:4px!important}
+body.vortex-web-site .settings-panel{padding:25px!important}
+body.vortex-web-site input:not([type=checkbox]):not([type=radio]),body.vortex-web-site textarea,body.vortex-web-site select{background:#fffefa!important;color:#171914!important;border:1px solid rgba(23,25,20,.2)!important;border-radius:6px!important}
+body.vortex-web-site input::placeholder,body.vortex-web-site textarea::placeholder{color:#96988d!important}
+body.vortex-web-site button:focus-visible,body.vortex-web-site input:focus-visible,body.vortex-web-site textarea:focus-visible,body.vortex-web-site select:focus-visible{outline:2px solid #8dbd1c!important;outline-offset:3px!important}
+body.vortex-web-site .mobile-nav{background:#171914!important;border:1px solid #d5ff3f!important;border-radius:9px!important;box-shadow:5px 5px 0 #d5ff3f!important}
+body.vortex-web-site .mobile-nav button{color:#b9bbae!important}
+body.vortex-web-site .mobile-nav button.active{background:#d5ff3f!important;color:#171914!important;border-radius:5px!important;box-shadow:none!important}
+body.vortex-web-site .mobile-nav button.active svg{color:#171914!important}
+body.vortex-web-site .toast{background:#171914!important;border:1px solid #d5ff3f!important;color:#f5f4ed!important}
+body.vortex-web-site .icon-button,body.vortex-web-site .composer-tool{background:#e7e5dc!important;border:1px solid rgba(23,25,20,.15)!important;color:#171914!important;border-radius:6px!important}
+body.vortex-web-site .icon-button:hover,body.vortex-web-site .composer-tool:hover{background:#d5ff3f!important}
+body.vortex-web-site .ai-model-trigger,body.vortex-web-site .ai-model-menu{background:#272a21!important;border-color:rgba(213,255,63,.24)!important;color:#f5f4ed!important}
+body.vortex-web-site .ai-model-menu-heading b,body.vortex-web-site .ai-model-current b{color:#f5f4ed!important}
+body.vortex-web-site .ai-model-menu-heading small,body.vortex-web-site .ai-model-current small{color:#b4b6a9!important}
+@media(max-width:900px){body.vortex-web-site .app-shell{grid-template-columns:210px minmax(0,1fr)!important}body.vortex-web-site .main-content{padding-left:22px!important;padding-right:22px!important}}
+@media(max-width:760px){
+ body.vortex-web-site .app-shell{display:block!important;background:#f1efe8!important;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+ body.vortex-web-site .sidebar{background:#e8e6dd!important}
+ body.vortex-web-site .main-content{padding:0 14px 26px!important}
+ body.vortex-web-site .topbar{height:62px!important;margin:0 -14px 17px!important;padding:0 13px!important;background:rgba(241,239,232,.94)!important;border-bottom:1px solid rgba(23,25,20,.14)!important}
+ body.vortex-web-site .topbar-brand-copy strong{color:#171914!important}
+ body.vortex-web-site .topbar-brand-copy b{color:#8ab91b!important}
+ body.vortex-web-site .welcome-header h1,body.vortex-web-site .page-heading h1{font-size:36px!important;letter-spacing:-2px!important}
+ body.vortex-web-site .hero-card{min-height:250px!important;padding:26px 20px!important;box-shadow:5px 5px 0 #d5ff3f!important}
+ body.vortex-web-site .hero-copy{max-width:83%!important}
+ body.vortex-web-site .hero-copy h2{font-size:34px!important;letter-spacing:-1.7px!important}
+ body.vortex-web-site .hero-copy p{font-size:10px!important}
+ body.vortex-web-site .hero-art{right:-75px!important;opacity:.48!important;transform:translateY(-50%) scale(.78)!important}
+ body.vortex-web-site .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body.vortex-web-site .tool-card{min-height:137px!important;padding:14px!important;box-shadow:3px 3px 0 rgba(23,25,20,.1)!important}
+ body.vortex-web-site .tool-card:hover{box-shadow:4px 4px 0 #d5ff3f!important}
+ body.vortex-web-site .tool-card b{font-size:11px!important}
+ body.vortex-web-site .tool-card small{font-size:9px!important}
+ body.vortex-web-site .chat-shell{height:calc(100dvh - 166px)!important;min-height:430px!important;box-shadow:5px 5px 0 #d5ff3f!important}
+ body.vortex-web-site .settings-panel{padding:16px!important}
+ body.vortex-web-site .mobile-nav{left:8px!important;right:8px!important;bottom:max(7px,env(safe-area-inset-bottom))!important;height:65px!important}
+}
+@media(max-width:380px){body.vortex-web-site .tool-grid{grid-template-columns:1fr!important}body.vortex-web-site .hero-copy{max-width:88%!important}body.vortex-web-site .hero-copy h2{font-size:30px!important}}
+@media(prefers-reduced-motion:reduce){body.vortex-web-site *,body.vortex-web-site *:before,body.vortex-web-site *:after{animation:none!important;transition:none!important}}
