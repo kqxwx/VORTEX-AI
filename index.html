@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=41">
+  <link rel="stylesheet" href="/styles.css?v=42">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -196,6 +196,7 @@
           <div class="surface-heading"><div><span class="eyebrow">YOUR VISUAL SPACE</span><h3>Полностью настрой внешний вид</h3><p>Тема, снег, размер интерфейса и комфорт на любом экране. Изменения применяются сразу и сохраняются на устройстве.</p></div></div>
           <div class="design-section"><div class="design-section-heading"><b>Темы оформления</b><small>Выбери настроение VORTEX</small></div>
             <div class="theme-grid">
+              <button class="theme-choice" data-theme-choice="galaxy"><span class="theme-preview preview-galaxy"><i></i><i></i><i></i></span><b>Galaxy</b><small>Космическая палитра и мягкое свечение</small></button>
               <button class="theme-choice" data-theme-choice="winter"><span class="theme-preview preview-winter"><i></i><i></i><i></i></span><b>Зимняя сказка</b><small>Основная тема VORTEX</small></button>
               <button class="theme-choice" data-theme-choice="classic"><span class="theme-preview preview-classic"><i></i><i></i><i></i></span><b>Старый дизайн</b><small>Прежний фон и движущиеся точки</small></button>
               <button class="theme-choice" data-theme-choice="aurora"><span class="theme-preview preview-aurora"><i></i><i></i><i></i></span><b>Arctic Aurora</b><small>Северное сияние</small></button>
@@ -291,6 +292,6 @@
     activate(document.querySelector('.settings-tabs [data-settings-tab].active')?.dataset.settingsTab || 'profile');
   })();
   </script>
-  <script src="/app.js?v=29"></script>
+  <script src="/app.js?v=30"></script>
 </body>
 </html>
