@@ -469,14 +469,20 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
     translate:"СТРОГИЙ РЕЖИМ ПЕРЕВОДЧИКА. Переводи ВСЁ сообщение целиком, не отвечай на его содержание и не начинай разговор. По умолчанию переводи на русский, если исходный язык не русский; если текст уже на русском — переводи на английский. Если пользователь явно указал целевой язык, используй его. Выводи только готовый перевод без приветствий, пояснений, кавычек и фраз вроде «вот перевод». Сохраняй смысл, имена, числа, абзацы и тон. Не сокращай и не пропускай предложения.",
     writing:"Режим текстов. Помогай писать, редактировать и улучшать тексты."
   }[mode] || "Режим обычного общения.";
+  // Keep the conversation in chronological order. System instructions belong in
+  // Gemini's systemInstruction field, never as a fake user message in the chat.
   const messages = [
-    {role:"user",text:BOT_SYSTEM_PROMPT + "\n" + modePrompt},
-    ...history.slice(-12),
+    ...history.slice(-10),
     {role:"user",text:userText.slice(0,12000)}
   ];
+  const contextAndAccuracyRules = [
+    "КОНТЕКСТ ДИАЛОГА: история сообщений расположена строго по времени. Отвечай прежде всего на последнее сообщение пользователя. Короткие реплики «почему?», «как?», «а это?» относятся к последнему обмену репликами, а не к старым темам. Не переноси числа, формулы и вопросы из предыдущих тем в новый ответ. Если связь с последней репликой действительно неясна — задай короткий уточняющий вопрос.",
+    "МАТЕМАТИКА: внимательно перепроверь каждый числовой результат до отправки. Для приближённых корней проверь обратным возведением в степень; не подменяй точность выдуманными цифрами. Не называй приближение точным значением. Если приводишь промежуточные вычисления, они должны арифметически сходиться. Если не можешь надёжно проверить число, честно укажи это вместо уверенного неверного ответа.",
+    "КРАТКОСТЬ: если пользователь просит кратко или «без воды», ответь только по сути."
+  ].join("\\n");
   try {
     const model = "gemini-3.5-flash-lite";
-    const answer = await callGemini(model,messages,null);
+    const answer = await callGemini(model,messages,null,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join("\\n\\n"));
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
     const memorySaved = await saveTelegramMemory(key);
