@@ -59,7 +59,7 @@ fn verify_telegram_init_data(init_data: &str, token: &str) -> bool {
     let pairs: Vec<(String, String)> = form_urlencoded::parse(init_data.as_bytes())
         .map(|(k, v)| (k.into_owned(), v.into_owned())).collect();
     let received = match pairs.iter().find(|(k, _)| k == "hash").map(|(_, v)| v) {
-        Some(value) if value.len() == 64 => value,
+        Some(value) if value.len() == 64 => value.clone(),
         _ => return false,
     };
     let mut fields: Vec<(String, String)> = pairs.into_iter().filter(|(k, _)| k != "hash").collect();
