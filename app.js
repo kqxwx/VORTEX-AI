@@ -306,10 +306,13 @@ async function sendToAI(overrideText){
  let image=null;
  if(attachedFile){
   const file=attachedFile;
-  if(file.type.startsWith('image/')){
-   if(file.size>1800000){toast('Изображение слишком большое (максимум 1,8 МБ)');return}
+  if(file.type.startsWith('image/')||file.type.startsWith('video/')){
+   const isVideo=file.type.startsWith('video/');
+   if(!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'].includes(file.type)){toast('Поддерживаются JPG, PNG, WEBP, GIF, MP4 и WEBM');return}
+   const limit=isVideo?6*1024*1024:1800000;
+   if(file.size>limit){toast(isVideo?'Видео слишком большое (максимум 6 МБ)':'Изображение слишком большое (максимум 1,8 МБ)');return}
    try{image={mimeType:file.type,data:await fileToBase64(file)}}catch(err){toast(err.message);return}
-   text=text||'Посмотри на изображение и опиши, что на нём.';
+   text=text||(isVideo?'Проанализируй прикреплённое видео: опиши происходящее, ключевые сцены и важные детали.':'Посмотри на изображение и опиши, что на нём.');
   }else{
    if(file.size>1024*1024){toast('Текстовый файл больше 1 МБ');return}
    try{const content=(await readTextFile(file)).slice(0,10000);text=(text?text+'\n\n':'')+'Содержимое файла "'+file.name+'":\n'+content}catch(err){toast(err.message);return}
@@ -342,7 +345,7 @@ on('#exportCurrentChat','click',()=>{
 on('#startSecretary','click',()=>createConversation(true));
 on('#chatMessages','click',e=>{const b=e.target.closest('[data-prompt]');if(b){$('#chatInput').value=b.dataset.prompt;$('#chatInput').focus()}});
 on('#attachFileButton','click',()=>$('#chatFileInput').click());
-on('#chatFileInput','change',e=>{attachedFile=e.target.files?.[0]||null;const preview=$('#attachmentPreview');preview.hidden=!attachedFile;preview.textContent=attachedFile?'Прикреплено: '+attachedFile.name+' · '+Math.max(1,Math.round(attachedFile.size/1024))+' КБ':''});
+on('#chatFileInput','change',e=>{attachedFile=e.target.files?.[0]||null;const preview=$('#attachmentPreview');preview.hidden=!attachedFile;preview.textContent=attachedFile?((attachedFile.type.startsWith('video/')?'Видео: ':'Прикреплено: ')+attachedFile.name+' · '+Math.max(1,Math.round(attachedFile.size/1024))+' КБ'):''});
 on('#voiceInputButton','click',()=>{
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){toast('Голосовой ввод не поддерживается');return}
  const recognition=new Recognition();recognition.lang='ru-RU';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{$('#chatInput').value=e.results[0][0].transcript;$('#chatInput').focus()};recognition.onerror=()=>toast('Не удалось распознать речь');recognition.start();toast('Слушаю…');
