@@ -10,9 +10,7 @@ services:
     restart: unless-stopped
 
   gateway:
-    build:
-      context: .
-      dockerfile: services/rust-gateway/Dockerfile
+    build: ./services/rust-gateway
     environment:
       PORT: "8080"
       AI_SERVICE_URL: http://ai:8000
