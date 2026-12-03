@@ -20,6 +20,9 @@ const checks=[
  ["Every data-view target exists",[...html.matchAll(/data-view="([\w-]+)"/g)].every(m=>html.includes('id="view-'+m[1]+'"'))],
  ["Asset cache versions are present and current",/href="\/styles\.css\?v=\d+"/.test(html)&&/src="\/app\.js\?v=\d+"/.test(html)],
  ["Mobile and desktop navigation styles exist",css.includes(".mobile-nav")&&css.includes(".sidebar")&&css.includes(".nav-link.active")],
+ ["Responsive layouts prevent horizontal expansion",css.includes("html,body{width:100%;max-width:100%;overflow-x:clip}")&&css.includes("@media(min-width:761px) and (max-width:1100px)")&&css.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
+ ["Font scaling does not zoom or widen the app",!(/body\\[data-font="(?:small|large)"\\].*zoom:(?:\\.94|1\\.08)/.test(css))],
+ ["Mobile navigation uses polished SVG icons",html.includes('class="nav-icon" aria-hidden="true"><svg')&&css.includes(".mobile-nav button svg{width:23px;height:23px")],
  ["AI model picker controls and styles exist",html.includes('id="aiModelTrigger"')&&html.includes('id="aiModelMenu"')&&css.includes(".ai-model-menu[hidden]")],
 ];
 for(const [name,ok] of checks)console.log((ok?"PASS ":"FAIL ")+name);
