@@ -24,6 +24,8 @@ const checks=[
  ["Font scaling does not zoom or widen the app",!(/body\\[data-font="(?:small|large)"\\].*zoom:(?:\\.94|1\\.08)/.test(css))],
  ["Mobile navigation uses polished SVG icons",html.includes('class="nav-icon" aria-hidden="true"><svg')&&css.includes(".mobile-nav button svg{width:23px;height:23px")],
  ["AI model picker controls and styles exist",html.includes('id="aiModelTrigger"')&&html.includes('id="aiModelMenu"')&&css.includes(".ai-model-menu[hidden]")],
+ ["No singleton querySelector results are used as collections",!/(^|[^$])\$\(['"][^'"]+['"]\)\.forEach/m.test(app)],
+ ["Theme and Studio collection handlers use querySelectorAll",app.includes("$$('[data-theme-choice]').forEach")&&app.includes("$$('[data-avatar]').forEach")&&app.includes("$$('[data-quiz-answer]').forEach")&&app.includes("$$('[data-studio-key]').forEach")],
 ];
 for(const [name,ok] of checks)console.log((ok?"PASS ":"FAIL ")+name);
 if(checks.some(([,ok])=>!ok))process.exit(1);
