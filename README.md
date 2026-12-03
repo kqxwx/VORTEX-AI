@@ -1,41 +1,45 @@
 # VORTEX AI
 
-VORTEX AI is a Telegram Mini App with a Dark Premium interface and a private AI backend.
+VORTEX AI is a Telegram Mini App with a private AI backend.
 
-## Features
+## Existing application
 
-- Telegram Mini App integration and verified Telegram analytics.
-- AI chat with Gemini and OpenAI provider selection, plus optional Claude and DeepSeek integrations. Providers without server API keys are shown as unavailable.
-- AI secretary mode, study prompts, and text/file/image context in chat.
-- Translation, personal task planner, focus timer, idea generator, and project spaces.
-- Personal profile, AI preferences, chat history, settings export/import.
-- Customizable home screen: hide and reorder dashboard cards.
-- Responsive layout for Telegram on phones and desktop.
+The current production application remains on Node.js while the migration is developed and verified. It includes Telegram Mini App integration, AI chat, assistant tools, planning, translation, focus timer, projects, profiles and settings.
 
-## Requirements
+## Rust / Python / C++ migration
 
-- Node.js 20+
-- GEMINI_API_KEY and/or OPENAI_API_KEY
-- TELEGRAM_BOT_TOKEN for verified Telegram Mini App sessions and Telegram bot polling
+An additive migration scaffold is available on the `rewrite/rust-python-cpp` branch:
 
-## Run locally
+- **Rust** gateway: public API entry point and service routing.
+- **Python** AI service: provider adapter and AI orchestration.
+- **C++** core: native library for measured CPU-intensive routines.
+- Docker Compose for local service development.
+- GitHub Actions checks for all three languages.
 
-    npm start
+See [the migration architecture and phases](docs/RUST-PYTHON-CPP-MIGRATION.md).
 
-Open http://localhost:3000 for a local preview. Telegram-specific features and verified analytics require opening the app through Telegram.
+The migration is intentionally additive: the existing Mini App and Node.js server are not removed until Telegram authentication, all AI providers, file/image/video handling, analytics, bot webhook/polling, and API compatibility have been ported and tested. This keeps the current deployment recoverable.
 
-## Deploy
+## Run the existing application
 
-1. Deploy this repository as a Node.js service on Railway.
-2. Add the required API keys in the service Variables.
-3. Generate a public HTTPS domain.
-4. Set the Telegram Mini App URL to that domain in BotFather.
-5. Open the Mini App from Telegram and test /api/health.
+Requirements: Node.js 20+.
 
-The AI keys and Telegram bot token must remain in server environment variables. Never put secrets in index.html, styles.css, app.js, or Git commits.
+```sh
+npm start
+```
 
-## Notes
+Open http://localhost:3000. Telegram-specific features require opening the app through Telegram.
 
-- Chat history, projects, tasks, profile preferences, and dashboard layout are stored locally in the Telegram WebView/browser on the current device.
-- The current file attachment flow supports common image formats and text files (TXT, MD, CSV, JSON). PDF and DOCX parsing are not included yet.
-- Analytics counters are in-memory and reset when the server restarts.
+## Run the migration services
+
+Set `OPENAI_API_KEY` in your environment, then run:
+
+```sh
+docker compose -f docker-compose.migration.yml up --build
+```
+
+The Rust gateway listens on port 8080. See the migration guide for the C++ build and API examples.
+
+## Secrets
+
+Keep AI provider keys and Telegram bot credentials in deployment environment variables. Never commit secrets or place them in frontend assets.
