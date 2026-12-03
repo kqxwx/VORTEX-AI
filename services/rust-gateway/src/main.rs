@@ -75,6 +75,10 @@ fn verify_telegram_init_data(init_data: &str, token: &str) -> bool {
     if !constant_time_eq(calculated.as_bytes(), received.as_bytes()) { return false; }
 
     let auth_date = fields.iter().find(|(k, _)| k == "auth_date").and_then(|(_, v)| v.parse::<u64>().ok());
+    let user_json = fields.iter().find(|(k, _)| k == "user").and_then(|(_, v)| serde_json::from_str::<Value>(v).ok());
+    if !matches!(user_json, Some(ref user) if user.get("id").is_some() && user.get("is_bot") != Some(&Value::Bool(true))) {
+        return false;
+    }
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
     matches!(auth_date, Some(ts) if ts <= now + 60 && now.saturating_sub(ts) <= 86400)
 }
@@ -170,4 +174,46 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(addr).await.expect("bind gateway");
     tracing::info!("VORTEX Rust gateway listening on {addr}");
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await.expect("serve gateway");
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn constant_time_comparison_checks_length_and_content() {
+        assert!(constant_time_eq(b"same", b"same"));
+        assert!(!constant_time_eq(b"same", b"diff"));
+        assert!(!constant_time_eq(b"short", b"long"));
+    }
+
+    #[test]
+    fn telegram_verifier_rejects_missing_or_malformed_data() {
+        assert!(!verify_telegram_init_data("", "test-token"));
+        assert!(!verify_telegram_init_data("auth_date=1&hash=bad", "test-token"));
+    }
+
+    #[test]
+    fn telegram_verifier_accepts_a_fresh_valid_signature() {
+        let token = "test-token";
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+        let mut fields = vec![
+            ("auth_date".to_string(), now.to_string()),
+            ("query_id".to_string(), "AAEAA".to_string()),
+            ("user".to_string(), r#"{"id":42,"is_bot":false}"#.to_string()),
+        ];
+        fields.sort_by(|a, b| a.0.cmp(&b.0));
+        let check = fields.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n");
+        let mut secret_mac = HmacSha256::new_from_slice(b"WebAppData").unwrap();
+        secret_mac.update(token.as_bytes());
+        let secret = secret_mac.finalize().into_bytes();
+        let mut data_mac = HmacSha256::new_from_slice(&secret).unwrap();
+        data_mac.update(check.as_bytes());
+        let hash = hex::encode(data_mac.finalize().into_bytes());
+        let mut query = form_urlencoded::Serializer::new(String::new());
+        for (key, value) in fields { query.append_pair(&key, &value); }
+        query.append_pair("hash", &hash);
+        assert!(verify_telegram_init_data(&query.finish(), token));
+    }
 }
