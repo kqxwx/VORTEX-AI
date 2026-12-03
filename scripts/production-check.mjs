@@ -13,6 +13,8 @@ const checks=[
  ["Admin UI is revealed only by verified server response",app.includes("if(data.admin){$('#adminNavItem').hidden=false}")],
  ["Universal assistant prompt is server-enforced",server.includes("const CHAT_SYSTEM_PROMPT")&&server.includes("prepared.image,instructions)")],
  ["Telegram bot has universal assistant instructions",server.includes("Ты универсальный помощник: помогай с программированием")],
+ ["Telegram system prompt is passed as Gemini system instruction, not fake user chat history",server.includes("callGemini(model,messages,null,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join")&&!server.includes('{role:"user",text:BOT_SYSTEM_PROMPT')],
+ ["Telegram follow-up context and numerical verification rules are enforced",server.includes("Короткие реплики «почему?», «как?», «а это?»")&&server.includes("проверь обратным возведением в степень")],
  ["All footer information controls exist",["faq","terms","privacy"].every(id=>html.includes('data-legal="'+id+'"'))],
  ["Legal modal click handlers exist",app.includes("Array.from(document.querySelectorAll('[data-legal]'))")&&app.includes("on('#legalClose','click'")],
  ["Legal modal styles are present",css.includes(".legal-dialog::backdrop")&&css.includes(".footer-legal button")],
