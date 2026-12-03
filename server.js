@@ -479,10 +479,10 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
     "КОНТЕКСТ ДИАЛОГА: история сообщений расположена строго по времени. Отвечай прежде всего на последнее сообщение пользователя. Короткие реплики «почему?», «как?», «а это?» относятся к последнему обмену репликами, а не к старым темам. Не переноси числа, формулы и вопросы из предыдущих тем в новый ответ. Если связь с последней репликой действительно неясна — задай короткий уточняющий вопрос.",
     "МАТЕМАТИКА: внимательно перепроверь каждый числовой результат до отправки. Для приближённых корней проверь обратным возведением в степень; не подменяй точность выдуманными цифрами. Не называй приближение точным значением. Если приводишь промежуточные вычисления, они должны арифметически сходиться. Если не можешь надёжно проверить число, честно укажи это вместо уверенного неверного ответа.",
     "КРАТКОСТЬ: если пользователь просит кратко или «без воды», ответь только по сути."
-  ].join("\\n");
+  ].join("\n");
   try {
     const model = "gemini-3.5-flash-lite";
-    const answer = await callGemini(model,messages,null,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join("\\n\\n"));
+    const answer = await callGemini(model,messages,null,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join("\n\n"));
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
     const memorySaved = await saveTelegramMemory(key);
