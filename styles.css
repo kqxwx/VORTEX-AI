@@ -1450,7 +1450,7 @@ button,input,textarea,select{max-width:100%}
  background:linear-gradient(145deg,rgba(142,128,255,.19),rgba(112,205,224,.13))!important;color:#d9d4ff!important;
 }
 .tool-icon svg{stroke:#d9d4ff!important}
-.mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px}
+.mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px}
 .mobile-nav button{min-width:0;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mobile-nav button svg{color:#aeb9d8}
 .mobile-nav button.active{background:linear-gradient(145deg,rgba(139,121,232,.23),rgba(92,173,196,.13));color:#f0edff}
