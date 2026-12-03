@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo check --manifest-path services/rust-gateway/Cargo.toml
+      - run: cargo build --manifest-path services/rust-gateway/Cargo.toml --release
 
   python:
     runs-on: ubuntu-latest
@@ -64,3 +64,12 @@ jobs:
           node-version: "22"
       - run: npm install --prefix packages/typescript-sdk
       - run: npm run typecheck --prefix packages/typescript-sdk
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm run check
