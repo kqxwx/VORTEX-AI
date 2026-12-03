@@ -548,6 +548,42 @@ Array.from(document.querySelectorAll('[data-legal]')).forEach(button=>button.add
 on('#legalClose','click',()=>legalDialog?.close());
 on('#legalDialog','click',event=>{if(event.target===legalDialog)legalDialog.close()});
 
+
+// Daily quests: optional, local-only progress with no streak penalties.
+const DAILY_QUESTS=[
+ {text:'Узнай сегодня что-то новое и запиши одну интересную мысль.',reward:20},
+ {text:'Разбей большую задачу на три маленьких шага.',reward:20},
+ {text:'Сделай короткую паузу от экрана и немного разомнись.',reward:15},
+ {text:'Наведи порядок в одной маленькой цифровой или рабочей зоне.',reward:20},
+ {text:'Придумай одну идею для проекта, хобби или творчества.',reward:20},
+ {text:'Помоги кому-нибудь или отправь доброе сообщение.',reward:15},
+ {text:'Удели 10 минут навыку, который хочешь прокачать.',reward:25}
+];
+const QUEST_KEY='vortex-daily-quest-v1';
+function questDateKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function questData(){const value=read(QUEST_KEY,{xp:0,completed:[]});return value&&typeof value==='object'?{xp:Math.max(0,Number(value.xp)||0),completed:Array.isArray(value.completed)?value.completed.filter(x=>typeof x==='string').slice(-365):[]}:{xp:0,completed:[]}}
+function renderDailyQuest(){
+ const text=$('#dailyQuestText'),button=$('#dailyQuestComplete');if(!text||!button)return;
+ const key=questDateKey();let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
+ const quest=DAILY_QUESTS[hash%DAILY_QUESTS.length],data=questData(),done=data.completed.includes(key);
+ const level=Math.floor(data.xp/100)+1,intoLevel=data.xp%100;
+ text.textContent=quest.text;
+ $('#dailyQuestReward').textContent='✧ +'+quest.reward+' XP';
+ $('#dailyQuestProgress').textContent=done?'Задание выполнено — ты молодец!':'Можно выполнить в своём темпе';
+ $('#questLevel').textContent=String(level);
+ $('#questXp').textContent=data.xp+' XP · '+intoLevel+'/100 до следующего уровня';
+ button.disabled=done;button.classList.toggle('completed',done);
+ button.innerHTML=done?'✓ Выполнено':'Я сделал(а) это <span>↗</span>';
+}
+on('#dailyQuestComplete','click',()=>{
+ const key=questDateKey(),data=questData();if(data.completed.includes(key))return;
+ let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
+ const reward=DAILY_QUESTS[hash%DAILY_QUESTS.length].reward;
+ data.xp+=reward;data.completed.push(key);write(QUEST_KEY,data);renderDailyQuest();
+ toast('Класс! +'+reward+' XP. Продолжай в своём темпе ✨');
+});
+renderDailyQuest();
+
 renderHistory();renderChat();updateChatMode();
 loadCloudChats();
 })();
