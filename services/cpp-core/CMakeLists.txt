@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(vortex_core LANGUAGES CXX)
+add_library(vortex_core SHARED src/vortex_core.cpp)
+target_include_directories(vortex_core PUBLIC include)
+target_compile_features(vortex_core PUBLIC cxx_std_20)
+set_target_properties(vortex_core PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
