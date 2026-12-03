@@ -1,4 +1,4 @@
-FROM rust:1.85-bookworm AS build
+FROM rust:1.90-bookworm AS build
 WORKDIR /workspace
 COPY Cargo.toml Cargo.toml
 COPY build.rs build.rs
