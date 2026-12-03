@@ -35,6 +35,7 @@ jobs:
         run: |
           node --check app.js
           node --check server.js
+          node scripts/production-check.mjs
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
