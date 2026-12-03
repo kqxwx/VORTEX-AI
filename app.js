@@ -14,10 +14,10 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
+const appearanceDefaults={theme:'galaxy',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
-if(!['aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
+if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
 appearance.snow=!!appearance.snow;if(appearance.theme==='classic')appearance.snow=false;appearance.reduceMotion=!!appearance.reduceMotion;appearance.ambientGlow=appearance.ambientGlow!==false;appearance.accentColor=/^#[0-9a-f]{6}$/i.test(appearance.accentColor||'')?appearance.accentColor:'';appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
@@ -49,7 +49,7 @@ function applyAppearance(){
  document.body.classList.toggle('reduce-motion',!!appearance.reduceMotion);
  const layer=$('#snowfall');if(layer){const showSnow=!!appearance.snow&&appearance.theme!=='classic';layer.hidden=!showSnow;layer.setAttribute('aria-hidden',String(!showSnow));}
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
+ if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='galaxy'?'#090b1c':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
 }
 function saveAppearance(message='Внешний вид сохранён'){
  write(KEYS.appearance,appearance);applyAppearance();buildSnowfall();syncAppearanceUI();
@@ -61,7 +61,7 @@ function syncAppearanceUI(){
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
  if($('#reduceMotion'))$('#reduceMotion').checked=!!appearance.reduceMotion;
- if($('#accentColor'))$('#accentColor').value=appearance.accentColor||(appearance.theme==='winter'?'#a9e3ff':appearance.theme==='aurora'?'#79e5d5':'#9b7bff');
+ if($('#accentColor'))$('#accentColor').value=appearance.accentColor||(appearance.theme==='winter'?'#a9e3ff':appearance.theme==='aurora'?'#79e5d5':appearance.theme==='galaxy'?'#9b8cff':'#9b7bff');
  if($('#ambientGlow'))$('#ambientGlow').checked=!!appearance.ambientGlow;
  if($('#snowDensity'))$('#snowDensity').value=String(appearance.snowCount);
  if($('#snowSpeed'))$('#snowSpeed').value=String(appearance.snowSpeed);
