@@ -1203,3 +1203,10 @@ body[data-theme="winter"] .ai-model-symbol{background:linear-gradient(145deg,#8b
 body[data-theme="winter"] .ai-model-menu{background:linear-gradient(155deg,#102f43,#0a2033)!important}
 body[data-theme="winter"] .app-footer{background:linear-gradient(145deg,#102f43,#0a2033)!important}
 
+
+/* Classic theme is genuinely snow-free: suppress generated flakes and legacy CSS snowfall layers. */
+body[data-theme="classic"] #snowfall,
+body[data-theme="classic"] #snowfall *,
+body[data-theme="classic"].snow-enabled::before,
+body[data-theme="classic"].snow-enabled::after{display:none!important;visibility:hidden!important;animation:none!important;background-image:none!important;content:none!important}
+#snowfall[hidden]{display:none!important}
