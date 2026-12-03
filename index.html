@@ -253,6 +253,44 @@
     <div class="legal-dialog-body" id="legalBody"></div>
   </dialog>
   <div class="drawer-backdrop" id="drawerBackdrop"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js?v=28"></script>
+  <script>
+  // Standalone settings tabs: independent from the main application bundle.
+  (() => {
+    const activate = (tab) => {
+      const tabs = Array.from(document.querySelectorAll('.settings-tabs [data-settings-tab]'));
+      const panels = Array.from(document.querySelectorAll('#view-settings [data-settings-panel]'));
+      if (!tabs.some(item => item.dataset.settingsTab === tab)) return;
+      tabs.forEach(item => {
+        const selected = item.dataset.settingsTab === tab;
+        item.classList.toggle('active', selected);
+        item.setAttribute('aria-selected', String(selected));
+        item.setAttribute('tabindex', selected ? '0' : '-1');
+      });
+      panels.forEach(panel => {
+        const selected = panel.dataset.settingsPanel === tab;
+        panel.classList.toggle('active', selected);
+        panel.hidden = !selected;
+      });
+    };
+    document.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest('.settings-tabs [data-settings-tab]') : null;
+      if (!button) return;
+      event.preventDefault();
+      activate(button.dataset.settingsTab);
+    }, true);
+    document.addEventListener('keydown', event => {
+      const button = event.target instanceof Element ? event.target.closest('.settings-tabs [data-settings-tab]') : null;
+      if (!button || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const tabs = Array.from(document.querySelectorAll('.settings-tabs [data-settings-tab]'));
+      const index = tabs.indexOf(button);
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      event.preventDefault();
+      activate(tabs[nextIndex].dataset.settingsTab);
+      tabs[nextIndex].focus();
+    });
+    activate(document.querySelector('.settings-tabs [data-settings-tab].active')?.dataset.settingsTab || 'profile');
+  })();
+  </script>
+  <script src="/app.js?v=29"></script>
 </body>
 </html>
