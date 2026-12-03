@@ -1,0 +1,68 @@
+/* VORTEX AI — WINTER SIGNATURE POLISH
+   Visual-only refinement: preserve markup, app logic and Telegram behavior. */
+:root{--winter-ice:#b9edff;--winter-blue:#70c8ec;--winter-line:rgba(166,220,245,.17);--winter-glass:rgba(13,34,51,.82)}
+body[data-theme="winter"]{background-color:#061522!important;background-image:radial-gradient(ellipse at 18% -8%,rgba(93,187,224,.22),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(99,151,216,.15),transparent 30%),radial-gradient(ellipse at 52% 105%,rgba(45,133,166,.12),transparent 42%),linear-gradient(145deg,#061522 0%,#091d30 48%,#071525 100%)!important}
+body[data-theme="winter"] .app-shell{position:relative;isolation:isolate}
+body[data-theme="winter"] .sidebar{background:linear-gradient(180deg,rgba(8,29,46,.97),rgba(6,21,36,.96))!important;border-right:1px solid rgba(164,222,247,.16)!important;box-shadow:16px 0 55px rgba(0,8,18,.24)!important}
+body[data-theme="winter"] .brand{letter-spacing:2.4px!important}
+body[data-theme="winter"] .brand-mark{border:1px solid rgba(205,244,255,.55)!important;background:linear-gradient(145deg,#b9efff,#398bb1)!important;box-shadow:0 0 26px rgba(91,192,226,.28),inset 0 1px 0 #fff9!important}
+body[data-theme="winter"] .brand-mark i{background:#f4fdff!important;box-shadow:0 0 8px #fff!important}
+body[data-theme="winter"] .new-chat-button{border:1px solid rgba(145,218,246,.3)!important;background:linear-gradient(110deg,rgba(67,169,207,.24),rgba(56,112,159,.13))!important;box-shadow:0 9px 24px rgba(28,125,164,.12),inset 0 1px 0 #ffffff12!important}
+body[data-theme="winter"] .nav-link{border:1px solid transparent!important;transition:background .2s,border-color .2s,transform .2s!important}
+body[data-theme="winter"] .nav-link:hover{transform:translateX(2px)!important;border-color:rgba(149,219,245,.13)!important}
+body[data-theme="winter"] .nav-link.active{background:linear-gradient(100deg,rgba(76,166,205,.24),rgba(64,117,166,.12))!important;border-color:rgba(157,221,245,.17)!important;box-shadow:inset 3px 0 #a6eaff,0 8px 25px rgba(0,0,0,.12)!important}
+body[data-theme="winter"] .history-search-wrap,body[data-theme="winter"] .profile-shortcut{background:rgba(18,48,68,.72)!important;border:1px solid var(--winter-line)!important}
+body[data-theme="winter"] .main-content{min-width:0}
+body[data-theme="winter"] .topbar{background:linear-gradient(90deg,rgba(7,23,38,.78),rgba(8,27,43,.52))!important;border-color:var(--winter-line)!important;backdrop-filter:blur(20px)!important}
+body[data-theme="winter"] .topbar-action,body[data-theme="winter"] .topbar-profile,.welcome-date{background:rgba(18,48,68,.62)!important;border:1px solid var(--winter-line)!important;box-shadow:inset 0 1px 0 #ffffff0a!important}
+body[data-theme="winter"] .welcome-header h1,body[data-theme="winter"] .page-heading h1{letter-spacing:-2.5px!important;text-shadow:0 5px 35px rgba(98,195,230,.12)!important}
+body[data-theme="winter"] .gradient-text{background:linear-gradient(100deg,#f1fcff 0%,#a7e8ff 38%,#77c9ec 72%,#c6f5f8 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+body[data-theme="winter"] .welcome-header .eyebrow,body[data-theme="winter"] .page-heading .eyebrow{background:rgba(59,144,182,.15)!important;border-color:rgba(148,221,246,.25)!important;color:#bcecff!important;box-shadow:inset 0 1px 0 #ffffff0c!important}
+body[data-theme="winter"] .hero-card{overflow:hidden!important;isolation:isolate!important;background:radial-gradient(ellipse at 76% 38%,rgba(98,190,228,.26),transparent 31%),radial-gradient(ellipse at 100% 100%,rgba(73,132,190,.18),transparent 38%),linear-gradient(112deg,#12344a 0%,#0d293e 54%,#102d45 100%)!important;border:1px solid rgba(165,226,250,.32)!important;box-shadow:0 28px 75px rgba(0,8,20,.32),inset 0 1px 0 rgba(255,255,255,.14)!important}
+body[data-theme="winter"] .hero-card:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(200,242,255,.055) 48%,transparent 67%);opacity:.9}
+body[data-theme="winter"] .hero-card:before{border-color:rgba(205,241,255,.12)!important}
+body[data-theme="winter"] .hero-index{color:#d8f5ff!important}
+body[data-theme="winter"] .primary-button{background:linear-gradient(110deg,#8de0f5,#4e9fc6)!important;border:1px solid rgba(220,249,255,.5)!important;color:#062033!important;font-weight:850!important;box-shadow:0 10px 28px rgba(65,177,218,.22),inset 0 1px 0 #fff9!important}
+body[data-theme="winter"] .primary-button:hover{transform:translateY(-2px)!important;box-shadow:0 15px 34px rgba(65,177,218,.3)!important}
+body[data-theme="winter"] .orb-core{border:1px solid rgba(218,249,255,.65)!important;background:radial-gradient(circle at 34% 24%,#f0fdff 0%,#a4e7f8 24%,#58a9d0 52%,#1d4d70 82%)!important;box-shadow:0 0 85px rgba(107,208,239,.38),inset 0 0 28px #fff8!important}
+body[data-theme="winter"] .orbit{border-color:rgba(174,235,255,.48)!important;box-shadow:0 0 30px rgba(102,196,228,.15)!important}
+body[data-theme="winter"] .spark{background:#e8fbff!important;box-shadow:0 0 18px #9cecff!important}
+body[data-theme="winter"] .tool-grid{gap:15px!important}
+body[data-theme="winter"] .tool-card{overflow:hidden!important;background:linear-gradient(145deg,rgba(20,54,76,.94),rgba(10,32,49,.96))!important;border:1px solid rgba(158,220,245,.17)!important;box-shadow:0 12px 30px rgba(0,8,18,.16),inset 0 1px 0 rgba(255,255,255,.055)!important}
+body[data-theme="winter"] .tool-card:after{background:linear-gradient(135deg,rgba(219,247,255,.09),transparent 52%)!important}
+body[data-theme="winter"] .tool-card:hover{transform:translateY(-5px)!important;border-color:rgba(164,231,252,.48)!important;box-shadow:0 20px 38px rgba(0,8,18,.25),0 0 26px rgba(86,186,222,.1)!important}
+body[data-theme="winter"] .tool-icon{background:linear-gradient(145deg,rgba(84,173,207,.3),rgba(41,94,129,.45))!important;border:1px solid rgba(174,231,250,.2)!important;color:#d9f7ff!important;box-shadow:inset 0 1px 0 #ffffff14!important}
+body[data-theme="winter"] .tool-icon.violet,body[data-theme="winter"] .tool-icon.blue,body[data-theme="winter"] .tool-icon.cyan,body[data-theme="winter"] .tool-icon.pink,body[data-theme="winter"] .tool-icon.amber,body[data-theme="winter"] .tool-icon.green{color:#c9f3ff!important}
+body[data-theme="winter"] .tool-card b{color:#f0faff!important}
+body[data-theme="winter"] .tool-card small{color:#a8c9da!important}
+body[data-theme="winter"] .tool-arrow,.text-button{color:#bcecff!important}
+body[data-theme="winter"] .daily-quest-card{position:relative;overflow:hidden!important;background:radial-gradient(ellipse at 90% 0%,rgba(82,174,214,.24),transparent 42%),linear-gradient(110deg,#12354c,#0c263b)!important;border:1px solid rgba(157,221,245,.25)!important;box-shadow:0 18px 40px rgba(0,8,18,.18),inset 0 1px 0 #ffffff0d!important}
+body[data-theme="winter"] .quest-level{background:rgba(6,24,40,.36)!important;border:1px solid rgba(173,229,249,.18)!important;border-radius:16px!important}
+body[data-theme="winter"] .daily-quest-button{background:linear-gradient(110deg,#83d9ef,#438fb8)!important;color:#062033!important;border:1px solid #c5f3ff55!important}
+body[data-theme="winter"] .surface-card,body[data-theme="winter"] .settings-panel,body[data-theme="winter"] .project-card,body[data-theme="winter"] .feature-card,body[data-theme="winter"] .chat-shell,body[data-theme="winter"] .secretary-card,body[data-theme="winter"] .studio-feature{background:linear-gradient(145deg,rgba(17,48,69,.96),rgba(9,30,47,.97))!important;border:1px solid rgba(162,220,244,.18)!important;box-shadow:0 16px 38px rgba(0,8,18,.18),inset 0 1px 0 rgba(255,255,255,.05)!important}
+body[data-theme="winter"] .surface-card:hover,body[data-theme="winter"] .project-card:hover,body[data-theme="winter"] .feature-card:hover{border-color:rgba(164,228,249,.35)!important}
+body[data-theme="winter"] .chat-shell{overflow:hidden!important}
+body[data-theme="winter"] .chat-toolbar{background:linear-gradient(100deg,rgba(18,53,75,.97),rgba(12,39,59,.97))!important;border-color:var(--winter-line)!important}
+body[data-theme="winter"] .ai-status-orb,body[data-theme="winter"] .welcome-symbol{background:linear-gradient(145deg,#a4e9fa,#367fa6)!important;border:1px solid #d5f7ff66!important;box-shadow:0 0 30px rgba(90,190,224,.25)!important;color:#06243a!important}
+body[data-theme="winter"] .chat-welcome{background:linear-gradient(145deg,#143b54,#0c293f)!important;border:1px solid rgba(165,224,247,.22)!important;box-shadow:0 18px 45px rgba(0,8,18,.2),inset 0 1px 0 #ffffff0c!important}
+body[data-theme="winter"] .suggestions button{background:rgba(36,91,121,.46)!important;border-color:rgba(155,221,246,.25)!important;color:#e3f8ff!important}
+body[data-theme="winter"] .suggestions button:hover{background:rgba(54,128,160,.45)!important;border-color:#a9eaff88!important}
+body[data-theme="winter"] .composer{background:rgba(12,39,59,.97)!important;border:1px solid rgba(148,218,245,.35)!important;box-shadow:0 12px 35px rgba(0,8,18,.28),inset 0 1px 0 #ffffff0d!important}
+body[data-theme="winter"] .send-button{background:linear-gradient(140deg,#8de0f5,#438fb8)!important;color:#062033!important;box-shadow:0 6px 18px rgba(65,174,213,.24)!important}
+body[data-theme="winter"] input:not([type="checkbox"]):not([type="radio"]),body[data-theme="winter"] textarea,body[data-theme="winter"] select{background-color:rgba(6,26,42,.58)!important;border-color:rgba(153,215,240,.2)!important;color:#eaf8ff!important;border-radius:12px!important}
+body[data-theme="winter"] input::placeholder,body[data-theme="winter"] textarea::placeholder{color:#83a8bc!important}
+body[data-theme="winter"] input:focus,body[data-theme="winter"] textarea:focus,body[data-theme="winter"] select:focus{border-color:rgba(141,222,248,.65)!important;box-shadow:0 0 0 3px rgba(89,181,218,.12)!important}
+body[data-theme="winter"] .settings-tabs{background:rgba(6,25,41,.78)!important;border-color:var(--winter-line)!important}
+body[data-theme="winter"] .settings-tab.active{background:linear-gradient(110deg,#286583,#17445e)!important;box-shadow:inset 0 1px 0 #ffffff14,0 5px 16px rgba(0,0,0,.16)!important;color:#f2fbff!important}
+body[data-theme="winter"] .mobile-nav{background:rgba(6,23,38,.94)!important;border:1px solid rgba(163,224,247,.26)!important;box-shadow:0 18px 55px rgba(0,8,18,.45),inset 0 1px 0 #ffffff10!important;backdrop-filter:blur(28px) saturate(1.25)!important}
+body[data-theme="winter"] .mobile-nav button.active{background:linear-gradient(145deg,#2c6e8d,#17445f)!important;box-shadow:inset 0 1px 0 #ffffff20,0 5px 16px rgba(0,0,0,.18)!important}
+body[data-theme="winter"] .toast{background:rgba(15,48,69,.97)!important;border:1px solid rgba(160,224,248,.28)!important;box-shadow:0 16px 42px #0005!important}
+body[data-theme="winter"] button:focus-visible,body[data-theme="winter"] a:focus-visible{outline:2px solid #a9eaff!important;outline-offset:3px!important}
+body[data-theme="winter"] .icon-button,body[data-theme="winter"] .composer-tool{border:1px solid rgba(158,219,243,.18)!important;background:rgba(25,65,88,.58)!important;color:#c9efff!important}
+body[data-theme="winter"] .icon-button:hover,body[data-theme="winter"] .composer-tool:hover{background:rgba(52,119,150,.48)!important;border-color:#a4e7ff66!important}
+body[data-theme="winter"] .inline-link{color:#a8e7fb!important}
+body[data-theme="winter"] .section-heading h2,body[data-theme="winter"] .surface-heading h3{letter-spacing:-.7px!important}
+@media(min-width:1200px){body[data-theme="winter"] .main-content{padding-left:clamp(34px,4vw,68px)!important;padding-right:clamp(34px,4vw,68px)!important}body[data-theme="winter"] .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:760px){body[data-theme="winter"] .main-content{padding-left:14px!important;padding-right:14px!important}body[data-theme="winter"] .topbar{background:rgba(6,22,37,.84)!important}body[data-theme="winter"] .hero-card{box-shadow:0 18px 46px rgba(0,8,18,.28),inset 0 1px 0 #ffffff16!important}body[data-theme="winter"] .tool-grid{gap:10px!important}body[data-theme="winter"] .tool-card{min-height:139px!important}body[data-theme="winter"] .chat-shell{box-shadow:0 15px 40px rgba(0,8,18,.24)!important}}
+@media(prefers-reduced-motion:no-preference){body[data-theme="winter"] .hero-card{animation:winter-card-enter .7s cubic-bezier(.2,.8,.2,1) both}body[data-theme="winter"] .tool-card{animation:winter-card-enter .55s cubic-bezier(.2,.8,.2,1) both}@keyframes winter-card-enter{from{opacity:.82;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+@media(prefers-reduced-motion:reduce){body[data-theme="winter"] *,body[data-theme="winter"] *:before,body[data-theme="winter"] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
