@@ -96,7 +96,7 @@ async function callGemini(model, messages, image, instructions) {
   // Keep the original provider call as a safe fallback until the new stack is deployed.
   if (process.env.VORTEX_USE_POLYGLOT_AI === "true" && process.env.PYTHON_AI_SERVICE_URL) {
     try {
-      const base = process.env.PYTHON_AI_SERVICE_URL.replace(/\\/$/, "");
+      const base = process.env.PYTHON_AI_SERVICE_URL.replace(/\/$/, "");
       const response = await fetch(base + "/chat", {
         method:"POST",
         headers:{"Content-Type":"application/json"},
@@ -203,7 +203,7 @@ async function chat(req, res) {
   // only after an operator explicitly enables the feature flag in deployment.
   if (process.env.VORTEX_USE_POLYGLOT_AI === "true" && process.env.RUST_GATEWAY_URL) {
     try {
-      const gateway = process.env.RUST_GATEWAY_URL.replace(/\\/$/, "");
+      const gateway = process.env.RUST_GATEWAY_URL.replace(/\/$/, "");
       const upstream = await fetch(gateway + "/api/chat", {
         method:"POST",
         headers:{"Content-Type":"application/json"},
