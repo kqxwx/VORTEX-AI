@@ -1,0 +1,26 @@
+services:
+  ai:
+    build: ./services/python-ai
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  gateway:
+    image: rust:1.85-bookworm
+    working_dir: /workspace
+    volumes:
+      - ./services/rust-gateway:/workspace
+    environment:
+      PORT: "8080"
+      AI_SERVICE_URL: http://ai:8000
+      RUST_LOG: info
+    command: sh -c "cargo run --release"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - ai
+    restart: unless-stopped
