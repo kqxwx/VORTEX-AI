@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo build --manifest-path services/rust-gateway/Cargo.toml --release
+      - run: cargo test --manifest-path services/rust-gateway/Cargo.toml --release
 
   python:
     runs-on: ubuntu-latest
@@ -23,6 +23,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r services/python-ai/requirements.txt
       - run: python -m compileall -q services/python-ai/app
+      - run: PYTHONPATH=services/python-ai/app python -m unittest discover -s services/python-ai/tests
 
   cpp:
     runs-on: ubuntu-latest
@@ -73,3 +74,9 @@ jobs:
         with:
           node-version: "22"
       - run: npm run check
+
+  docker-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker-compose.migration.yml config --quiet
