@@ -92,6 +92,24 @@ function prepareMessages(body) {
   return {messages:clean,image,instructions};
 }
 async function callGemini(model, messages, image, instructions) {
+  // Optional polyglot path for both the Telegram private bot and legacy Node API.
+  // Keep the original provider call as a safe fallback until the new stack is deployed.
+  if (process.env.VORTEX_USE_POLYGLOT_AI === "true" && process.env.PYTHON_AI_SERVICE_URL) {
+    try {
+      const base = process.env.PYTHON_AI_SERVICE_URL.replace(/\\/$/, "");
+      const response = await fetch(base + "/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({messages, image, instructions, model:"gemini:" + model}),
+        signal:AbortSignal.timeout(90_000)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && typeof data.text === "string" && data.text.trim()) return data.text.trim();
+      console.error("Python AI service rejected request; falling back to Node Gemini:", String(data.detail || data.error || response.status).slice(0,250));
+    } catch (error) {
+      console.error("Python AI service unavailable; falling back to Node Gemini:", error.message);
+    }
+  }
   const contents = messages.map(m => ({role:m.role === "assistant" ? "model" : "user",parts:[{text:m.text}]}));
   if (image) {
     const last = [...contents].reverse().find(x => x.role === "user");
@@ -179,6 +197,37 @@ async function chat(req, res) {
   const provider = separator > 0 ? selection.slice(0,separator) : "gemini";
   const model = separator > 0 ? selection.slice(separator+1) : selection;
   if (prepared.image && prepared.image.mimeType.startsWith("video/") && provider !== "gemini") return send(res,400,{error:"Анализ видео сейчас поддерживается через Gemini. Выбери модель Gemini и отправь видео ещё раз."});
+
+  // The legacy Node server remains the public compatibility layer (Telegram auth,
+  // analytics, webhook and rate limiting). AI inference can be routed to Rust/Python
+  // only after an operator explicitly enables the feature flag in deployment.
+  if (process.env.VORTEX_USE_POLYGLOT_AI === "true" && process.env.RUST_GATEWAY_URL) {
+    try {
+      const gateway = process.env.RUST_GATEWAY_URL.replace(/\\/$/, "");
+      const upstream = await fetch(gateway + "/api/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          initData:body.initData,
+          messages:prepared.messages,
+          image:prepared.image,
+          instructions,
+          model:provider + ":" + model
+        }),
+        signal:AbortSignal.timeout(95_000)
+      });
+      const data = await upstream.json().catch(() => ({}));
+      if (upstream.ok && typeof data.text === "string" && data.text.trim()) {
+        return send(res,200,{text:data.text.trim(),provider:data.provider || provider,model:data.model || model});
+      }
+      if (upstream.status >= 400 && upstream.status < 500) {
+        return send(res,upstream.status,{error:String(data.error || "AI request rejected").slice(0,350)});
+      }
+      console.error("Rust/Python AI gateway unavailable; using legacy provider:",String(data.error || upstream.status).slice(0,250));
+    } catch (error) {
+      console.error("Rust/Python AI gateway unavailable; using legacy provider:",error.message);
+    }
+  }
 
   if(provider==="deepseek"){
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
