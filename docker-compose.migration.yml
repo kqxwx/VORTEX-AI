@@ -2,26 +2,46 @@ services:
   ai:
     build: ./services/python-ai
     environment:
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
-      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     expose:
       - "8000"
     restart: unless-stopped
 
   gateway:
-    image: rust:1.85-bookworm
-    working_dir: /workspace
-    volumes:
-      - ./services/rust-gateway:/workspace
+    build:
+      context: .
+      dockerfile: services/rust-gateway/Dockerfile
     environment:
       PORT: "8080"
       AI_SERVICE_URL: http://ai:8000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
       RUST_LOG: info
-    command: sh -c "cargo run --release"
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     depends_on:
+      - ai
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      PORT: "3000"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      VORTEX_USE_POLYGLOT_AI: ${VORTEX_USE_POLYGLOT_AI:-false}
+      RUST_GATEWAY_URL: http://gateway:8080
+      PYTHON_AI_SERVICE_URL: http://ai:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - gateway
       - ai
     restart: unless-stopped
 
