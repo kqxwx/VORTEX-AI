@@ -1487,3 +1487,15 @@ button,[role=tab],select,input[type=checkbox],input[type=range]{touch-action:man
  .mobile-nav button small{font-size:8px;white-space:nowrap}
 }
 @media(max-width:360px){.mobile-nav button small{font-size:7px}.settings-tab{font-size:10px}}
+
+/* Galaxy theme: balanced contrast and restrained glow */
+body[data-theme="galaxy"]{--bg:#090b1c;--panel:#11152a;--panel-2:#171d36;--panel-3:#20294a;--line:rgba(171,160,255,.14);--text:#f2f1ff;--muted:#a1a2c2;--soft:#d1d0ed;--purple:#a294ff;--purple-2:#7668d8;--cyan:#78cde8;--green:#82d8c0;--danger:#ff8ca8}
+body[data-theme="galaxy"] .ambient-one{background:#7865ff;opacity:.17}body[data-theme="galaxy"] .ambient-two{background:#4b9dd8;opacity:.14}
+body[data-theme="galaxy"] .sidebar{background:rgba(10,12,30,.96)}
+body[data-theme="galaxy"] .nav-link:hover,body[data-theme="galaxy"] .nav-link.active{background:linear-gradient(110deg,rgba(126,105,222,.2),rgba(70,148,190,.1))}
+body[data-theme="galaxy"] .new-chat-button{border-color:rgba(162,148,255,.28);background:linear-gradient(110deg,rgba(126,105,222,.18),rgba(70,148,190,.08))}
+body[data-theme="galaxy"] .hero-card,body[data-theme="galaxy"] .studio-welcome{background:radial-gradient(ellipse at 78% 36%,rgba(126,105,222,.19),transparent 42%),linear-gradient(112deg,#17172f,#11162a 68%,#121d32)}
+body[data-theme="galaxy"] .surface-card,body[data-theme="galaxy"] .settings-panel,body[data-theme="galaxy"] .chat-panel,body[data-theme="galaxy"] .task-card,body[data-theme="galaxy"] .project-card{border-color:var(--line)}
+body[data-theme="galaxy"] .mobile-nav{background:rgba(13,16,37,.94);border-color:rgba(171,160,255,.2)}
+.preview-galaxy{background:radial-gradient(circle at 30% 25%,#a294ff 0 7%,transparent 8%),radial-gradient(circle at 75% 65%,#78cde8 0 5%,transparent 6%),linear-gradient(135deg,#090b1c,#28204f 55%,#102d48)}
+.preview-galaxy i:nth-child(1){background:#a294ff}.preview-galaxy i:nth-child(2){background:#78cde8}.preview-galaxy i:nth-child(3){background:#5b4db4}
