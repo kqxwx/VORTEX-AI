@@ -1379,3 +1379,41 @@ button,input,textarea,select{max-width:100%}
 @media(max-width:390px){.main-content{padding-left:9px!important;padding-right:9px!important}.chat-shell{height:calc(100dvh - 166px);min-height:340px}.mobile-nav{left:8px;right:8px;max-width:calc(100vw - 16px)}.mobile-nav button svg{width:21px;height:21px}.mobile-nav button small{font-size:9px}.chat-toolbar-actions{grid-template-columns:minmax(0,1fr) 36px 36px}.chat-toolbar-actions .icon-button{width:36px;height:36px;min-width:36px}.composer{gap:3px}.composer-tool{width:32px;height:34px;min-width:32px}.send-button{width:35px;height:35px;min-width:35px}}
 @media(min-width:761px) and (max-width:1100px){.chat-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.chat-toolbar-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 40px 40px;min-width:0}}
 @media(prefers-reduced-motion:reduce){.mobile-nav *,.chat-shell *{animation:none!important;transition:none!important}}
+
+
+/* Mobile finishing pass: consistent four-tab navigation, safe-area spacing and touch targets. */
+@media(max-width:760px){
+  .app-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+  .main-content{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+  .mobile-nav{
+    left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom) + 9px)!important;
+    height:68px!important;padding:6px!important;display:flex!important;align-items:stretch!important;
+    justify-content:space-between!important;gap:5px!important;border-radius:20px!important;
+  }
+  .mobile-nav button{
+    flex:1 1 0!important;min-width:0!important;width:auto!important;height:54px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    flex-direction:column!important;gap:4px!important;padding:3px 2px!important;
+    border-radius:14px!important;touch-action:manipulation;
+  }
+  .mobile-nav button svg{width:21px!important;height:21px!important;flex:none}
+  .mobile-nav button small{display:block!important;max-width:100%;font-size:9px!important;line-height:1.1;white-space:nowrap}
+  .mobile-nav button.active{border-color:rgba(139,217,232,.3)!important;background:linear-gradient(145deg,rgba(78,168,190,.25),rgba(42,105,143,.17))!important}
+  .settings-tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior-x:contain}
+  .settings-tabs::-webkit-scrollbar{display:none}
+  .settings-tabs .settings-tab{flex:0 0 auto!important;min-width:84px!important;padding:10px 12px!important}
+  .tool-card,.feature-card,.project-card,.surface-card,.settings-panel{scroll-margin-bottom:110px}
+  .chat-shell{scroll-margin-bottom:110px}
+  .topbar-action,.topbar-profile,.mobile-menu-button{min-height:40px}
+}
+@media(max-width:390px){
+  .mobile-nav{left:8px!important;right:8px!important}
+  .mobile-nav button svg{width:20px!important;height:20px!important}
+  .mobile-nav button small{font-size:8px!important}
+  .main-content{padding-left:10px!important;padding-right:10px!important}
+}
+@media(max-height:520px) and (max-width:760px){
+  .mobile-nav{height:58px!important;bottom:6px!important}
+  .mobile-nav button{height:46px!important}
+  .mobile-nav button svg{width:18px!important;height:18px!important}
+}
