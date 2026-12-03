@@ -158,12 +158,12 @@ function navigate(view){
  const target=$('#view-'+view);if(!target)return;
  $$('.view').forEach(el=>el.classList.toggle('active',el===target));
  $$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
- const labels={home:'Моё пространство',assistant:'AI-ассистент',secretary:'AI-секретарь',study:'Обучение',planner:'Планировщик',translate:'Переводчик',projects:'Проекты',play:'Перезагрузка',admin:'Администрирование',profile:'Личный профиль',settings:'Настройки'};
+ const labels={home:'Моё пространство',assistant:'AI-ассистент',secretary:'AI-секретарь',study:'Обучение',planner:'Планировщик',translate:'Переводчик',projects:'Проекты',play:'Перезагрузка',admin:'Администрирование',studio:'VORTEX Studio',profile:'Личный профиль',settings:'Настройки'};
  $('#crumbCurrent').textContent=labels[view]||'VORTEX AI';
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
  if(tg){try{if(view==='home')tg.BackButton.hide();else tg.BackButton.show()}catch{}}
- if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();
+ if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();if(view==='studio')renderStudio();
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-view]');if(el){e.preventDefault();navigate(el.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
@@ -583,6 +583,35 @@ on('#dailyQuestComplete','click',()=>{
  toast('Класс! +'+reward+' XP. Продолжай в своём темпе ✨');
 });
 renderDailyQuest();
+
+
+// VORTEX Studio: local-first personal tools and AI-assisted creative prompts.
+const STUDIO_KEYS={habits:'vortex-studio-habits',journal:'vortex-studio-journal',budget:'vortex-studio-budget',avatar:'vortex-studio-avatar'};
+let studioHabits=read(STUDIO_KEYS.habits,[]);if(!Array.isArray(studioHabits))studioHabits=[];
+let studioJournal=read(STUDIO_KEYS.journal,[]);if(!Array.isArray(studioJournal))studioJournal=[];
+let studioBudget=read(STUDIO_KEYS.budget,[]);if(!Array.isArray(studioBudget))studioBudget=[];
+const quizBank=[
+ {q:'Какой язык чаще всего используют для интерактивности в браузере?',a:['Python','JavaScript','SQL'],correct:1,why:'JavaScript работает прямо в браузере и управляет интерактивностью страниц.'},
+ {q:'Что помогает надёжнее запоминать материал?',a:['Повторение с интервалами','Читать один раз всю ночь','Не проверять себя'],correct:0,why:'Интервальное повторение помогает закреплять знания надолго.'},
+ {q:'Что лучше сделать с большой задачей?',a:['Откладывать её','Разбить на небольшие шаги','Делать всё одновременно'],correct:1,why:'Небольшие конкретные шаги упрощают старт и помогают видеть прогресс.'},
+ {q:'Что такое HTML?',a:['Язык разметки веб-страниц','База данных','Графический редактор'],correct:0,why:'HTML задаёт структуру содержимого веб-страницы.'}
+];let quizIndex=0;
+function renderQuiz(){const q=quizBank[quizIndex%quizBank.length];$('#academyQuestion').textContent=q.q;const root=$('#academyOptions');root.replaceChildren();q.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.dataset.quizAnswer=String(i);b.textContent=answer;root.append(b)});$('#academyFeedback').textContent='Выбери ответ — здесь нет штрафов за ошибки.'}
+function renderHabits(){const root=$('#habitList');if(!root)return;root.replaceChildren();if(!studioHabits.length){const p=document.createElement('p');p.className='studio-empty';p.textContent='Добавь привычку, которую хочешь попробовать.';root.append(p);return}studioHabits.forEach(item=>{const row=document.createElement('label');row.className='studio-habit-row';const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.addEventListener('change',()=>{item.done=check.checked;write(STUDIO_KEYS.habits,studioHabits);renderHabits()});const span=document.createElement('span');span.textContent=item.name;span.className=item.done?'is-done':'';const del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Удалить привычку');del.addEventListener('click',()=>{studioHabits=studioHabits.filter(x=>x.id!==item.id);write(STUDIO_KEYS.habits,studioHabits);renderHabits()});row.append(check,span,del);root.append(row)})}
+function renderJournal(){const root=$('#journalEntries');if(!root)return;root.replaceChildren();studioJournal.slice(0,4).forEach(entry=>{const item=document.createElement('article');item.className='journal-entry';const date=document.createElement('small');date.textContent=new Date(entry.at).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'});const p=document.createElement('p');p.textContent=entry.text;item.append(date,p);root.append(item)})}
+function renderBudget(){const balance=studioBudget.reduce((sum,x)=>sum+(x.type==='plus'?1:-1)*x.amount,0);$('#budgetBalance').textContent=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(balance);const root=$('#budgetEntries');root.replaceChildren();studioBudget.slice(0,6).forEach(entry=>{const row=document.createElement('div');row.className='budget-entry';const label=document.createElement('span');label.textContent=entry.label;const amount=document.createElement('b');amount.textContent=(entry.type==='plus'?'+':'−')+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(entry.amount);amount.className=entry.type==='plus'?'income':'expense';row.append(label,amount);root.append(row)})}
+function renderStudioAvatar(){const avatar=read(STUDIO_KEYS.avatar,'🌌');$('[data-avatar]').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===avatar));$('#avatarStatus').textContent='Текущий образ: '+avatar}
+function renderStudio(){renderQuiz();renderHabits();renderJournal();renderBudget();renderStudioAvatar();const journal=$('#journalInput');if(journal)journal.value=''}
+on('#habitForm','submit',e=>{e.preventDefault();const input=$('#habitInput'),name=input.value.trim();if(!name)return;if(studioHabits.length>=30){toast('Можно добавить до 30 привычек');return}studioHabits.unshift({id:'h'+Date.now(),name,done:false});write(STUDIO_KEYS.habits,studioHabits);input.value='';renderHabits()});
+on('#saveJournal','click',()=>{const input=$('#journalInput'),value=input.value.trim();if(!value){toast('Сначала напиши заметку');return}studioJournal.unshift({id:'j'+Date.now(),text:value.slice(0,5000),at:Date.now()});studioJournal=studioJournal.slice(0,100);write(STUDIO_KEYS.journal,studioJournal);input.value='';$('#journalStatus').textContent='Сохранено локально';renderJournal();toast('Заметка сохранена на устройстве')});
+on('#budgetForm','submit',e=>{e.preventDefault();const label=$('#budgetLabel').value.trim(),amount=Number($('#budgetAmount').value),type=$('#budgetType').value;if(!label||!Number.isFinite(amount)||amount<=0||amount>10000000){toast('Проверь название и сумму');return}studioBudget.unshift({id:'b'+Date.now(),label,amount,type,at:Date.now()});studioBudget=studioBudget.slice(0,200);write(STUDIO_KEYS.budget,studioBudget);$('#budgetLabel').value='';$('#budgetAmount').value='';renderBudget()});
+on('#academyNext','click',()=>{quizIndex=(quizIndex+1)%quizBank.length;renderQuiz()});
+on('#academyOptions','click',e=>{const b=e.target.closest('[data-quiz-answer]');if(!b)return;const q=quizBank[quizIndex%quizBank.length],correct=Number(b.dataset.quizAnswer)===q.correct;$('#academyFeedback').textContent=(correct?'Верно! ':'Почти! ')+q.why;$('[data-quiz-answer]').forEach(x=>{x.disabled=true;if(Number(x.dataset.quizAnswer)===q.correct)x.classList.add('correct')})});
+on('#avatarChoices','click',e=>{const b=e.target.closest('[data-avatar]');if(!b)return;write(STUDIO_KEYS.avatar,b.dataset.avatar);renderStudioAvatar();toast('Аватар обновлён')});
+on('#studioSearch','input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');$('[data-studio-key]').forEach(card=>{card.hidden=!card.textContent.toLocaleLowerCase('ru').includes(q)})});
+on('#studioGrid','click',e=>{const b=e.target.closest('[data-studio-prompt]');if(!b)return;const type=b.dataset.studioPrompt;const fields={mindmap:['mindmapTopic','Составь подробную карту мыслей по теме: '],creative:['creativeTopic','Предложи креативные идеи по теме: '],code:['codeTopic','Помоги создать учебный мини-проект и объясни код пошагово. Тема: ']};const [id,prefix]=fields[type];const topic=$('#'+id).value.trim();if(!topic){toast('Сначала напиши тему');$('#'+id).focus();return}navigate('assistant');sendToAI(prefix+topic+(type==='mindmap'?'. Дай центральную тему, ветви, подпункты и связи в понятной иерархии.':type==='creative'?'. Предложи несколько оригинальных вариантов и помоги выбрать лучший.':'. Начни с плана, затем дай код и объясни его простыми словами.'))});
+on('#view-studio','click',e=>{const nav=e.target.closest('[data-view]');if(nav&&nav.dataset.view==='studio')renderStudio()});
+const originalNavigate=navigate;
 
 renderHistory();renderChat();updateChatMode();
 loadCloudChats();
