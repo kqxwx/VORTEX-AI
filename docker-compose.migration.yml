@@ -24,3 +24,19 @@ services:
     depends_on:
       - ai
     restart: unless-stopped
+
+  java-jobs:
+    build: ./services/java-jobs
+    environment:
+      SERVER_PORT: "8081"
+    expose:
+      - "8081"
+    restart: unless-stopped
+
+  go-events:
+    build: ./services/go-events
+    environment:
+      PORT: "8092"
+    expose:
+      - "8092"
+    restart: unless-stopped
