@@ -1,0 +1,36 @@
+/* WINTER THEME RESTORE — icy navy, frost blue, snowfall */
+body[data-theme="winter"]{--bg:#061522!important;--panel:#0d2435!important;--panel-2:#123149!important;--panel-3:#1a4059!important;--line:rgba(180,225,255,.2)!important;--text:#f2fbff!important;--muted:#a5c5d8!important;--soft:#d2eaf7!important;--purple:#a9e3ff!important;--purple-2:#69bde4!important;--cyan:#9af0f5!important;--green:#9be9d1!important;--danger:#ff9bad!important;color:var(--text)!important;background:radial-gradient(ellipse at 12% 0%,rgba(55,151,204,.2),transparent 38%),radial-gradient(ellipse at 88% 16%,rgba(135,194,255,.13),transparent 34%),linear-gradient(145deg,#061522,#0a2033 48%,#0a172b)!important;background-attachment:fixed!important}
+body[data-theme="winter"] .sidebar{background:linear-gradient(180deg,rgba(8,28,44,.97),rgba(7,22,37,.96))!important;border-color:rgba(177,225,255,.17)!important}
+body[data-theme="winter"] .topbar{border-color:rgba(177,225,255,.17)!important}
+body[data-theme="winter"] .brand-ai,body[data-theme="winter"] .mobile-brand span{color:#a7eaff!important}
+body[data-theme="winter"] .brand-mark i{background:linear-gradient(180deg,#e1fbff,#68b8ca)!important}
+body[data-theme="winter"] .new-chat-button{border-color:#83d9ff44!important;background:linear-gradient(110deg,#56c7f02b,#6b91dc14)!important;color:#e8fbff!important}
+body[data-theme="winter"] .nav-link{color:#a9c1c9!important}
+body[data-theme="winter"] .nav-link:hover,body[data-theme="winter"] .nav-link.active{background:#1b3c55!important;color:#f1fcff!important;box-shadow:inset 3px 0 #9ce4ed!important}
+body[data-theme="winter"] .nav-icon,body[data-theme="winter"] .new-chat-button span{color:#9edce6!important}
+body[data-theme="winter"] .welcome-header .eyebrow,body[data-theme="winter"] .page-heading .eyebrow{background:#25648730!important;border-color:#83d9ff55!important;color:#bcecff!important}
+body[data-theme="winter"] .hero-card{background:radial-gradient(ellipse at 77% 35%,rgba(84,175,226,.25),transparent 38%),linear-gradient(112deg,#12344c,#0d263b 68%,#102d45)!important;border-color:#83d9ff55!important;box-shadow:0 24px 70px #0005,inset 0 1px #ffffff18!important}
+body[data-theme="winter"] .hero-kicker{color:#bcecff!important}
+body[data-theme="winter"] .hero-copy p{color:#b4d2e3!important}
+body[data-theme="winter"] .primary-button{background:linear-gradient(105deg,#55b7df,#397da9)!important;border-color:#a9e3ff55!important;box-shadow:0 10px 28px #3c9cc933!important;color:#f4fcff!important}
+body[data-theme="winter"] .orb-core{background:radial-gradient(circle at 35% 25%,#e0faff,#75cbe9 36%,#214b70 72%)!important;box-shadow:0 0 70px #70c8ed55,inset 0 0 28px #fff5!important}
+body[data-theme="winter"] .orbit{border-color:#9ce4ed88!important}
+body[data-theme="winter"] .tool-card{background:linear-gradient(145deg,#123149,#0d2435)!important;border-color:#9ed9f333!important}
+body[data-theme="winter"] .tool-card:hover{background:#1a4059!important;border-color:#9ce4ed88!important}
+body[data-theme="winter"] .tool-icon{background:linear-gradient(145deg,#205675,#183e5b)!important;color:#c5f2ff!important}
+body[data-theme="winter"] .daily-quest-card{background:radial-gradient(ellipse at 90% 0%,#4a9cc544,transparent 42%),linear-gradient(110deg,#123149,#0d2435)!important;border-color:#9ed9f355!important}
+body[data-theme="winter"] .surface-card,body[data-theme="winter"] .settings-panel,body[data-theme="winter"] .project-card,body[data-theme="winter"] .feature-card,body[data-theme="winter"] .chat-shell,body[data-theme="winter"] .secretary-card,body[data-theme="winter"] .studio-feature{background:linear-gradient(145deg,#102b40,#0c2133)!important;border-color:rgba(180,225,255,.2)!important}
+body[data-theme="winter"] .chat-shell{background:#0b2031!important}
+body[data-theme="winter"] .chat-toolbar{background:#123149!important;border-color:rgba(180,225,255,.2)!important}
+body[data-theme="winter"] .ai-status-orb,body[data-theme="winter"] .welcome-symbol{background:linear-gradient(145deg,#76cce9,#275b7b)!important;box-shadow:0 0 28px #69bde455!important}
+body[data-theme="winter"] .chat-welcome{background:linear-gradient(145deg,#123149,#0d2435)!important;border-color:#9ed9f344!important}
+body[data-theme="winter"] .suggestions button{background:#1a4059!important;border-color:#9ed9f355!important;color:#e6f8ff!important}
+body[data-theme="winter"] .composer{background:#102b40!important;border-color:#83d9ff66!important}
+body[data-theme="winter"] .send-button{background:linear-gradient(140deg,#55b7df,#397da9)!important;box-shadow:0 5px 16px #3c9cc944!important}
+body[data-theme="winter"] .settings-tabs{background:#0d2435!important;border-color:#9ed9f344!important}
+body[data-theme="winter"] .settings-tab.active{background:linear-gradient(110deg,#205675,#183e5b)!important;color:#f2fbff!important}
+body[data-theme="winter"] .mobile-nav{background:rgba(7,22,37,.97)!important;border-color:#9ed9f355!important}
+body[data-theme="winter"] .mobile-nav button.active{background:linear-gradient(145deg,#205675,#183e5b)!important;color:#fff!important}
+body[data-theme="winter"] .toast{background:#123149!important;border-color:#9ed9f366!important}
+body[data-theme="winter"] .ambient-one{background:#58bce9!important;opacity:.2!important}
+body[data-theme="winter"] .ambient-two{background:#8c9cff!important;opacity:.18!important}
