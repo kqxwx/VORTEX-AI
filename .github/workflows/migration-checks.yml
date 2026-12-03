@@ -1,0 +1,32 @@
+name: Migration scaffold checks
+
+on:
+  push:
+    branches: ["rewrite/rust-python-cpp"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo check --manifest-path services/rust-gateway/Cargo.toml
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r services/python-ai/requirements.txt
+      - run: python -m compileall -q services/python-ai/app
+
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S services/cpp-core -B build/cpp
+      - run: cmake --build build/cpp --config Release
