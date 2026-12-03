@@ -178,6 +178,7 @@ async function chat(req, res) {
   const separator = selection.indexOf(":");
   const provider = separator > 0 ? selection.slice(0,separator) : "gemini";
   const model = separator > 0 ? selection.slice(separator+1) : selection;
+  if (prepared.image && prepared.image.mimeType.startsWith("video/") && provider !== "gemini") return send(res,400,{error:"Анализ видео сейчас поддерживается через Gemini. Выбери модель Gemini и отправь видео ещё раз."});
 
   if(provider==="deepseek"){
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
