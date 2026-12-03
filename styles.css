@@ -377,16 +377,10 @@ body[data-font="large"] .main-content{font-size:1.08rem}
 @media(max-width:760px){body[data-device="comfortable"] .main-content,body[data-device="compact"] .main-content{padding-left:12px;padding-right:12px}body[data-device="auto"] .main-content{padding-left:14px;padding-right:14px}}
 @media(prefers-reduced-motion:reduce){.snowflake{animation:none!important;display:none!important}}
 
-/* Font scale must affect pixel-sized labels and controls too, not only inherited text. */
-body[data-font="small"] #appShell,body[data-font="small"] .mobile-nav{zoom:.94;width:106.3829787%}
-body[data-font="normal"] #appShell,body[data-font="normal"] .mobile-nav{zoom:1;width:100%}
-body[data-font="large"] #appShell,body[data-font="large"] .mobile-nav{zoom:1.08;width:92.5925926%}
-@media(max-width:760px){
- body[data-font="small"] #appShell{width:106.3829787%}
- body[data-font="large"] #appShell{width:92.5925926%}
- body[data-font="small"] .mobile-nav{width:106.3829787%}
- body[data-font="large"] .mobile-nav{width:92.5925926%}
-}
+/* Font-size preference is applied without zooming layout or widening the viewport. */
+body[data-font="small"] .main-content{font-size:.94rem}
+body[data-font="normal"] .main-content{font-size:1rem}
+body[data-font="large"] .main-content{font-size:1.04rem}
 
 /* Classic VORTEX theme: deep charcoal, violet light and floating dots */
 body[data-theme="classic"]{--bg:#0b0c14;--panel:#131522;--panel-2:#191c2b;--panel-3:#20243a;--line:rgba(151,151,204,.16);--text:#f2f1ff;--muted:#9a9bb5;--purple:#a58cff;--purple-2:#8066df;--cyan:#76cfff;--green:#73d8bd;background:radial-gradient(ellipse at 18% 0%,rgba(108,79,190,.18),transparent 40%),radial-gradient(ellipse at 85% 70%,rgba(54,116,181,.13),transparent 42%),linear-gradient(145deg,#0b0c14,#111323 55%,#0b0d18);background-attachment:fixed}
