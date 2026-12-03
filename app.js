@@ -465,7 +465,38 @@ on('#reduceMotion','change',e=>{appearance.reduceMotion=e.target.checked;saveApp
 on('#snowStyle','change',()=>{appearance.snowStyle='flakes';appearance.snow=true;saveAppearance('Снежинки включены ❄')});
 [['snowDensity','snowCount','snowDensityValue',v=>String(v)],['snowSpeed','snowSpeed','snowSpeedValue',v=>String(v)+'×'],['snowSize','snowSize','snowSizeValue',v=>String(v)+'×']].forEach(([id,key,label,format])=>on('#'+id,'input',e=>{appearance[key]=Number(e.target.value);$('#'+label).textContent=format(appearance[key]);appearance.snow=true;saveAppearance('Параметры эффекта обновлены')}));
 
-document.addEventListener('click',event=>{const button=event.target.closest('[data-settings-tab]');if(!button)return;const tab=button.dataset.settingsTab;if(!tab)return;$$('[data-settings-tab]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active))});$$('[data-settings-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.settingsPanel===tab));});
+function activateSettingsTab(tab){
+ const allowed=['profile','design','ai','data'];
+ if(!allowed.includes(tab))return;
+ $('[data-settings-tab]').forEach(item=>{
+  const active=item.dataset.settingsTab===tab;
+  item.classList.toggle('active',active);
+  item.setAttribute('aria-selected',String(active));
+  item.setAttribute('tabindex',active?'0':'-1');
+ });
+ $('[data-settings-panel]').forEach(panel=>{
+  const active=panel.dataset.settingsPanel===tab;
+  panel.classList.toggle('active',active);
+  panel.hidden=!active;
+ });
+}
+document.addEventListener('click',event=>{
+ const button=event.target instanceof Element?event.target.closest('[data-settings-tab]'):null;
+ if(!button)return;
+ event.preventDefault();
+ activateSettingsTab(button.dataset.settingsTab);
+});
+document.addEventListener('keydown',event=>{
+ const button=event.target instanceof Element?event.target.closest('[data-settings-tab]'):null;
+ if(!button||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ event.preventDefault();
+ const tabs=$('[data-settings-tab]');
+ const index=tabs.indexOf(button);
+ const next=tabs[(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+ activateSettingsTab(next.dataset.settingsTab);
+ next.focus();
+});
+activateSettingsTab($('.settings-tab.active')?.dataset.settingsTab||'profile');
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
 on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
