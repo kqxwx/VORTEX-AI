@@ -28,6 +28,13 @@ class ProviderContractTests(unittest.TestCase):
         self.assertEqual(payload.messages[0].text, "hello")
         self.assertEqual(payload.initData, "telegram-init-data")
 
+    def test_full_legacy_system_prompt_and_custom_instructions_fit(self):
+        payload = ChatRequest.model_validate({
+            "messages": [{"role": "user", "text": "hello"}],
+            "instructions": "x" * 6500,
+        })
+        self.assertEqual(len(payload.instructions), 6500)
+
 
 if __name__ == "__main__":
     unittest.main()
