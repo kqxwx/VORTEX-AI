@@ -432,19 +432,6 @@ async function telegramCall(method, payload = {}) {
   if (!response.ok || !data.ok) throw new Error(data.description || "Telegram API error " + response.status);
   return data.result;
 }
-const TELEGRAM_MAIN_KEYBOARD = {
-  keyboard:[
-    [{text:"AI-чат"},{text:"Код"}],
-    [{text:"Учёба"},{text:"Перевод"}],
-    [{text:"Тексты"},{text:"Задание дня"}],
-    [{text:"Мой уровень"},{text:"Очистить чат"}],
-    [{text:"Помощь"}]
-  ],
-  resize_keyboard:true,
-  is_persistent:true,
-  input_field_placeholder:"Напиши сообщение VORTEX AI…"
-};
-const TELEGRAM_MENU = "Выбери действие кнопкой ниже или просто напиши сообщение. Кнопки отправляют обычные команды боту — никаких неработающих декоративных элементов.";
 async function telegramSend(chatId, text, extra = {}) {
   const value = String(text || "Не получилось сформировать ответ. Попробуй ещё раз.").trim();
   const chunks = [];
@@ -508,19 +495,7 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId,"Пока я умею работать с текстовыми сообщениями. Напиши, что тебе нужно 🙂");
     return;
   }
-  const buttonActions = {
-    "AI-чат":"/chat",
-    "Код":"/programming",
-    "Учёба":"/study",
-    "Перевод":"/translate",
-    "Тексты":"/writing",
-    "Задание дня":"/daily",
-    "Мой уровень":"/level",
-    "Очистить чат":"/clear",
-    "Помощь":"/help"
-  };
-  const normalizedText=buttonActions[text]||text;
-  const command = telegramCommand(normalizedText);
+  const command = telegramCommand(text);
   if (command) {
     const {name,args} = command;
     const modes = {
@@ -531,34 +506,17 @@ async function telegramHandleUpdate(update) {
       writing:["writing","✍️ Режим работы с текстами включён. Пришли текст или опиши, что нужно написать."],
       chat:["chat","💬 Обычный режим общения включён."]
     };
-    if (name === "start" || name === "help" || name === "menu") {
+    if (name === "start" || name === "help") {
       if(name==="start")recordBotStart(message.from.id,update.update_id);
       telegramModes.set(String(chatId),"chat");
       await telegramSend(chatId,
-        "VORTEX AI\n\nПривет! Я твой AI-помощник. Выбирай нужный режим кнопками внизу или просто напиши вопрос.\n\nAI-чат — универсальные вопросы\nКод — программирование и отладка\nУчёба — объяснения и задачи\nПеревод — перевод текста\nТексты — письма и редактура\nЗадание дня — небольшая идея для практики\nМой уровень — информация о возможностях бота\nОчистить чат — удалить контекст переписки\n\nКнопки отправляют команды боту, а не являются картинками.",
-        {reply_markup:TELEGRAM_MAIN_KEYBOARD});
+        "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂");
       return;
     }
     if (name === "clear" || name === "reset") {
       telegramHistories.delete(String(chatId));
       await deleteTelegramMemory(chatId);
       await telegramSend(chatId,"История и сохранённая память этого чата удалены.");
-      return;
-    }
-    if(name==="daily") {
-      const tasks=[
-        "Попробуй объяснить сложную тему так, будто рассказываешь её другу. Напиши тему — я помогу упростить объяснение.",
-        "Выбери одну маленькую задачу, которую откладывал. Опиши её — вместе разобьём на три простых шага.",
-        "Узнай сегодня один новый факт. Напиши тему, которая тебе интересна, и я подготовлю мини-викторину.",
-        "Создай маленькую идею для проекта. Напиши сферу — я помогу придумать первый прототип."
-      ];
-      const day=Math.floor(Date.now()/86400000);
-      const task=tasks[(day+Number(message.from.id)%tasks.length)%tasks.length];
-      await telegramSend(chatId,"ЗАДАНИЕ ДНЯ\n\n"+task+"\n\nНапиши свой ответ — разберём его вместе.",{reply_markup:TELEGRAM_MAIN_KEYBOARD});
-      return;
-    }
-    if(name==="level") {
-      await telegramSend(chatId,"ТВОЙ VORTEX-ПРОФИЛЬ\n\nСейчас доступны: AI-чат, программирование, обучение, переводчик, тексты и ежедневные задания.\n\nЯ не показываю выдуманный XP или уровень: систему прогресса добавлю после подключения надёжного постоянного хранения.",{reply_markup:TELEGRAM_MAIN_KEYBOARD});
       return;
     }
     if (modes[name]) {
@@ -593,9 +551,6 @@ async function startTelegramBot() {
   const commands = [
     {command:"start",description:"Запустить VORTEX AI"},
     {command:"help",description:"Список команд"},
-    {command:"menu",description:"Открыть меню кнопок"},
-    {command:"daily",description:"Получить задание дня"},
-    {command:"level",description:"Возможности и профиль"},
     {command:"programming",description:"Программирование и отладка"},
     {command:"code",description:"Режим написания кода"},
     {command:"study",description:"Учёба и объяснения"},
@@ -614,7 +569,7 @@ async function startTelegramBot() {
       allowed_updates: ["message"],
       drop_pending_updates: false
     });
-    await telegramCall("setMyCommands",{commands});\n    await telegramCall("setChatMenuButton",{menu_button:{type:"commands"}});
+    await telegramCall("setMyCommands",{commands});
     const me = await telegramCall("getMe");
     console.log("Telegram webhook enabled: @" + me.username + " -> " + webhookUrl);
   } catch (error) {
