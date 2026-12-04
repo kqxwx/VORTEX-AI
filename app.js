@@ -58,7 +58,8 @@ function saveAppearance(message='Внешний вид сохранён'){
  const status=$('#appearanceStatus');if(status)status.textContent=message;
 }
 function syncAppearanceUI(){
- $$('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
+ const winterOnly=$('.winter-controls');if(winterOnly)winterOnly.hidden=appearance.theme!=='winter';
+ $('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
  if($('#snowToggle'))$('#snowToggle').checked=!!appearance.snow;
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
@@ -142,7 +143,7 @@ function updateProfileUI(){
  ['#sideAvatar','#topProfileAvatar','#profileAvatar','#profileBigAvatar'].forEach(selector=>{
   const avatar=$(selector);if(!avatar)return;
   avatar.replaceChildren();
-  if(photo){
+  if(photo&&!getText('vortex-profile-avatar','')){
    const image=document.createElement('img');image.src=photo;image.alt='Фото профиля Telegram';image.loading='lazy';image.referrerPolicy='no-referrer';
    image.addEventListener('error',()=>{avatar.replaceChildren();avatar.textContent=initial},{once:true});
    avatar.append(image);
@@ -514,6 +515,9 @@ function renderPersonalProfile(){
  $('#profileStatusEdit').value=getText(KEYS.status,'');
  $('#profileGoalEdit').value=getText(KEYS.goal,'');
  $('#profileDisplayName').textContent=name;
+ $('#profileBioDisplay').textContent=getText(KEYS.bio,'')||'Добавь пару слов о себе — это поможет оформить личное пространство.';
+ $('#profileStatusDisplay').textContent=getText(KEYS.status,'')||'Не задан';
+ $('#profileGoalDisplay').textContent=getText(KEYS.goal,'')||'Не задана';
  $('#profileBigAvatar').textContent=avatar;
  $('#sideAvatar').textContent=avatar;
  $('#topProfileAvatar').textContent=avatar;
@@ -538,12 +542,12 @@ on('#copyPersonalProfile','click',async()=>{
 });
 
 function exportSettings(){
- const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:tasks,projects:projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
+ const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),avatar:getText('vortex-profile-avatar','🌌'),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:tasks,projects:projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vortex-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 on('#exportSettings','click',()=>{exportSettings();toast('Экспорт настроек подготовлен')});
 on('#importSettings','click',()=>$('#importSettingsFile').click());
-on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
+on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.avatar==='string'&&['🌌','🚀','🧠','⚡','🐺','🎧','🪐','💠'].includes(data.avatar))setText('vortex-profile-avatar',data.avatar);if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
 on('#clearChatHistory','click',()=>{if(!confirm('Удалить все сохранённые диалоги на этом устройстве?'))return;conversations=[];activeId=null;activeChat=null;chatHistory=[];remove(KEYS.history);remove('vortex-chat');clearCloudChats();renderHistory();renderChat();toast('История очищена')});
 on('#resetAllSettings','click',()=>{if(!confirm('Сбросить профиль, настройки и локальные данные VORTEX?'))return;Object.values(KEYS).forEach(remove);remove('vortex-chat');remove('vortex-theme');remove('vortex-dashboard');clearCloudChats().finally(()=>location.reload())});
 const legalDocuments={
