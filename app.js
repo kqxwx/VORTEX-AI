@@ -146,7 +146,7 @@ function updateProfileUI(){
    const image=document.createElement('img');image.src=photo;image.alt='Фото профиля Telegram';image.loading='lazy';image.referrerPolicy='no-referrer';
    image.addEventListener('error',()=>{avatar.replaceChildren();avatar.textContent=initial},{once:true});
    avatar.append(image);
-  }else avatar.textContent=initial;
+  }else avatar.textContent=getText('vortex-profile-avatar','🌌');
   avatar.classList.toggle('has-photo',!!photo);
  });
  if($('#nameInput'))$('#nameInput').value=getText(KEYS.name,tgUser?.first_name||'');
@@ -533,7 +533,7 @@ on('#savePersonalProfile','click',()=>{
 on('#profileAvatarPicker','click',e=>{const b=e.target.closest('[data-profile-avatar]');if(!b)return;setText('vortex-profile-avatar',b.dataset.profileAvatar);renderPersonalProfile();updateProfileUI();toast('Аватар обновлён')});
 on('#copyPersonalProfile','click',async()=>{
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
- const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name].join('\n');
+ const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name,'О себе: '+getText(KEYS.bio,''),'Статус: '+getText(KEYS.status,''),'Цель: '+getText(KEYS.goal,'')].join('\n');
  try{await navigator.clipboard.writeText(card);toast('Карточка профиля скопирована')}catch{toast('Не удалось скопировать карточку')}
 });
 
