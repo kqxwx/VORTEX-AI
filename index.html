@@ -10,17 +10,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=44">
+  <link rel="stylesheet" href="/styles.css?v=42">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>if(!(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData)){document.documentElement.classList.add("vortex-web-site");document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#f1efe8");document.querySelector('meta[name="color-scheme"]')?.setAttribute("content","light");}</script>
   <link rel="stylesheet" href="/redesign.css?v=1">
   <link rel="stylesheet" href="/palette-restore.css?v=1">
   <link rel="stylesheet" href="/winter-restore.css?v=2">
   <link rel="stylesheet" href="/winter-premium.css?v=1">
-  <link rel="stylesheet" href="/web-creative.css?v=2">
-  <link rel="stylesheet" href="/premium-refresh.css?v=2">
-  <link rel="stylesheet" href="/theme-system.css?v=2">
-  <link rel="stylesheet" href="/vortex-neo.css?v=1">
+  <link rel="stylesheet" href="/web-creative.css?v=1">
+  <link rel="stylesheet" href="/premium-refresh.css?v=1">
+  <link rel="stylesheet" href="/theme-system.css?v=1">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -33,7 +32,7 @@
       <nav class="side-nav" aria-label="Основная навигация">
         <button class="nav-link active" data-view="assistant"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg></span><span>AI-ассистент</span></button>
         
-        <button class="nav-link admin-link" id="adminNavItem" data-view="admin" hidden style="display:none!important"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15v-3m4 3V8m4 7v-5"/></svg></span><span>Администрирование</span></button>
+        <button class="nav-link admin-link" id="adminNavItem" data-view="admin" hidden><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15v-3m4 3V8m4 7v-5"/></svg></span><span>Администрирование</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
       <div class="history-block">
@@ -157,7 +156,7 @@
         <div class="feature-grid"><section class="surface-card idea-card"><span class="tool-icon amber">✧</span><span class="eyebrow">DAILY SPARK</span><h3>Генератор идей</h3><p id="ideaText">Иногда достаточно одного нового взгляда.</p><button class="secondary-button" id="newIdeaButton">Новая идея ↗</button></section><section class="surface-card"><span class="tool-icon green">◌</span><span class="eyebrow">MINI RESET</span><h3>Перезагрузка</h3><p>Отложи всё на минуту. Сделай вдох. Выбери одно следующее действие.</p><button class="secondary-button" id="resetMindButton">Мне нужна пауза</button></section></div>
       </section>
 
-      <section class="view" id="view-studio" hidden aria-hidden="true" style="display:none!important">
+      <section class="view" id="view-studio">
         <div class="page-heading"><div><span class="eyebrow">CREATE / LEARN / GROW</span><h1>VORTEX <span class="gradient-text">Studio</span></h1><p>Твоё пространство для идей, навыков, привычек и личных проектов.</p></div></div>
         <div class="studio-welcome surface-card"><div><span class="eyebrow">YOUR CREATIVE SPACE</span><h2>Пробуй новое. Создавай своё.</h2><p>Инструменты сохраняют личные записи на этом устройстве. AI-функции открывают чат с готовым запросом.</p></div><div class="studio-orb">V</div></div>
         <label class="studio-search"><span>⌕</span><input id="studioSearch" type="search" placeholder="Найти инструмент студии…" maxlength="60" aria-label="Поиск по инструментам студии"></label>
@@ -172,7 +171,7 @@
           <section class="studio-feature surface-card" data-studio-key="code"><div class="studio-feature-head"><span class="tool-icon blue">⌘</span><span class="eyebrow">BUILD & EXPLORE</span></div><h3>Code Lab</h3><p>Разбор кода, обучение программированию и мини-проекты.</p><input id="codeTopic" maxlength="180" placeholder="Что хочешь создать или понять?"><button type="button" class="primary-button studio-ai-button" data-studio-prompt="code">Открыть Code Lab ↗</button></section>
         </div>
       </section>
-      <section class="view" id="view-admin" hidden style="display:none!important">
+      <section class="view" id="view-admin">
         <div class="page-heading"><div><span class="eyebrow">PRIVATE CONTROL CENTER</span><h1>Панель <span class="gradient-text">администратора</span></h1><p>Агрегированная статистика использования VORTEX AI.</p></div><button class="secondary-button" id="adminRefresh">Обновить ↻</button></div><div id="adminStatsContent" class="admin-content"><p class="empty-state">Загружаем статистику…</p></div>
       </section>
 
@@ -217,7 +216,7 @@
             </div>
           </div>
           <div class="design-section winter-controls"><div class="design-section-heading"><b>Зимний режим</b><small>Можно включать и выключать отдельно</small></div>
-            <label class="toggle-row"><span><b>Снег и зимние эффекты</b><small>Анимированные снежинки только в теме «Зимняя сказка».</small></span><input type="checkbox" id="snowToggle"></label>
+            <label class="toggle-row"><span><b>Снег и зимние эффекты</b><small>Анимированные снежинки поверх любого оформления.</small></span><input type="checkbox" id="snowToggle"></label>
             <div class="snow-settings">
               <label class="field-label" for="snowStyle">ВИД ЭФФЕКТА</label>
               <select class="settings-input" id="snowStyle"><option value="flakes">Только снежинки ❄</option></select>
@@ -304,6 +303,6 @@
     activate(document.querySelector('.settings-tabs [data-settings-tab].active')?.dataset.settingsTab || 'profile');
   })();
   </script>
-  <script src="/app.js?v=37"></script>
+  <script src="/app.js?v=35"></script>
 </body>
 </html>
