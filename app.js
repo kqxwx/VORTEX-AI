@@ -59,7 +59,7 @@ function saveAppearance(message='Внешний вид сохранён'){
 }
 function syncAppearanceUI(){
  const winterOnly=$('.winter-controls');if(winterOnly)winterOnly.hidden=appearance.theme!=='winter';
- $$('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
+ $('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
  if($('#snowToggle'))$('#snowToggle').checked=!!appearance.snow;
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
