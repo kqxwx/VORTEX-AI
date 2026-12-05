@@ -6,7 +6,7 @@ const on=(selector,event,handler)=>{const element=$(selector);if(element)element
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
 const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats'};
 const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
-const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',format:'Свободный, выбирай удобную структуру',examples:true,clarify:false,instructions:'',saveHistory:true};
+const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
 const modelDefault='gemini:gemini-3.5-flash-lite';
 function read(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
@@ -22,9 +22,9 @@ if(!read('vortex-winter-palette-restored-v1',false)){appearance.theme='winter';a
 if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
-appearance.snow=!!appearance.snow&&appearance.theme==='winter';appearance.reduceMotion=!!appearance.reduceMotion;appearance.ambientGlow=appearance.ambientGlow!==false;appearance.accentColor=/^#[0-9a-f]{6}$/i.test(appearance.accentColor||'')?appearance.accentColor:'';appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
+appearance.snow=!!appearance.snow;if(appearance.theme==='classic')appearance.snow=false;appearance.reduceMotion=!!appearance.reduceMotion;appearance.ambientGlow=appearance.ambientGlow!==false;appearance.accentColor=/^#[0-9a-f]{6}$/i.test(appearance.accentColor||'')?appearance.accentColor:'';appearance.snowCount=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));appearance.snowSpeed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));appearance.snowSize=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));if(appearance.snowSize>1.5)appearance.snowSize=Number((appearance.snowSize/2).toFixed(2));appearance.snowStyle='flakes';
 function buildSnowfall(){
- const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();if(!appearance.snow||appearance.theme!=='winter'){layer.hidden=true;layer.setAttribute('aria-hidden','true');return}layer.hidden=false;layer.setAttribute('aria-hidden','false');
+ const layer=$('#snowfall');if(!layer)return;layer.replaceChildren();if(!appearance.snow||appearance.theme==='classic'){layer.hidden=true;layer.setAttribute('aria-hidden','true');return}layer.hidden=false;layer.setAttribute('aria-hidden','false');
  const count=Math.max(8,Math.min(140,Number(appearance.snowCount)||48));
  const speed=Math.max(.5,Math.min(3,Number(appearance.snowSpeed)||1.4));
  const size=Math.max(.5,Math.min(2,Number(appearance.snowSize)||1));
@@ -47,9 +47,9 @@ function applyAppearance(){
  document.body.dataset.snowStyle=appearance.snowStyle||'flakes';
  document.body.dataset.device=appearance.device;
  document.body.dataset.font=appearance.font;
- document.body.classList.toggle('snow-enabled',!!appearance.snow&&appearance.theme==='winter');
+ document.body.classList.toggle('snow-enabled',!!appearance.snow);
  document.body.classList.toggle('reduce-motion',!!appearance.reduceMotion);
- const layer=$('#snowfall');if(layer){const showSnow=!!appearance.snow&&appearance.theme==='winter';layer.hidden=!showSnow;layer.setAttribute('aria-hidden',String(!showSnow));}
+ const layer=$('#snowfall');if(layer){const showSnow=!!appearance.snow&&appearance.theme!=='classic';layer.hidden=!showSnow;layer.setAttribute('aria-hidden',String(!showSnow));}
  const meta=document.querySelector('meta[name="theme-color"]');
  if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='galaxy'?'#090b1c':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
 }
@@ -58,8 +58,7 @@ function saveAppearance(message='Внешний вид сохранён'){
  const status=$('#appearanceStatus');if(status)status.textContent=message;
 }
 function syncAppearanceUI(){
- const winterOnly=$('.winter-controls');if(winterOnly)winterOnly.hidden=appearance.theme!=='winter';
- $('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
+ $$('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===appearance.theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});
  if($('#snowToggle'))$('#snowToggle').checked=!!appearance.snow;
  if($('#deviceLayout'))$('#deviceLayout').value=appearance.device;
  if($('#fontScale'))$('#fontScale').value=appearance.font;
@@ -143,11 +142,11 @@ function updateProfileUI(){
  ['#sideAvatar','#topProfileAvatar','#profileAvatar','#profileBigAvatar'].forEach(selector=>{
   const avatar=$(selector);if(!avatar)return;
   avatar.replaceChildren();
-  if(photo&&!getText('vortex-profile-avatar','')){
+  if(photo){
    const image=document.createElement('img');image.src=photo;image.alt='Фото профиля Telegram';image.loading='lazy';image.referrerPolicy='no-referrer';
    image.addEventListener('error',()=>{avatar.replaceChildren();avatar.textContent=initial},{once:true});
    avatar.append(image);
-  }else avatar.textContent=getText('vortex-profile-avatar','🌌');
+  }else avatar.textContent=initial;
   avatar.classList.toggle('has-photo',!!photo);
  });
  if($('#nameInput'))$('#nameInput').value=getText(KEYS.name,tgUser?.first_name||'');
@@ -294,9 +293,7 @@ function buildInstructions(){
   'По умолчанию отвечай кратко: сначала точный прямой ответ, затем только необходимые детали. Не повторяй вопрос и не добавляй пустых вступлений. Расширяй ответ, если задача сложная или пользователь просит подробности. Если не уверен — прямо обозначь неопределённость; не угадывай.',
   'Не выдумывай факты, источники, результаты тестов или выполненные действия. Не утверждай, что открыл сайт, запустил код, изменил файлы, отправил сообщение или выполнил действие во внешнем сервисе, если соответствующего инструмента действительно нет и действие не выполнено.',
   'Если задача требует доступа к интернету, актуальным данным, аккаунту или внешнему приложению, честно обозначь отсутствие такого доступа и предложи конкретный следующий шаг. Не выдавай предположения за проверенные сведения.',
-  'Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'. Формат: '+(prefs.format||defaults.format)+'.',
-  prefs.examples===false?'Не добавляй примеры без необходимости.':'Добавляй короткие практические примеры, если они помогают понять ответ.',
-  prefs.clarify?'Если запрос неоднозначен и догадка может привести к неверному результату, сначала задай один уточняющий вопрос.':'При разумной неоднозначности выбери наиболее вероятное толкование и обозначь допущение.',
+  'Язык ответа: '+prefs.language+'. Стиль: '+prefs.style+'. Подробность: '+prefs.detail+'.',
   prefs.instructions?'Дополнительные пожелания пользователя: '+prefs.instructions:'',
   secretaryMode?'Ты также работаешь как личный секретарь: готовь письма и сообщения, структурируй встречи и дела, составляй планы. Не утверждай, что отправил сообщение или выполнил действие вне чата.':''
  ].filter(Boolean).join('\n');
@@ -456,8 +453,8 @@ function applyDashboard(){
 }
 applyDashboard();
 syncAppearanceUI();
-$$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}else{appearance.snow=false;appearance.snowStyle='flakes'}saveAppearance(appearance.theme==='classic'?'Старый дизайн включён — все снежные эффекты отключены':'Тема применена')}));
-on('#snowToggle','change',e=>{if(appearance.theme!=='winter'){appearance.snow=false;syncAppearanceUI();toast('Снежинки доступны только в зимней теме');return}appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
+$$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}else if(appearance.theme==='classic'){appearance.snow=false;appearance.snowStyle='flakes'}saveAppearance(appearance.theme==='classic'?'Старый дизайн включён — все снежные эффекты отключены':'Тема применена')}));
+on('#snowToggle','change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
 on('#enableWinter','click',()=>{appearance.theme='winter';appearance.snow=true;appearance.snowStyle='flakes';saveAppearance('Зимняя сказка включена ❄')});
 on('#restoreClassic','click',()=>{appearance={...appearance,theme:'classic',snow:false,snowStyle:'flakes',ambientGlow:true};saveAppearance('Старый дизайн восстановлен — снежные эффекты отключены')});
 on('#accentColor','input',e=>{appearance.accentColor=e.target.value;saveAppearance('Акцентный цвет обновлён')});
@@ -502,52 +499,40 @@ document.addEventListener('keydown',event=>{
  next.focus();
 });
 activateSettingsTab(document.querySelector('.settings-tab.active')?.dataset.settingsTab||'profile');
-function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#prefFormat').value=prefs.format||defaults.format;$('#prefExamples').checked=prefs.examples!==false;$('#prefClarify').checked=!!prefs.clarify;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
+function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
-on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,format:$('#prefFormat').value,examples:$('#prefExamples').checked,clarify:$('#prefClarify').checked,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
+on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
 on('#saveChatHistory','change',e=>{prefs.saveHistory=e.target.checked;write(KEYS.prefs,prefs);if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');clearCloudChats()}else saveChats();toast(prefs.saveHistory?'История будет сохраняться':'История больше не сохраняется')});
 on('#saveProfile','click',()=>{savedNameState=$('#nameInput').value.trim().slice(0,24);setText(KEYS.name,savedNameState);updateProfileUI();toast('Профиль сохранён')});
 function renderPersonalProfile(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
- const avatar=getText('vortex-profile-avatar','🌌');
  $('#profileNameEdit').value=name;
- $('#profileBioEdit').value=getText(KEYS.bio,'');
- $('#profileStatusEdit').value=getText(KEYS.status,'');
- $('#profileGoalEdit').value=getText(KEYS.goal,'');
  $('#profileDisplayName').textContent=name;
- $('#profileBioDisplay').textContent=getText(KEYS.bio,'')||'Добавь пару слов о себе — это поможет оформить личное пространство.';
- $('#profileStatusDisplay').textContent=getText(KEYS.status,'')||'Не задан';
- $('#profileGoalDisplay').textContent=getText(KEYS.goal,'')||'Не задана';
- $('#profileBigAvatar').textContent=avatar;
- $('#sideAvatar').textContent=avatar;
- $('#topProfileAvatar').textContent=avatar;
- $('#profileTelegramName').textContent=getText(KEYS.status,'')||(tgUser?.username?'@'+tgUser.username:(tg?'Telegram Mini App':'Локальный профиль'));
+ $('#profileTelegramName').textContent=tgUser?.username?'@'+tgUser.username:(tg?'Telegram Mini App':'Локальный профиль');
  $('#profilePlatform').textContent=tg?'Telegram Mini App':'Локальный предпросмотр';
  $('#profileUsername').textContent=tgUser?.username?'@'+tgUser.username:'Не указан';
  $('#profileChatStat').textContent=String(conversations.length);
  $('#profileTaskStat').textContent=String(tasks.length);
  $('#profileProjectStat').textContent=String(projects.length);
- $$('[data-profile-avatar]').forEach(b=>b.classList.toggle('selected',b.dataset.profileAvatar===avatar));
 }
 on('#savePersonalProfile','click',()=>{
  const name=$('#profileNameEdit').value.trim().slice(0,24)||'Пользователь VORTEX';
- savedNameState=name;setText(KEYS.name,name);setText(KEYS.bio,$('#profileBioEdit').value.trim().slice(0,240));setText(KEYS.status,$('#profileStatusEdit').value.trim().slice(0,60));setText(KEYS.goal,$('#profileGoalEdit').value.trim().slice(0,120));
+ savedNameState=name;setText(KEYS.name,name);
  updateProfileUI();renderPersonalProfile();toast('Личный профиль сохранён');
 });
-on('#profileAvatarPicker','click',e=>{const b=e.target.closest('[data-profile-avatar]');if(!b)return;setText('vortex-profile-avatar',b.dataset.profileAvatar);renderPersonalProfile();updateProfileUI();toast('Аватар обновлён')});
 on('#copyPersonalProfile','click',async()=>{
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
- const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name,'О себе: '+getText(KEYS.bio,''),'Статус: '+getText(KEYS.status,''),'Цель: '+getText(KEYS.goal,'')].join('\n');
+ const card=['VORTEX AI — ЛИЧНЫЙ ПРОФИЛЬ','Имя: '+name].join('\n');
  try{await navigator.clipboard.writeText(card);toast('Карточка профиля скопирована')}catch{toast('Не удалось скопировать карточку')}
 });
 
 function exportSettings(){
- const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),avatar:getText('vortex-profile-avatar','🌌'),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:tasks,projects:projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
+ const data={format:'vortex-settings',version:3,profile:getText(KEYS.name,''),bio:getText(KEYS.bio,''),status:getText(KEYS.status,''),goal:getText(KEYS.goal,''),prefs:prefs,dashboard:dashboard,tasks:tasks,projects:projects,conversations:prefs.saveHistory?conversations:[],theme:'dark-premium',exportedAt:new Date().toISOString()};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vortex-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 on('#exportSettings','click',()=>{exportSettings();toast('Экспорт настроек подготовлен')});
 on('#importSettings','click',()=>$('#importSettingsFile').click());
-on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.avatar==='string'&&['🌌','🚀','🧠','⚡','🐺','🎧','🪐','💠'].includes(data.avatar))setText('vortex-profile-avatar',data.avatar);if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
+on('#importSettingsFile','change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>8*1024*1024)throw new Error('Резервная копия больше 8 МБ');const data=JSON.parse(await file.text());if(data.format!=='vortex-settings'||![1,2,3].includes(data.version))throw new Error('Неверный формат файла');if(typeof data.profile==='string')setText(KEYS.name,data.profile.slice(0,24));if(typeof data.bio==='string')setText(KEYS.bio,data.bio.slice(0,240));if(typeof data.status==='string')setText(KEYS.status,data.status.slice(0,60));if(typeof data.goal==='string')setText(KEYS.goal,data.goal.slice(0,120));if(data.prefs&&typeof data.prefs==='object')write(KEYS.prefs,{...defaults,...data.prefs});if(Array.isArray(data.dashboard))write(KEYS.layout,cardDefaults.map(x=>({...x,...(data.dashboard.find(y=>y.id===x.id)||{})})));if(Array.isArray(data.tasks))write(KEYS.tasks,data.tasks.slice(0,500));if(Array.isArray(data.projects))write(KEYS.projects,data.projects.slice(0,200));if(Array.isArray(data.conversations)&&data.prefs?.saveHistory!==false)write(KEYS.history,data.conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100));toast('Резервная копия импортирована. Обновляю…');setTimeout(()=>location.reload(),350)}catch(error){toast(error.message||'Не удалось импортировать настройки')}finally{e.target.value=''}});
 on('#clearChatHistory','click',()=>{if(!confirm('Удалить все сохранённые диалоги на этом устройстве?'))return;conversations=[];activeId=null;activeChat=null;chatHistory=[];remove(KEYS.history);remove('vortex-chat');clearCloudChats();renderHistory();renderChat();toast('История очищена')});
 on('#resetAllSettings','click',()=>{if(!confirm('Сбросить профиль, настройки и локальные данные VORTEX?'))return;Object.values(KEYS).forEach(remove);remove('vortex-chat');remove('vortex-theme');remove('vortex-dashboard');clearCloudChats().finally(()=>location.reload())});
 const legalDocuments={
