@@ -300,7 +300,8 @@ async function broadcastToTelegramUsers(text) {
   }
   return {total:recipients.length,sent,failed};
 }
-\nlet telegramMemoryAvailable = !hasSupabaseMemory;
+
+let telegramMemoryAvailable = !hasSupabaseMemory;
 let telegramMemoryLastError = "";
 
 function supabaseHeaders(extra = {}) {
@@ -559,7 +560,9 @@ async function telegramHandleUpdate(update) {
       chat:["chat","💬 Обычный режим общения включён."]
     };
     if (name === "start" || name === "help") {
-      if(name==="start")recordBotStart(message.from.id,update.update_id);\n      if(!telegramHistories.has(String(chatId)))telegramHistories.set(String(chatId),[]);\n      await saveTelegramMemory(chatId);
+      if(name==="start")recordBotStart(message.from.id,update.update_id);
+      if(!telegramHistories.has(String(chatId)))telegramHistories.set(String(chatId),[]);
+      await saveTelegramMemory(chatId);
       telegramModes.set(String(chatId),"chat");
       await telegramSend(chatId,
         "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂",owner?{reply_markup:ownerBotKeyboard()}:{});
