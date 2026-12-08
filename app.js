@@ -645,56 +645,6 @@ on('#studioSearch','input',e=>{const q=e.target.value.trim().toLocaleLowerCase('
 on('#studioGrid','click',e=>{const b=e.target.closest('[data-studio-prompt]');if(!b)return;const type=b.dataset.studioPrompt;const fields={mindmap:['mindmapTopic','Составь подробную карту мыслей по теме: '],creative:['creativeTopic','Предложи креативные идеи по теме: '],code:['codeTopic','Помоги создать учебный мини-проект и объясни код пошагово. Тема: ']};const [id,prefix]=fields[type];const topic=$('#'+id).value.trim();if(!topic){toast('Сначала напиши тему');$('#'+id).focus();return}navigate('assistant');sendToAI(prefix+topic+(type==='mindmap'?'. Дай центральную тему, ветви, подпункты и связи в понятной иерархии.':type==='creative'?'. Предложи несколько оригинальных вариантов и помоги выбрать лучший.':'. Начни с плана, затем дай код и объясни его простыми словами.'))});
 on('#view-studio','click',e=>{const nav=e.target.closest('[data-view]');if(nav&&nav.dataset.view==='studio')renderStudio()});
 
-// Maintenance gate with an offline-style dinosaur mini-game.
-function installMaintenanceScreen(){
- if(document.getElementById('vortexMaintenance'))return;
- const style=document.createElement('style');style.id='vortexMaintenanceStyle';style.textContent=`
- #vortexMaintenance{position:fixed;inset:0;z-index:999999;background:radial-gradient(ellipse at 50% 0%,#20304b 0%,#101827 48%,#080d17 100%);color:#f4f7ff;display:none;overflow:auto;padding:28px 18px calc(28px + env(safe-area-inset-bottom));font-family:inherit;align-items:center;justify-content:center}
- #vortexMaintenance.active{display:flex}#vortexMaintenance .vm-wrap{width:min(680px,100%);text-align:center}
- #vortexMaintenance .vm-mark{font-size:38px;margin-bottom:8px}#vortexMaintenance h1{font-size:clamp(28px,6vw,42px);margin:8px 0 12px;letter-spacing:-1px}
- #vortexMaintenance .vm-message{font-size:16px;line-height:1.6;color:#c4cee0;margin:0 auto 22px;max-width:520px;white-space:pre-wrap}
- #vortexMaintenance .vm-tag{display:inline-flex;padding:7px 12px;border:1px solid #53627a;border-radius:999px;color:#cbd8ef;font-size:12px;letter-spacing:1px}
- #vortexMaintenance .vm-game{margin:24px auto 0;background:#111d2c;border:1px solid #35445a;border-radius:20px;padding:18px;box-shadow:0 20px 70px #0006}
- #vortexMaintenance .vm-game h2{font-size:18px;margin:0 0 5px}#vortexMaintenance .vm-help{color:#aab8cd;font-size:13px;margin:0 0 12px}
- #vortexMaintenance canvas{width:100%;height:150px;display:block;background:linear-gradient(#17263a,#1a2936);border-radius:12px;touch-action:manipulation}
- #vortexMaintenance .vm-score{font-variant-numeric:tabular-nums;color:#d9e6fa;font-size:13px;margin-top:10px}
- #vortexMaintenance .vm-jump{margin-top:12px;border:0;border-radius:12px;padding:12px 24px;background:#dce9ff;color:#152239;font-weight:800;font-size:15px}
- body.vm-locked{overflow:hidden}body.vm-locked #appShell{visibility:hidden}
- @media(max-width:520px){#vortexMaintenance{padding-left:14px;padding-right:14px}#vortexMaintenance .vm-game{padding:12px}}
- `;document.head.append(style);
- const overlay=document.createElement('section');overlay.id='vortexMaintenance';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
- overlay.innerHTML='<div class="vm-wrap"><div class="vm-mark">🛠️</div><span class="vm-tag">VORTEX AI · ТЕХНИЧЕСКИЕ РАБОТЫ</span><h1>Мы скоро вернёмся</h1><p class="vm-message" id="vmMessage">Мини-приложение временно закрыто на технические работы. Загляни чуть позже.</p><div class="vm-game"><h2>Пока ждёшь — сыграй!</h2><p class="vm-help">Нажми «Прыжок» или коснись игрового поля, чтобы перепрыгивать препятствия.</p><canvas id="vmDino" width="640" height="150" aria-label="Игра с динозавриком"></canvas><div class="vm-score" id="vmScore">Счёт: 0 · Рекорд: 0</div><button class="vm-jump" id="vmJump" type="button">Прыжок</button></div></div>';
- document.body.append(overlay);
- const canvas=overlay.querySelector('#vmDino'),ctx=canvas.getContext('2d'),scoreEl=overlay.querySelector('#vmScore');
- let running=false,raf=0,score=0,best=0,frame=0,obstacles=[],y=0,vy=0;const ground=122;
- function reset(){score=0;frame=0;y=0;vy=0;obstacles=[];running=true;cancelAnimationFrame(raf);loop()}
- function jump(){if(!running){reset();return}if(y>=-1)vy=-10.8}
- function loop(){
-  if(!overlay.classList.contains('active')){running=false;return}
-  frame++;ctx.clearRect(0,0,640,150);ctx.strokeStyle='#64748b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,ground+12);ctx.lineTo(640,ground+12);ctx.stroke();
-  vy+=.48;y=Math.min(0,y+vy);if(y===0)vy=0;
-  if(frame%78===0)obstacles.push({x:650,h:22+Math.random()*18,w:13+Math.random()*8});
-  obstacles.forEach(o=>{o.x-=5.1;ctx.fillStyle='#9acb8b';ctx.fillRect(o.x,ground-o.h+12,o.w,o.h);ctx.fillRect(o.x-5,ground-o.h+20,5,7)});
-  obstacles=obstacles.filter(o=>o.x>-30);
-  ctx.font='bold 30px sans-serif';ctx.fillText('🦖',45,ground+8+y);
-  for(const o of obstacles){if(o.x<70&&o.x+o.w>48&&ground+y>ground-o.h+8){running=false;best=Math.max(best,score);ctx.fillStyle='#fff';ctx.font='bold 22px sans-serif';ctx.fillText('Игра окончена — нажми, чтобы снова!',150,62);break}}
-  if(running){if(frame%8===0)score++;best=Math.max(best,score);raf=requestAnimationFrame(loop)}
-  scoreEl.textContent='Счёт: '+score+' · Рекорд: '+best;
- }
- overlay.querySelector('#vmJump').addEventListener('click',jump);canvas.addEventListener('pointerdown',jump);
- const keyHandler=e=>{if((e.code==='Space'||e.code==='ArrowUp')&&overlay.classList.contains('active')){e.preventDefault();jump()}};
- window.addEventListener('keydown',keyHandler);overlay._cleanup=()=>{window.removeEventListener('keydown',keyHandler);cancelAnimationFrame(raf)};
-}
-let maintenanceCheckBusy=false;
-async function checkMaintenanceStatus(){
- if(maintenanceCheckBusy)return;maintenanceCheckBusy=true;
- try{const response=await fetch('/api/status',{cache:'no-store'});if(!response.ok)throw new Error('status');const data=await response.json();
-  if(data.maintenance){installMaintenanceScreen();const overlay=$('#vortexMaintenance');$('#vmMessage').textContent=data.message||'Мини-приложение временно закрыто на технические работы. Загляни чуть позже.';if(!overlay.classList.contains('active')){overlay.classList.add('active');document.body.classList.add('vm-locked')}}
-  else{const overlay=$('#vortexMaintenance');if(overlay?.classList.contains('active')){overlay.classList.remove('active');document.body.classList.remove('vm-locked');overlay._cleanup?.()}}
- }catch(error){console.warn('[VORTEX] Не удалось проверить режим техработ:',error.message)}finally{maintenanceCheckBusy=false}
-}
-checkMaintenanceStatus();setInterval(checkMaintenanceStatus,10000);
-
 const originalNavigate=navigate;
 
 renderHistory();renderChat();updateChatMode();
