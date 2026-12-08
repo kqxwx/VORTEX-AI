@@ -73,39 +73,47 @@
     for(let i=0;i<30;i++){const x=((i*47-(elapsed*185)%47)+W)%W;const yy=GROUND+8+(i%3)*5;ctx.fillRect(x,yy,2+(i%3),1);}
   }
   function drawDino(){
-    const x=PLAYER_X,y=GROUND-44+playerY,ink='#535353';
-    ctx.save();ctx.translate(x,y);
-    // Original Chrome runner silhouette, drawn on a crisp pixel grid.
-    const rows=[
-      "...........#####",
-      "..........######",
-      "..........######",
-      "..........##....",
-      "..........#####.",
-      "...........####..",
-      "............###..",
-      "....##.....####..",
-      "...####...#####..",
-      "...############..",
-      "..#############..",
-      ".##############..",
-      ".############....",
-      "############.....",
-      "###########......",
-      "##########.......",
-      "########.........",
-      "####..##.........",
-      "###...###........",
-      "##.....##........"
+    const x=PLAYER_X,y=GROUND-48+playerY,ink='#535353';
+    ctx.save();
+    ctx.translate(Math.round(x),Math.round(y));
+    // Compact, high-contrast T-rex silhouette: long tail, heavy body,
+    // raised head, square muzzle and tiny forearms.
+    const sprite=[
+      "..................######",
+      ".................########",
+      ".................########",
+      ".................##......",
+      ".................######..",
+      "..................#####..",
+      "...................####..",
+      "...................#####.",
+      ".......##.........######..",
+      "......####.......#######..",
+      "..######################...",
+      ".#######################....",
+      "########################....",
+      "#####################.......",
+      "###############.............",
+      "##########..................",
+      "######......................"
     ];
     const px=2.2;
-    rows.forEach((row,ri)=>{for(let ci=0;ci<row.length;ci++)if(row[ci]==='#')ctx.fillRect(ci*px,ri*px,px,px);});
-    // Eye
-    ctx.fillStyle='#fff';ctx.fillRect(30,8,2,2);
-    // Alternating legs
-    const step=playerY===0&&running?Math.floor(legPhase/2)%2:0;
     ctx.fillStyle=ink;
-    if(playerY===0){if(step===0){ctx.fillRect(17,42,5,8);ctx.fillRect(22,48,7,2);ctx.fillRect(31,42,5,5);ctx.fillRect(35,45,6,2);}else{ctx.fillRect(17,42,5,5);ctx.fillRect(14,45,6,2);ctx.fillRect(31,42,5,8);ctx.fillRect(32,48,7,2);}}
+    sprite.forEach((row,ri)=>{for(let ci=0;ci<row.length;ci++)if(row[ci]==='#')ctx.fillRect(ci*px,ri*px,px,px);});
+    // Small arm and eye are deliberately cut out in the same pixel style.
+    ctx.fillStyle='#fff';ctx.fillRect(43,7,2.4,2.4);
+    ctx.fillStyle=ink;ctx.fillRect(39,23,4,2);ctx.fillRect(42,25,3,2);
+    // Two distinct running poses; feet stay planted on the baseline.
+    if(playerY===0){
+      const pose=Math.floor(legPhase/2)%2;
+      if(pose===0){
+        ctx.fillRect(29,35,5,8);ctx.fillRect(31,42,8,2.5);
+        ctx.fillRect(42,35,5,5);ctx.fillRect(45,39,7,2.5);
+      }else{
+        ctx.fillRect(29,35,5,5);ctx.fillRect(25,39,7,2.5);
+        ctx.fillRect(42,35,5,8);ctx.fillRect(43,42,8,2.5);
+      }
+    }
     ctx.restore();
   }
   function drawCactus(o){
