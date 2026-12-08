@@ -287,7 +287,24 @@ const BOT_MAINTENANCE_FILE=path.join(process.env.DATA_DIR||"/tmp","bot-maintenan
 let botMaintenance={enabled:false,message:"Бот временно закрыт на технические работы. Попробуй немного позже."};
 try{const saved=JSON.parse(fs.readFileSync(BOT_MAINTENANCE_FILE,"utf8"));if(saved&&typeof saved.enabled==="boolean")botMaintenance={...botMaintenance,...saved};}catch{}
 function saveBotMaintenance(){try{fs.mkdirSync(path.dirname(BOT_MAINTENANCE_FILE),{recursive:true});const temp=BOT_MAINTENANCE_FILE+".tmp";fs.writeFileSync(temp,JSON.stringify(botMaintenance),{mode:0o600});fs.renameSync(temp,BOT_MAINTENANCE_FILE);return true;}catch(error){console.error("Bot maintenance state save failed:",error.message);return false;}}
-function ownerBotKeyboard(){return {keyboard:[[{text:"⚙️ Управление ботом"}],[{text:botMaintenance.enabled?"🟢 Открыть бота":"🔴 Закрыть на техработы"},{text:"📊 Статус бота"}],[{text:"📢 Разослать всем"}],[{text:"✏️ Изменить сообщение техработ"}]],resize_keyboard:true,is_persistent:true};}
+function ownerBotKeyboard(){return {keyboard:[[{text:"⚙️ Управление ботом"}],[{text:botMaintenance.enabled?"🟢 Открыть бота":"🔴 Закрыть на техработы"},{text:"📊 Статус бота"}],[{text:"👥 Пользователи"}],[{text:"📢 Разослать всем"}],[{text:"✏️ Изменить сообщение техработ"}]],resize_keyboard:true,is_persistent:true};}
+async function sendOwnerUserList(chatId){
+  const ids=[...telegramHistories.keys()];
+  if(!ids.length){await telegramSend(chatId,"Пока нет пользователей в списке.",{reply_markup:ownerBotKeyboard()});return;}
+  await telegramSend(chatId,"👥 Пользователи бота\\nВсего чатов: "+ids.length);
+  for(let offset=0;offset<ids.length;offset+=15){
+    const lines=[];
+    for(const id of ids.slice(offset,offset+15)){
+      try{
+        const user=await telegramCall("getChat",{chat_id:id});
+        const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ")||"Без имени";
+        lines.push((offset+lines.length+1)+". "+fullName+(user.username?" (@"+user.username+")":" (без username)")+"\\nID: "+id);
+      }catch(error){lines.push((offset+lines.length+1)+". Пользователь недоступен\\nID: "+id);}
+    }
+    await telegramSend(chatId,lines.join("\\n\\n"));
+  }
+  await telegramSend(chatId,"Конец списка.",{reply_markup:ownerBotKeyboard()});
+}
 
 
 async function broadcastToTelegramUsers(text) {
@@ -514,6 +531,7 @@ async function telegramHandleUpdate(update) {
   const message = update.message;
   if (!message || !message.chat || message.chat.type !== "private" || !message.from || message.from.is_bot) return;
   const chatId = message.chat.id;
+  if(!telegramHistories.has(String(chatId))){telegramHistories.set(String(chatId),[]);saveTelegramMemory(chatId).catch(error=>console.warn("Could not register Telegram user:",error.message));}
   const text = String(message.text || message.caption || "").trim();
   if (!text) {
     await telegramSend(chatId,"Пока я умею работать с текстовыми сообщениями. Напиши, что тебе нужно 🙂");
@@ -521,7 +539,8 @@ async function telegramHandleUpdate(update) {
   }
 
   const owner=isAdminUser(message.from);
-  if(owner&&text==="⚙️ Управление ботом"){await telegramSend(chatId,"Панель управления VORTEX AI\\n\\n"+(botMaintenance.enabled?"🔴 Бот закрыт":"🟢 Бот работает"),{reply_markup:ownerBotKeyboard()});return;}
+  if(owner&&text==="⚙️ Управление ботом"){await telegramSend(chatId,"Панель управления VORTEX AI\n\n"+(botMaintenance.enabled?"🔴 Бот закрыт":"🟢 Бот работает"),{reply_markup:ownerBotKeyboard()});return;}
+  if(owner&&text==="👥 Пользователи"){await sendOwnerUserList(chatId);return;}
 
   if(owner&&text==="📢 Разослать всем"){
     telegramModes.set("owner-broadcast:"+chatId,"compose");
@@ -531,7 +550,7 @@ async function telegramHandleUpdate(update) {
   if(owner&&telegramModes.get("owner-broadcast:"+chatId)==="compose"){
     telegramModes.set("owner-broadcast:"+chatId,"confirm");
     telegramModes.set("owner-broadcast-text:"+chatId,text.slice(0,4000));
-    await telegramSend(chatId,"Предпросмотр рассылки:\\n\\n"+text.slice(0,3500)+"\\n\\nПолучателей: "+telegramHistories.size,{reply_markup:{keyboard:[[{text:"✅ Подтвердить рассылку"},{text:"❌ Отменить рассылку"}]],resize_keyboard:true}});
+    await telegramSend(chatId,"Предпросмотр рассылки:\n\n"+text.slice(0,3500)+ "\n\nПолучателей: "+telegramHistories.size,{reply_markup:{keyboard:[[{text:"✅ Подтвердить рассылку"},{text:"❌ Отменить рассылку"}]],resize_keyboard:true}});
     return;
   }
   if(owner&&telegramModes.get("owner-broadcast:"+chatId)==="confirm"&&(text==="✅ Подтвердить рассылку"||text==="❌ Отменить рассылку")){
@@ -540,7 +559,7 @@ async function telegramHandleUpdate(update) {
     if(text==="❌ Отменить рассылку"){await telegramSend(chatId,"Рассылка отменена.",{reply_markup:ownerBotKeyboard()});return;}
     await telegramSend(chatId,"Рассылка началась. Не закрывай бота до завершения.");
     const result=await broadcastToTelegramUsers(content);
-    await telegramSend(chatId,"📢 Рассылка завершена\\nУспешно: "+result.sent+"\\nОшибок: "+result.failed+"\\nВсего получателей: "+result.total,{reply_markup:ownerBotKeyboard()});
+    await telegramSend(chatId, "📢 Рассылка завершена\nУспешно: "+result.sent+ "\nОшибок: "+result.failed+ "\nВсего получателей: "+result.total,{reply_markup:ownerBotKeyboard()});
     return;
   }
   if(owner&&text==="📊 Статус бота"){const me=await telegramCall("getMe").catch(()=>null);await telegramSend(chatId,"📊 Статус VORTEX AI\\nРежим: "+(botMaintenance.enabled?"техработы":"работает")+"\\nБот: "+(me?"@"+me.username:"ошибка проверки")+"\\nПамять: "+(telegramMemoryAvailable?"доступна":"недоступна"),{reply_markup:ownerBotKeyboard()});return;}
