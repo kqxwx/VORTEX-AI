@@ -285,9 +285,12 @@ const telegramHistories = new Map();
 const telegramModes = new Map();
 const telegramMemoryQueues = new Map();
 const BOT_MAINTENANCE_FILE=path.join(process.env.DATA_DIR||"/tmp","bot-maintenance.json");
-let botMaintenance={enabled:false,message:"Бот временно закрыт на технические работы. Попробуй немного позже."};
-try{const saved=JSON.parse(fs.readFileSync(BOT_MAINTENANCE_FILE,"utf8"));if(saved&&typeof saved.enabled==="boolean")botMaintenance={...botMaintenance,...saved};}catch{}
+// Default to maintenance on first boot; after that, restore the saved state from the persistent DATA_DIR volume.
+let botMaintenance={enabled:true,message:"Бот временно закрыт на технические работы. Попробуй немного позже."};
+let botMaintenanceStateLoaded=false;
+try{const saved=JSON.parse(fs.readFileSync(BOT_MAINTENANCE_FILE,"utf8"));if(saved&&typeof saved.enabled==="boolean"){botMaintenance={...botMaintenance,...saved};botMaintenanceStateLoaded=true;}}catch{}
 function saveBotMaintenance(){try{fs.mkdirSync(path.dirname(BOT_MAINTENANCE_FILE),{recursive:true});const temp=BOT_MAINTENANCE_FILE+".tmp";fs.writeFileSync(temp,JSON.stringify(botMaintenance),{mode:0o600});fs.renameSync(temp,BOT_MAINTENANCE_FILE);return true;}catch(error){console.error("Bot maintenance state save failed:",error.message);return false;}}
+if(!botMaintenanceStateLoaded)saveBotMaintenance();
 function ownerBotKeyboard(){return {keyboard:[[{text:"⚙️ Управление ботом"}],[{text:botMaintenance.enabled?"🟢 Открыть бота":"🔴 Закрыть на техработы"},{text:"📊 Статус бота"}],[{text:"👥 Пользователи"}],[{text:"📢 Разослать всем"}],[{text:"✏️ Изменить сообщение техработ"}]],resize_keyboard:true,is_persistent:true};}
 async function sendOwnerUserList(chatId){
   const ids=[...telegramHistories.keys()];
