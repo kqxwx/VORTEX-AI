@@ -53,7 +53,7 @@
         document.body.classList.remove('vm-locked');
       }
     }catch(error){console.warn('[VORTEX maintenance] Не удалось получить статус:',error);}
-    finally{busy=false;}
+    finally{busy=false;document.documentElement.classList.remove('vortex-status-pending');}
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',checkStatus,{once:true});else checkStatus();
