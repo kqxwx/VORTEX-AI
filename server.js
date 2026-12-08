@@ -291,17 +291,17 @@ function ownerBotKeyboard(){return {keyboard:[[{text:"⚙️ Управлени�
 async function sendOwnerUserList(chatId){
   const ids=[...telegramHistories.keys()];
   if(!ids.length){await telegramSend(chatId,"Пока нет пользователей в списке.",{reply_markup:ownerBotKeyboard()});return;}
-  await telegramSend(chatId,"👥 Пользователи бота\\nВсего чатов: "+ids.length);
+  await telegramSend(chatId,"👥 Пользователи бота\nВсего чатов: "+ids.length);
   for(let offset=0;offset<ids.length;offset+=15){
     const lines=[];
     for(const id of ids.slice(offset,offset+15)){
       try{
         const user=await telegramCall("getChat",{chat_id:id});
         const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ")||"Без имени";
-        lines.push((offset+lines.length+1)+". "+fullName+(user.username?" (@"+user.username+")":" (без username)")+"\\nID: "+id);
-      }catch(error){lines.push((offset+lines.length+1)+". Пользователь недоступен\\nID: "+id);}
+        lines.push((offset+lines.length+1)+". "+fullName+(user.username?" (@"+user.username+")":" (без username)")+"\nID: "+id);
+      }catch(error){lines.push((offset+lines.length+1)+". Пользователь недоступен\nID: "+id);}
     }
-    await telegramSend(chatId,lines.join("\\n\\n"));
+    await telegramSend(chatId,lines.join("\n\n"));
   }
   await telegramSend(chatId,"Конец списка.",{reply_markup:ownerBotKeyboard()});
 }
@@ -544,7 +544,7 @@ async function telegramHandleUpdate(update) {
 
   if(owner&&text==="📢 Разослать всем"){
     telegramModes.set("owner-broadcast:"+chatId,"compose");
-    await telegramSend(chatId,"📢 Рассылка всем пользователям\\n\\nОтправь одним сообщением текст, который нужно доставить всем пользователям, ранее запускавшим бота. Перед отправкой будет подтверждение.",{reply_markup:{force_reply:true}});
+    await telegramSend(chatId,"📢 Рассылка всем пользователям\n\nОтправь одним сообщением текст, который нужно доставить всем пользователям, ранее запускавшим бота. Перед отправкой будет подтверждение.",{reply_markup:{force_reply:true}});
     return;
   }
   if(owner&&telegramModes.get("owner-broadcast:"+chatId)==="compose"){
@@ -562,7 +562,7 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId, "📢 Рассылка завершена\nУспешно: "+result.sent+ "\nОшибок: "+result.failed+ "\nВсего получателей: "+result.total,{reply_markup:ownerBotKeyboard()});
     return;
   }
-  if(owner&&text==="📊 Статус бота"){const me=await telegramCall("getMe").catch(()=>null);await telegramSend(chatId,"📊 Статус VORTEX AI\\nРежим: "+(botMaintenance.enabled?"техработы":"работает")+"\\nБот: "+(me?"@"+me.username:"ошибка проверки")+"\\nПамять: "+(telegramMemoryAvailable?"доступна":"недоступна"),{reply_markup:ownerBotKeyboard()});return;}
+  if(owner&&text==="📊 Статус бота"){const me=await telegramCall("getMe").catch(()=>null);await telegramSend(chatId,"📊 Статус VORTEX AI\nРежим: "+(botMaintenance.enabled?"техработы":"работает")+"\nБот: "+(me?"@"+me.username:"ошибка проверки")+"\nПамять: "+(telegramMemoryAvailable?"доступна":"недоступна"),{reply_markup:ownerBotKeyboard()});return;}
   if(owner&&(text==="🔴 Закрыть на техработы"||text==="🟢 Открыть бота")){botMaintenance.enabled=text.startsWith("🔴");saveBotMaintenance();await telegramSend(chatId,botMaintenance.enabled?"🔴 Бот закрыт для пользователей. Ты можешь продолжать управление.":"🟢 Бот снова открыт для всех.",{reply_markup:ownerBotKeyboard()});return;}
   if(owner&&text==="✏️ Изменить сообщение техработ"){telegramModes.set("owner-maintenance-message:"+chatId,"pending");await telegramSend(chatId,"Отправь новое сообщение для пользователей во время техработ.",{reply_markup:{force_reply:true}});return;}
   if(owner&&telegramModes.get("owner-maintenance-message:"+chatId)==="pending"){telegramModes.delete("owner-maintenance-message:"+chatId);botMaintenance.message=text.slice(0,1000);saveBotMaintenance();await telegramSend(chatId,"✅ Сообщение обновлено.",{reply_markup:ownerBotKeyboard()});return;}
