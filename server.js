@@ -283,6 +283,12 @@ const hasSupabaseMemory = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const telegramHistories = new Map();
 const telegramModes = new Map();
 const telegramMemoryQueues = new Map();
+const BOT_MAINTENANCE_FILE=path.join(process.env.DATA_DIR||"/tmp","bot-maintenance.json");
+let botMaintenance={enabled:false,message:"Бот временно закрыт на технические работы. Попробуй немного позже."};
+try{const saved=JSON.parse(fs.readFileSync(BOT_MAINTENANCE_FILE,"utf8"));if(saved&&typeof saved.enabled==="boolean")botMaintenance={...botMaintenance,...saved};}catch{}
+function saveBotMaintenance(){try{fs.mkdirSync(path.dirname(BOT_MAINTENANCE_FILE),{recursive:true});const temp=BOT_MAINTENANCE_FILE+".tmp";fs.writeFileSync(temp,JSON.stringify(botMaintenance),{mode:0o600});fs.renameSync(temp,BOT_MAINTENANCE_FILE);return true;}catch(error){console.error("Bot maintenance state save failed:",error.message);return false;}}
+function ownerBotKeyboard(){return {keyboard:[[{text:"⚙️ Управление ботом"}],[{text:botMaintenance.enabled?"🟢 Открыть бота":"🔴 Закрыть на техработы"},{text:"📊 Статус бота"}],[{text:"✏️ Изменить сообщение техработ"}]],resize_keyboard:true,is_persistent:true};}
+
 let telegramMemoryAvailable = !hasSupabaseMemory;
 let telegramMemoryLastError = "";
 
@@ -501,6 +507,14 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId,"Пока я умею работать с текстовыми сообщениями. Напиши, что тебе нужно 🙂");
     return;
   }
+
+  const owner=isAdminUser(message.from);
+  if(owner&&text==="⚙️ Управление ботом"){await telegramSend(chatId,"Панель управления VORTEX AI\\n\\n"+(botMaintenance.enabled?"🔴 Бот закрыт":"🟢 Бот работает"),{reply_markup:ownerBotKeyboard()});return;}
+  if(owner&&text==="📊 Статус бота"){const me=await telegramCall("getMe").catch(()=>null);await telegramSend(chatId,"📊 Статус VORTEX AI\\nРежим: "+(botMaintenance.enabled?"техработы":"работает")+"\\nБот: "+(me?"@"+me.username:"ошибка проверки")+"\\nПамять: "+(telegramMemoryAvailable?"доступна":"недоступна"),{reply_markup:ownerBotKeyboard()});return;}
+  if(owner&&(text==="🔴 Закрыть на техработы"||text==="🟢 Открыть бота")){botMaintenance.enabled=text.startsWith("🔴");saveBotMaintenance();await telegramSend(chatId,botMaintenance.enabled?"🔴 Бот закрыт для пользователей. Ты можешь продолжать управление.":"🟢 Бот снова открыт для всех.",{reply_markup:ownerBotKeyboard()});return;}
+  if(owner&&text==="✏️ Изменить сообщение техработ"){telegramModes.set("owner-maintenance-message:"+chatId,"pending");await telegramSend(chatId,"Отправь новое сообщение для пользователей во время техработ.",{reply_markup:{force_reply:true}});return;}
+  if(owner&&telegramModes.get("owner-maintenance-message:"+chatId)==="pending"){telegramModes.delete("owner-maintenance-message:"+chatId);botMaintenance.message=text.slice(0,1000);saveBotMaintenance();await telegramSend(chatId,"✅ Сообщение обновлено.",{reply_markup:ownerBotKeyboard()});return;}
+  if(botMaintenance.enabled&&!owner){await telegramSend(chatId,botMaintenance.message);return;}
   const command = telegramCommand(text);
   if (command) {
     const {name,args} = command;
@@ -516,7 +530,7 @@ async function telegramHandleUpdate(update) {
       if(name==="start")recordBotStart(message.from.id,update.update_id);
       telegramModes.set(String(chatId),"chat");
       await telegramSend(chatId,
-        "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂");
+        "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂",owner?{reply_markup:ownerBotKeyboard()}:{});
       return;
     }
     if (name === "clear" || name === "reset") {
