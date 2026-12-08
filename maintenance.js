@@ -24,16 +24,43 @@
       "body.vm-locked{overflow:hidden!important}body.vm-locked #appShell{visibility:hidden!important}",
       "@media(max-width:520px){#vortexMaintenance .vm-game{padding:11px;border-radius:18px}#vortexMaintenance .vm-help{font-size:11px}}"
     ].join("");
+
+    style.textContent += `
+      #vortexMaintenance{background:radial-gradient(ellipse at 50% -15%,rgba(70,118,180,.32),transparent 48%),radial-gradient(ellipse at 100% 100%,rgba(27,174,157,.12),transparent 40%),#070d18;padding:24px 16px}
+      #vortexMaintenance:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(rgba(155,190,224,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(155,190,224,.08) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+      #vortexMaintenance .vm-wrap{position:relative;width:min(680px,100%);padding:clamp(22px,5vw,42px);border:1px solid rgba(166,197,231,.18);border-radius:30px;background:linear-gradient(145deg,rgba(24,39,61,.94),rgba(10,20,34,.96));box-shadow:0 32px 100px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(22px);text-align:left}
+      #vortexMaintenance .vm-head{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+      #vortexMaintenance .vm-logo{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#8de8d1,#4d9dc3);box-shadow:0 8px 26px rgba(73,190,177,.2);color:#092131}
+      #vortexMaintenance .vm-brand{font-size:13px;font-weight:850;letter-spacing:2px;color:#f2f7ff}
+      #vortexMaintenance .vm-brand small{display:block;margin-top:3px;font-size:9px;letter-spacing:2.1px;color:#829ab8;font-weight:700}
+      #vortexMaintenance .vm-tag{margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(242,184,100,.23);border-radius:999px;background:rgba(220,154,70,.08);color:#f3c98d;font-size:9px;letter-spacing:1.15px;font-weight:800}
+      #vortexMaintenance .vm-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#efb76d;box-shadow:0 0 12px #efb76d}
+      #vortexMaintenance h1{max-width:530px;font-size:clamp(31px,6.6vw,48px);line-height:1.04;letter-spacing:-1.9px;margin:0 0 14px;font-weight:800;background:linear-gradient(100deg,#fff 15%,#b8d5f3 72%,#8fe0d1);-webkit-background-clip:text;background-clip:text;color:transparent}
+      #vortexMaintenance .vm-message{font-size:14px;line-height:1.75;color:#a9bad0;margin:0 0 26px;max-width:500px}
+      #vortexMaintenance .vm-game{margin:0;background:linear-gradient(145deg,rgba(31,53,75,.9),rgba(17,32,49,.92));border:1px solid rgba(163,198,226,.17);border-radius:22px;padding:17px;box-shadow:inset 0 1px rgba(255,255,255,.045)}
+      #vortexMaintenance .vm-game-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+      #vortexMaintenance .vm-game h2{font-size:15px;letter-spacing:-.2px;margin:0;color:#f3f8ff}
+      #vortexMaintenance .vm-game-kicker{font-size:9px;font-weight:800;letter-spacing:1.3px;color:#7fd9c7}
+      #vortexMaintenance .vm-help{color:#9aafc7;font-size:11px;line-height:1.55;margin:5px 0 13px}
+      #vortexMaintenance canvas{background:#dce9d9;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.65)}
+      #vortexMaintenance .vm-hud{color:#c7d8eb;font-size:11px;margin:12px 2px 0}
+      #vortexMaintenance .vm-jump{margin-top:13px;width:100%;border-radius:12px;padding:13px 20px;background:linear-gradient(100deg,#a5f0d9,#8bc5e9);color:#092638;font-size:13px;letter-spacing:.1px;box-shadow:0 4px 0 #518eaa;transition:filter .15s,transform .15s}
+      #vortexMaintenance .vm-jump:hover{filter:brightness(1.07)}
+      #vortexMaintenance .vm-jump:active{transform:translateY(2px);box-shadow:0 2px 0 #518eaa}
+      #vortexMaintenance .vm-foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;color:#7187a1;font-size:10px}
+      #vortexMaintenance .vm-foot span:last-child{color:#8ba8bf}
+      @media(max-width:520px){#vortexMaintenance{padding:12px 10px calc(12px + env(safe-area-inset-bottom))}#vortexMaintenance .vm-wrap{padding:21px 15px;border-radius:23px}#vortexMaintenance .vm-head{margin-bottom:24px}#vortexMaintenance .vm-logo{width:39px;height:39px}#vortexMaintenance .vm-tag{font-size:8px;padding:7px 8px;letter-spacing:.6px}#vortexMaintenance h1{font-size:34px}#vortexMaintenance .vm-message{font-size:13px;margin-bottom:20px}#vortexMaintenance .vm-game{padding:12px;border-radius:17px}#vortexMaintenance .vm-game h2{font-size:13px}#vortexMaintenance .vm-foot{font-size:9px}}
+    `;
     document.head.append(style);
     overlay=document.createElement('section');overlay.id='vortexMaintenance';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
-    overlay.innerHTML='<div class="vm-wrap"><div class="vm-mark">🛠️</div><span class="vm-tag">VORTEX AI · ТЕХНИЧЕСКИЕ РАБОТЫ</span><h1>Приложение временно закрыто</h1><p class="vm-message" id="vmMessage">Мы скоро вернёмся. Попробуй зайти немного позже.</p><div class="vm-game"><h2>Пока ждёшь — сыграй с динозавриком!</h2><p class="vm-help">Прыгай через кактусы, камни и летающих птеродактилей. Нажми на поле или кнопку «Прыжок».</p><canvas id="vmDino" width="640" height="190" aria-label="Игра с динозавриком"></canvas><div class="vm-hud"><span id="vmScore">Счёт: 0</span><span id="vmBest">Рекорд: 0</span></div><button class="vm-jump" id="vmJump" type="button">Прыжок</button></div></div>';
+    overlay.innerHTML='<div class="vm-wrap"><div class="vm-head"><div class="vm-logo"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z"/><path d="m8 13 2.4 2.4L16.5 9"/></svg></div><div class="vm-brand">VORTEX AI<small>PERSONAL AI SPACE</small></div><span class="vm-tag">ТЕХНИЧЕСКИЕ РАБОТЫ</span></div><h1>Скоро снова<br>будем на связи.</h1><p class="vm-message" id="vmMessage">Мы временно обновляем приложение, чтобы оно работало ещё лучше. Спасибо, что остаёшься с нами — скоро вернёмся.</p><div class="vm-game"><div class="vm-game-head"><h2>Пока ждёшь — небольшой челлендж</h2><span class="vm-game-kicker">OFFLINE GAME</span></div><p class="vm-help">Помоги динозавру преодолеть препятствия. Нажми на поле или кнопку ниже, чтобы прыгнуть.</p><canvas id="vmDino" width="640" height="190" aria-label="Офлайн игра с динозавром"></canvas><div class="vm-hud"><span id="vmScore">СЧЁТ · 0</span><span id="vmBest">РЕКОРД · 0</span></div><button class="vm-jump" id="vmJump" type="button">НАЧАТЬ / ПРЫЖОК&nbsp; ↑</button></div><div class="vm-foot"><span>VORTEX AI · ОБНОВЛЕНИЕ СИСТЕМЫ</span><span>Спасибо за терпение ✦</span></div></div>';
     document.body.append(overlay);messageEl=overlay.querySelector('#vmMessage');canvas=overlay.querySelector('#vmDino');ctx=canvas.getContext('2d');scoreEl=overlay.querySelector('#vmScore');
     try{best=Number(localStorage.getItem(STORAGE_KEY))||0;}catch{}
     overlay.querySelector('#vmJump').addEventListener('click',jump);canvas.addEventListener('pointerdown',jump);
     window.addEventListener('keydown',event=>{if(active&&(event.code==='Space'||event.code==='ArrowUp')){event.preventDefault();jump();}});
     updateHud();
   }
-  function updateHud(){if(scoreEl)scoreEl.textContent='Счёт: '+score;const el=overlay&&overlay.querySelector('#vmBest');if(el)el.textContent='Рекорд: '+best;}
+  function updateHud(){if(scoreEl)scoreEl.textContent='СЧЁТ · '+score;const el=overlay&&overlay.querySelector('#vmBest');if(el)el.textContent='РЕКОРД · '+best;}
   function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
   function drawBackground(){
     const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#bfe4e0');sky.addColorStop(1,'#e5e9cf');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
