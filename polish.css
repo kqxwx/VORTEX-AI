@@ -211,3 +211,55 @@ svg{vector-effect:non-scaling-stroke}
 }
 @media(prefers-reduced-motion:no-preference){.view.active{animation:vxSoftIn .32s ease both!important}.chat-message{animation:vxSoftIn .24s ease both!important}}
 @media(prefers-reduced-motion:reduce){.view.active,.chat-message{animation:none!important}}
+
+
+/* Calm compact mobile refresh */
+:root{--vx-ease:cubic-bezier(.2,.65,.25,1)}
+.ambient,.snowfall{opacity:.025!important}
+.gradient-text{filter:none!important;text-shadow:none!important;animation:none!important}
+.hero-card,.secretary-card,.studio-welcome{background:#171821!important;border:1px solid #292a35!important;box-shadow:none!important}
+.hero-card:after,.studio-welcome:after{display:none!important}
+.tool-icon,.ai-status-orb,.welcome-symbol{box-shadow:none!important;filter:none!important}
+.primary-button,.send-button{filter:none!important;box-shadow:none!important;animation:none!important}
+.tool-card,.feature-card,.surface-card,.project-card,.settings-panel,.chat-shell,.studio-feature{box-shadow:none!important}
+.tool-card:hover,.feature-card:hover,.surface-card:hover,.project-card:hover{box-shadow:none!important;transform:none!important}
+#view-studio,.studio-launch-card{display:none!important}
+@media(max-width:760px){
+ .app-shell{padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
+ .main-content{padding-left:12px!important;padding-right:12px!important}
+ .topbar{min-height:54px!important}
+ .view{padding-top:12px!important}
+ .page-heading{margin-bottom:12px!important}
+ .page-heading h1,.welcome-header h1{font-size:clamp(23px,6vw,29px)!important;line-height:1.12!important}
+ .page-heading p,.welcome-header p{font-size:12px!important;line-height:1.45!important}
+ .hero-card{min-height:154px!important;padding:17px 15px!important;border-radius:14px!important}
+ .hero-copy{max-width:88%!important}
+ .hero-copy h2{font-size:23px!important;line-height:1.15!important}
+ .hero-copy p{font-size:12px!important;max-width:230px!important}
+ .hero-art{opacity:.16!important;transform:translateY(-50%) scale(.58)!important}
+ .section-heading{margin:18px 0 10px!important}
+ .section-heading h2{font-size:18px!important}
+ .tool-grid,.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .tool-card,.feature-card{min-height:94px!important;padding:12px!important;border-radius:12px!important;gap:7px!important}
+ .tool-card b,.feature-card b{font-size:12px!important}
+ .tool-card small,.feature-card small{font-size:10px!important;line-height:1.3!important}
+ .tool-icon{width:30px!important;height:30px!important;border-radius:9px!important}
+ .dashboard-bottom{grid-template-columns:1fr!important;gap:9px!important}
+ .surface-card{padding:13px!important}
+ .chat-shell{height:calc(100dvh - 174px)!important;min-height:320px!important;border-radius:13px!important}
+ .chat-toolbar{padding:9px!important;gap:7px!important}
+ .chat-toolbar-actions{gap:5px!important}
+ .ai-model-trigger{padding:7px 9px!important}
+ .chat-messages{padding:10px 8px!important}
+ .composer{width:calc(100% - 12px)!important;min-height:48px!important;margin:6px!important;padding:5px!important}
+ .composer-tool,.send-button{width:34px!important;height:34px!important;min-width:34px!important}
+ .mobile-nav{height:calc(54px + env(safe-area-inset-bottom))!important;min-height:54px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;padding:3px 8px calc(3px + env(safe-area-inset-bottom))!important;background:#101116!important;border-top:1px solid #292a32!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .mobile-nav button{height:46px!important;min-height:46px!important;border-radius:8px!important;color:#9697a2!important;gap:2px!important}
+ .mobile-nav button.active{background:#20212a!important;color:#dedee5!important;box-shadow:none!important}
+ .mobile-nav button small{font-size:9px!important}
+}
+@media(max-width:380px){
+ .main-content{padding-left:9px!important;padding-right:9px!important}
+ .chat-toolbar-actions{flex-wrap:wrap!important}
+ .agent-mode-wrap{max-width:100%!important}
+}
