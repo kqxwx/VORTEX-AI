@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="/winter-restore.css?v=2">
   <link rel="stylesheet" href="/winter-premium.css?v=1">
   <link rel="stylesheet" href="/web-creative.css?v=1">
-  <link rel="stylesheet" href="/motion.css?v=2">
+  <link rel="stylesheet" href="/motion.css?v=2">\n  <link rel="stylesheet" href="/polish.css?v=1">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -28,12 +28,12 @@
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" data-view="assistant"><span class="brand-mark"><i></i><i></i><i></i></span><span>VORTEX<span class="brand-ai">AI</span></span></a>
-      <button class="new-chat-button" id="newChatButton"><span>＋</span> Новый диалог</button>
+      <button class="new-chat-button" id="newChatButton"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span> Новый диалог</button>
       <div class="side-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Основная навигация">
         <button class="nav-link active" data-view="assistant"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></svg></span><span>AI-ассистент</span></button>
         
-        <button class="nav-link" data-view="studio"><span class="nav-icon" aria-hidden="true">✦</span><span>VORTEX Studio</span></button>
+        <button class="nav-link" data-view="studio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3L12 2Z"/></svg></span><span>VORTEX Studio</span></button>
         <button class="nav-link admin-link" id="adminNavItem" data-view="admin" hidden><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15v-3m4 3V8m4 7v-5"/></svg></span><span>Администрирование</span></button>
       </nav>
       <div class="sidebar-spacer"></div>
@@ -43,7 +43,7 @@
         <div class="history-list" id="chatHistoryList"><p class="history-empty">Здесь появятся твои чаты</p></div>
       </div>
       
-      <button class="profile-shortcut" id="profileShortcut" data-view="profile"><span class="avatar" id="sideAvatar">V</span><span class="profile-shortcut-copy"><b id="sideName">Пользователь</b><small>Личный профиль</small></span><span class="profile-arrow">↗</span></button>
+      <button class="profile-shortcut" id="profileShortcut" data-view="profile"><span class="avatar" id="sideAvatar">V</span><span class="profile-shortcut-copy"><b id="sideName">Пользователь</b><small>Личный профиль</small></span><span class="profile-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></button>
     </aside>
 
     <main class="main-content">
@@ -69,13 +69,13 @@
         </section>
         <div class="section-heading"><div><span class="eyebrow">БЫСТРЫЙ ДОСТУП</span><h2>Инструменты</h2></div><button class="text-button" data-view="settings">Настроить главную ↗</button></div>
         <div class="tool-grid" id="toolGrid">
-          <button class="tool-card dashboard-card" data-dashboard-card="assistant" data-view="assistant"><span class="tool-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow">↗</span><b>AI-ассистент</b><small>Идеи, вопросы и решения</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="study" data-view="study"><span class="tool-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8"/></svg></span><span class="tool-arrow">↗</span><b>Обучение</b><small>Разбирай сложное просто</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="planner" data-view="planner"><span class="tool-icon cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tool-arrow">↗</span><b>Планировщик</b><small>Задачи и фокус</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="translate" data-view="translate"><span class="tool-icon pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4 4-4M9 4v8m-5 8h10M14 5h7m-3.5-2v2m-3 5 5 8m2-8-5 8"/></svg></span><span class="tool-arrow">↗</span><b>Переводчик</b><small>Тексты без границ</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="secretary" data-view="secretary"><span class="tool-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><span class="tool-arrow">↗</span><b>AI-секретарь</b><small>Письма, ответы и порядок</small></button>
-          <button class="tool-card dashboard-card studio-launch-card" data-dashboard-card="studio" data-view="studio"><span class="tool-icon violet">✦</span><span class="tool-arrow">↗</span><b>VORTEX Studio</b><small>Учёба, привычки, идеи и творчество</small></button>
-          <button class="tool-card dashboard-card" data-dashboard-card="play" data-view="play"><span class="tool-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow">↗</span><b>Перезагрузка</b><small>Идеи и таймер фокуса</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="assistant" data-view="assistant"><span class="tool-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8m0-14.2-2.8 2.8m-8.6 8.6-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>AI-ассистент</b><small>Идеи, вопросы и решения</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="study" data-view="study"><span class="tool-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>Обучение</b><small>Разбирай сложное просто</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="planner" data-view="planner"><span class="tool-icon cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>Планировщик</b><small>Задачи и фокус</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="translate" data-view="translate"><span class="tool-icon pink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4 4-4M9 4v8m-5 8h10M14 5h7m-3.5-2v2m-3 5 5 8m2-8-5 8"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>Переводчик</b><small>Тексты без границ</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="secretary" data-view="secretary"><span class="tool-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5M8 17h3"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>AI-секретарь</b><small>Письма, ответы и порядок</small></button>
+          <button class="tool-card dashboard-card studio-launch-card" data-dashboard-card="studio" data-view="studio"><span class="tool-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3L12 2Z"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>VORTEX Studio</b><small>Учёба, привычки, идеи и творчество</small></button>
+          <button class="tool-card dashboard-card" data-dashboard-card="play" data-view="play"><span class="tool-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span><span class="tool-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span><b>Перезагрузка</b><small>Идеи и таймер фокуса</small></button>
         </div>
         <section class="daily-quest-card" aria-labelledby="dailyQuestTitle">
           <div class="daily-quest-main">
@@ -118,13 +118,13 @@
                 <optgroup label="OpenAI"><option value="openai:gpt-6-sol">GPT-6 Sol</option><option value="openai:gpt-6-luna">GPT-6 Luna</option><option value="openai:gpt-6.2-astra">GPT-6 Astra</option></optgroup>
                 <optgroup label="DeepSeek"><option value="deepseek:deepseek-flash" disabled>DeepSeek Flash</option><option value="deepseek:deepseek-v4-pro" disabled>DeepSeek V4 Pro</option></optgroup>
               </select>
-              <button class="icon-button chat-action-button" id="exportCurrentChat" type="button" aria-label="Экспортировать диалог" title="Экспортировать диалог">↓</button>
-              <button class="icon-button chat-action-button" id="clearCurrentChat" type="button" aria-label="Очистить текущий чат" title="Очистить текущий чат">⌫</button>
+              <button class="icon-button chat-action-button" id="exportCurrentChat" type="button" aria-label="Экспортировать диалог" title="Экспортировать диалог"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg></button>
+              <button class="icon-button chat-action-button" id="clearCurrentChat" type="button" aria-label="Очистить текущий чат" title="Очистить текущий чат"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
             </div>
           </div>
           <div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-welcome"><div class="welcome-symbol">✳</div><h2>Привет! Я VORTEX.</h2><p>Чем займёмся сегодня?</p><div class="suggestions"><button data-prompt="Помоги придумать идею для проекта">Придумать идею</button><button data-prompt="Объясни сложную тему простыми словами">Объяснить тему</button><button data-prompt="Помоги составить план действий">Составить план</button></div></div></div>
           <div class="attachment-preview" id="attachmentPreview" hidden></div>
-          <form class="composer" id="chatForm"><button type="button" class="composer-tool" id="attachFileButton" aria-label="Прикрепить фото, видео или файл"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="chatFileInput" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,.txt,.md,.csv,.json" hidden><input id="chatInput" autocomplete="off" maxlength="12000" placeholder="Напиши сообщение VORTEX..." aria-label="Сообщение"><button type="button" class="composer-tool voice-button" id="voiceInputButton" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button><button class="send-button" id="sendButton" type="submit" aria-label="Отправить">↑</button></form>
+          <form class="composer" id="chatForm"><button type="button" class="composer-tool" id="attachFileButton" aria-label="Прикрепить фото, видео или файл"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><input type="file" id="chatFileInput" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,.txt,.md,.csv,.json" hidden><input id="chatInput" autocomplete="off" maxlength="12000" placeholder="Напиши сообщение VORTEX..." aria-label="Сообщение"><button type="button" class="composer-tool voice-button" id="voiceInputButton" aria-label="Голосовой ввод"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button><button class="send-button" id="sendButton" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form>
           <p class="chat-disclaimer">AI может ошибаться. Проверяй важную информацию.</p>
         </div>
       </section>
@@ -302,6 +302,6 @@
   })();
   </script>
   <script src="/maintenance.js?v=5"></script>
-  <script src="/app.js?v=35"></script>
+  <script src="/app.js?v=36"></script>
 </body>
 </html>
