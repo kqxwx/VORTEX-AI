@@ -1,0 +1,90 @@
+/* VORTEX UI polish: layout containment, consistent iconography and fluid motion. */
+:root{--vx-ease:cubic-bezier(.22,1,.36,1);--vx-glass:rgba(13,28,43,.78)}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+#appShell,.app-shell,.main-content,.view{min-width:0;max-width:100%}
+.app-shell{grid-template-columns:minmax(0,var(--sidebar)) minmax(0,1fr)}
+.main-content{width:100%;min-width:0}
+.view{width:100%;min-width:0;overflow-wrap:anywhere}
+.view>*{min-width:0;max-width:100%}
+.topbar,.topbar-actions,.chat-toolbar,.chat-toolbar-actions{min-width:0}
+.chat-toolbar{flex-wrap:wrap}
+.chat-toolbar-actions{flex-wrap:wrap;justify-content:flex-end}
+.ai-model-picker{min-width:0;max-width:100%}
+.ai-model-trigger{max-width:100%;min-width:0}
+.chat-shell{min-width:0;max-width:100%}
+.chat-messages,.message-bubble,.composer{min-width:0}
+.message-bubble{overflow-wrap:anywhere;word-break:normal}
+.tool-grid,.feature-grid,.projects-grid,.dashboard-bottom,.planner-layout,.profile-layout{min-width:0}
+.tool-grid>* , .feature-grid>*, .projects-grid>*{min-width:0}
+svg{vector-effect:non-scaling-stroke}
+.nav-icon svg,.tool-icon svg,.tool-arrow svg,.profile-arrow svg,.new-chat-button svg,.icon-button svg,.send-button svg,.welcome-symbol svg,.ai-status-orb svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-icon{display:grid;place-items:center;flex:none}
+.tool-arrow{display:grid;place-items:center}
+.tool-arrow svg{width:17px;height:17px}
+.profile-arrow{display:grid;place-items:center}
+.profile-arrow svg{width:17px;height:17px}
+.new-chat-button>span{display:grid;place-items:center;width:22px;height:22px}
+.new-chat-button svg{width:18px;height:18px}
+.welcome-symbol svg{width:27px;height:27px}
+.send-button svg{width:20px;height:20px}
+.send-button{display:grid;place-items:center}
+.button-spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vxIconSpin .7s linear infinite}
+@keyframes vxIconSpin{to{transform:rotate(360deg)}}
+@keyframes vxSoftIn{0%{opacity:0;transform:translate3d(0,20px,0) scale(.985);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes vxHoverFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes vxGlowPulse{0%,100%{box-shadow:0 0 18px rgba(110,205,235,.10)}50%{box-shadow:0 0 38px rgba(110,205,235,.24)}}
+@keyframes vxGradientFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@media(prefers-reduced-motion:no-preference){
+ .view.active{animation:vxSoftIn .72s var(--vx-ease) both}
+ .view.active .page-heading,.view.active .welcome-header{animation:vxSoftIn .72s .04s var(--vx-ease) both}
+ .view.active .chat-shell,.view.active .planner-layout,.view.active .settings-panel.active,.view.active .translator-card{animation:vxSoftIn .8s .08s var(--vx-ease) both}
+ .view.active .tool-card,.view.active .feature-card,.view.active .surface-card,.view.active .project-card{animation:vxSoftIn .75s var(--vx-ease) both}
+ .view.active .tool-card:nth-child(2),.view.active .feature-card:nth-child(2){animation-delay:.07s}
+ .view.active .tool-card:nth-child(3),.view.active .feature-card:nth-child(3){animation-delay:.12s}
+ .view.active .tool-card:nth-child(4),.view.active .feature-card:nth-child(4){animation-delay:.17s}
+ .view.active .tool-card:nth-child(5),.view.active .feature-card:nth-child(5){animation-delay:.22s}
+ .view.active .tool-card:nth-child(6),.view.active .feature-card:nth-child(6){animation-delay:.27s}
+ .hero-art .orb-core{animation:vxGlowPulse 4s ease-in-out infinite,vxHoverFloat 6s ease-in-out infinite}
+ .hero-art .orbit-a{animation:vxOrbit 28s linear infinite}
+ .hero-art .orbit-b{animation:vxOrbitReverse 21s linear infinite}
+ .tool-card,.feature-card,.surface-card,.project-card,.primary-button,.secondary-button,.icon-button,.nav-link,.mobile-nav button,.send-button{transition:transform .48s var(--vx-ease),box-shadow .48s ease,border-color .38s ease,background-color .38s ease,filter .38s ease}
+ .tool-card:hover,.feature-card:hover{transform:translate3d(0,-8px,0) scale(1.015);box-shadow:0 24px 60px rgba(0,0,0,.24),0 0 28px rgba(117,199,230,.16)}
+ .surface-card:hover,.project-card:hover{transform:translate3d(0,-4px,0);box-shadow:0 18px 48px rgba(0,0,0,.2),0 0 24px rgba(117,199,230,.12)}
+ .nav-link:hover{transform:translateX(4px)}
+ .primary-button:hover,.send-button:hover,.icon-button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+ .gradient-text{background-size:200% 100%;animation:vxGradientFlow 9s linear infinite}
+ .ai-status-orb,.welcome-symbol{animation:vxGlowPulse 4s ease-in-out infinite}
+ .chat-message{animation:vxSoftIn .48s var(--vx-ease) both}
+}
+@media(max-width:900px){
+ .main-content{padding-left:clamp(12px,3vw,24px);padding-right:clamp(12px,3vw,24px)}
+ .chat-toolbar{align-items:flex-start}
+ .chat-toolbar-actions{gap:6px}
+}
+@media(max-width:760px){
+ .app-shell{display:block;width:100%;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ .main-content{width:100%;padding-left:14px;padding-right:14px}
+ .topbar{width:calc(100% + 28px);margin-left:-14px;margin-right:-14px;padding-left:12px;padding-right:12px;gap:8px}
+ .topbar-actions{gap:6px}
+ .topbar-profile{white-space:nowrap}
+ .chat-toolbar{gap:8px}
+ .chat-toolbar-actions{width:100%;justify-content:flex-start}
+ .ai-model-picker{flex:1;min-width:130px}
+ .ai-model-trigger{width:100%}
+ .chat-shell{height:calc(100dvh - 205px);min-height:390px}
+ .chat-messages{padding:14px 10px}
+ .composer{width:calc(100% - 16px)}
+ .tool-card:hover,.feature-card:hover{transform:translateY(-3px)}
+}
+@media(max-width:420px){
+ .main-content{padding-left:10px;padding-right:10px}
+ .topbar{width:calc(100% + 20px);margin-left:-10px;margin-right:-10px;padding-left:9px;padding-right:9px}
+ .topbar-profile>span:last-child{display:none}
+ .chat-toolbar-actions .chat-action-button{width:30px;height:30px}
+ .ai-model-picker{min-width:118px}
+ .ai-model-current b{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .view{padding-top:18px}
+ .hero-card{max-width:100%;padding-left:16px;padding-right:16px}
+ .hero-copy{max-width:78%}
+}
+@media(prefers-reduced-motion:reduce){.button-spinner{animation:none}}
