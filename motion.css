@@ -1,0 +1,58 @@
+/* VORTEX AI — progressive motion layer. Keeps existing layout and behavior intact. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes vortexFadeUp {
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes vortexAmbientDrift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(12px, -10px, 0) scale(1.035); }
+  }
+  @keyframes vortexOrbPulse {
+    0%, 100% { box-shadow: 0 0 28px rgba(139, 92, 246, .16), inset 0 0 22px rgba(139, 92, 246, .08); }
+    50% { box-shadow: 0 0 42px rgba(139, 92, 246, .28), inset 0 0 30px rgba(139, 92, 246, .13); }
+  }
+  @keyframes vortexOrbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .ambient { animation: vortexAmbientDrift 18s ease-in-out infinite; will-change: transform; }
+  .ambient-two { animation-delay: -9s; animation-duration: 22s; }
+  .view.active { animation: vortexFadeUp .42s cubic-bezier(.2,.7,.25,1) both; }
+  .hero-art .orbit { animation: vortexOrbit 32s linear infinite; }
+  .hero-art .orbit-b { animation-direction: reverse; animation-duration: 25s; }
+  .hero-art .orb-core { animation: vortexOrbPulse 4.5s ease-in-out infinite; }
+  .tool-card, .surface-card, .dashboard-card, .primary-button, .icon-button,
+  .topbar-action, .topbar-profile, .new-chat-button, .nav-link, .text-button,
+  .inline-link, .composer-tool, .send-button, .suggestions button {
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease,
+      background-color .22s ease, filter .22s ease;
+  }
+  .tool-card:hover, .dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+  }
+  button:active { transform: scale(.985); }
+  .primary-button:hover, .send-button:hover { filter: brightness(1.1); }
+  .nav-link:hover, .topbar-action:hover, .icon-button:hover,
+  .composer-tool:hover, .topbar-profile:hover { transform: translateY(-1px); }
+  .brand-mark i, .topbar-brand-mark i { transition: transform .28s ease, opacity .28s ease; }
+  .brand:hover .brand-mark i, .topbar-brand:hover .topbar-brand-mark i { transform: scaleY(1.16); }
+  .chat-welcome { animation: vortexFadeUp .5s .08s both; }
+  .chat-messages > .message, .chat-messages > .chat-message {
+    animation: vortexFadeUp .28s ease both;
+  }
+  .composer:focus-within { transition: box-shadow .22s ease, border-color .22s ease; }
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(164, 132, 255, .8);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
