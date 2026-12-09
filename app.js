@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const on=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);else console.warn('[VORTEX] Не найден элемент для обработчика:',selector)};
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
-const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats'};
+const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats',adminControl:'/api/admin/control',adminMaintenance:'/api/admin/maintenance',adminBroadcast:'/api/admin/broadcast',adminMenu:'/api/admin/menu-button'};
 const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
@@ -14,11 +14,12 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'galaxy',snow:true,snowStyle:'flakes',snowCount:48,snowSpeed:1.4,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
+const appearanceDefaults={theme:'midnight',snow:false,snowStyle:'flakes',snowCount:0,snowSpeed:1,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:false};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
-// One-time restore of the user's previous winter appearance after the temporary Galaxy preset.
-if(!read('vortex-winter-palette-restored-v1',false)){appearance.theme='winter';appearance.accentColor='';appearance.snow=true;write(KEYS.appearance,appearance);write('vortex-winter-palette-restored-v1',true);}
+// One-time cleanup of decorative effects for a calmer default.
+if(!read('vortex-simple-appearance-v1',false)){appearance.theme='midnight';appearance.snow=false;appearance.accentColor='';appearance.ambientGlow=false;write(KEYS.appearance,appearance);write('vortex-simple-appearance-v1',true);}
+appearance.theme='midnight';appearance.snow=false;appearance.accentColor='';appearance.ambientGlow=false;
 if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
@@ -418,10 +419,16 @@ async function loadAdminStats(){
   const note=document.createElement('p');note.className='settings-note';note.textContent='Онлайн обновляется автоматически. Счётчики запусков и пользователей ведутся с момента последнего запуска сервера.';
   const chart=document.createElement('section');chart.className='surface-card';const title=document.createElement('h3');title.textContent='Активность за 14 дней';chart.append(title);const bars=document.createElement('div');bars.className='admin-chart';const max=Math.max(1,...(data.days||[]).map(d=>Math.max(d.botStarts,d.panelOpens)));
   (data.days||[]).forEach(day=>{const item=document.createElement('div');item.className='admin-chart-day';item.title=day.date+' · бот: '+day.botStarts+' · панель: '+day.panelOpens;const columns=document.createElement('div');columns.className='admin-chart-bars';const a=document.createElement('i');a.style.height=Math.max(3,day.botStarts/max*100)+'%';const b=document.createElement('b');b.style.height=Math.max(3,day.panelOpens/max*100)+'%';const label=document.createElement('small');label.textContent=day.date.slice(5);columns.append(a,b);item.append(columns,label);bars.append(item)});
-  chart.append(bars);root.append(grid,note,chart);
+  chart.append(bars);root.append(grid,note,chart);loadAdminControl();
  }catch(error){root.textContent=error.message||'Не удалось загрузить статистику'}
 }
-on('#adminRefresh','click',loadAdminStats);
+async function adminApi(path,method='GET',payload=null){const headers={'X-Telegram-Init-Data':tg?.initData||''};if(payload)headers['Content-Type']='application/json';const response=await fetch(path,{method,headers,body:payload?JSON.stringify(payload):undefined,cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка управления ботом');return data}
+async function loadAdminControl(){const root=$('#adminSystemStatus');if(!root)return;try{const data=await adminApi(API.adminControl);$('#adminMaintenanceToggle').checked=!!data.maintenance;$('#adminMaintenanceMessage').value=data.maintenanceMessage||'';root.replaceChildren();const rows=[['Telegram API',data.botConfigured?'Подключён':'Нет токена'],['Webhook',data.webhookConfigured?'Активен':'Не подключён'],['Кнопка «Открыть»',data.menuButtonConfigured?'Настроена':'Не настроена'],['Пользователи',Number(data.knownUsers||0).toLocaleString('ru-RU')],['Хранение памяти',data.memoryStore||'Локально'],['Gemini',data.providers?.gemini?'Подключён':'Нет ключа'],['OpenAI',data.providers?.openai?'Подключён':'Нет ключа'],['DeepSeek',data.providers?.deepseek?'Подключён':'Нет ключа']];rows.forEach(([label,value])=>{const row=document.createElement('div');row.className='admin-status-row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('b');b.textContent=value;row.append(a,b);root.append(row)})}catch(error){root.textContent=error.message||'Не удалось проверить сервисы'}}
+on('#adminSetMenuButton','click',async()=>{const b=$('#adminSetMenuButton');b.disabled=true;try{const d=await adminApi(API.adminMenu,'POST',{});toast('Кнопка «Открыть» настроена');if(d.url)$('#adminBroadcastResult').textContent='Mini App: '+d.url;await loadAdminControl()}catch(e){toast(e.message)}finally{b.disabled=false}});
+on('#adminSaveMaintenance','click',async()=>{const b=$('#adminSaveMaintenance');b.disabled=true;try{const d=await adminApi(API.adminMaintenance,'POST',{enabled:$('#adminMaintenanceToggle').checked,message:$('#adminMaintenanceMessage').value.trim()});toast(d.maintenance?'Технический режим включён':'Бот открыт');await loadAdminControl()}catch(e){toast(e.message)}finally{b.disabled=false}});
+on('#adminBroadcastButton','click',async()=>{const text=$('#adminBroadcastText').value.trim();if(!text){toast('Напиши текст рассылки');return}if(!confirm('Отправить это сообщение всем известным пользователям бота?'))return;const b=$('#adminBroadcastButton');b.disabled=true;try{const d=await adminApi(API.adminBroadcast,'POST',{text});$('#adminBroadcastResult').textContent='Отправлено: '+d.sent+' · ошибок: '+d.failed+' · всего: '+d.total;$('#adminBroadcastText').value='';toast('Рассылка завершена')}catch(e){toast(e.message)}finally{b.disabled=false}});
+on('#adminRefresh','click',()=>{loadAdminStats();loadAdminControl()});
+on('#adminNavItem','click',()=>{loadAdminStats();loadAdminControl()});
 setInterval(()=>{if($('#view-admin')?.classList.contains('active'))loadAdminStats()},30000);
 function readTasks(){tasks=read(KEYS.tasks,[]);if(!Array.isArray(tasks))tasks=[]}
 function saveTasks(){write(KEYS.tasks,tasks);renderTasks()}
@@ -463,22 +470,12 @@ function applyDashboard(){
 }
 applyDashboard();
 syncAppearanceUI();
-$$('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{appearance.theme=button.dataset.themeChoice;if(appearance.theme==='winter'){appearance.snow=true;appearance.snowStyle='flakes'}else if(appearance.theme==='classic'){appearance.snow=false;appearance.snowStyle='flakes'}saveAppearance(appearance.theme==='classic'?'Старый дизайн включён — все снежные эффекты отключены':'Тема применена')}));
-on('#snowToggle','change',e=>{appearance.snow=e.target.checked;saveAppearance(appearance.snow?'Снег включён':'Снег выключен')});
-on('#enableWinter','click',()=>{appearance.theme='winter';appearance.snow=true;appearance.snowStyle='flakes';saveAppearance('Зимняя сказка включена ❄')});
-on('#restoreClassic','click',()=>{appearance={...appearance,theme:'classic',snow:false,snowStyle:'flakes',ambientGlow:true};saveAppearance('Старый дизайн восстановлен — снежные эффекты отключены')});
-on('#accentColor','input',e=>{appearance.accentColor=e.target.value;saveAppearance('Акцентный цвет обновлён')});
-on('#ambientGlow','change',e=>{appearance.ambientGlow=e.target.checked;saveAppearance(e.target.checked?'Свечение включено':'Свечение выключено')});
-on('#randomAccent','click',()=>{const colors=['#8ccfff','#a58cff','#68dbc7','#ff9bba','#f3b86b','#7e9cff','#d58cff','#64c7d9'];const choices=colors.filter(color=>color!==appearance.accentColor);appearance.accentColor=choices[Math.floor(Math.random()*choices.length)];saveAppearance('Новый акцентный цвет ✨')});
-on('#resetAccent','click',()=>{appearance.accentColor='';saveAppearance('Цвет сброшен к исходной палитре темы')});
-on('#deviceLayout','change',e=>{appearance.device=e.target.value;saveAppearance('Масштаб интерфейса обновлён')});
+on('#deviceLayout','change',e=>{appearance.device=e.target.value;saveAppearance('Плотность интерфейса обновлена')});
 on('#fontScale','change',e=>{appearance.font=e.target.value;saveAppearance('Размер текста обновлён')});
 on('#reduceMotion','change',e=>{appearance.reduceMotion=e.target.checked;saveAppearance(e.target.checked?'Анимация уменьшена':'Анимация включена')});
-on('#snowStyle','change',()=>{appearance.snowStyle='flakes';appearance.snow=true;saveAppearance('Снежинки включены ❄')});
-[['snowDensity','snowCount','snowDensityValue',v=>String(v)],['snowSpeed','snowSpeed','snowSpeedValue',v=>String(v)+'×'],['snowSize','snowSize','snowSizeValue',v=>String(v)+'×']].forEach(([id,key,label,format])=>on('#'+id,'input',e=>{appearance[key]=Number(e.target.value);$('#'+label).textContent=format(appearance[key]);appearance.snow=true;saveAppearance('Параметры эффекта обновлены')}));
 
 function activateSettingsTab(tab){
- const allowed=['profile','design','ai','data'];
+ const allowed=['design','ai','data'];
  if(!allowed.includes(tab))return;
  document.querySelectorAll('[data-settings-tab]').forEach(item=>{
   const active=item.dataset.settingsTab===tab;
@@ -508,12 +505,11 @@ document.addEventListener('keydown',event=>{
  activateSettingsTab(next.dataset.settingsTab);
  next.focus();
 });
-activateSettingsTab(document.querySelector('.settings-tab.active')?.dataset.settingsTab||'profile');
+activateSettingsTab(document.querySelector('.settings-tab.active')?.dataset.settingsTab||'design');
 function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
 on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
 on('#saveChatHistory','change',e=>{prefs.saveHistory=e.target.checked;write(KEYS.prefs,prefs);if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');clearCloudChats()}else saveChats();toast(prefs.saveHistory?'История будет сохраняться':'История больше не сохраняется')});
-on('#saveProfile','click',()=>{savedNameState=$('#nameInput').value.trim().slice(0,24);setText(KEYS.name,savedNameState);updateProfileUI();toast('Профиль сохранён')});
 function renderPersonalProfile(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
  $('#profileNameEdit').value=name;
