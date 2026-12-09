@@ -14,12 +14,14 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'midnight',snow:false,snowStyle:'flakes',snowCount:0,snowSpeed:1,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:false};
+const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:34,snowSpeed:1.15,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
-// One-time cleanup of decorative effects for a calmer default.
-if(!read('vortex-simple-appearance-v1',false)){appearance.theme='midnight';appearance.snow=false;appearance.accentColor='';appearance.ambientGlow=false;write(KEYS.appearance,appearance);write('vortex-simple-appearance-v1',true);}
-appearance.theme='midnight';appearance.snow=false;appearance.accentColor='';appearance.ambientGlow=false;
+// Restore the requested winter appearance once, without overriding future user choices.
+if(!read('vortex-winter-restore-v1',false)){
+ appearance.theme='winter';appearance.snow=true;appearance.snowCount=34;appearance.snowSpeed=1.15;appearance.snowSize=1;appearance.accentColor='';appearance.ambientGlow=true;
+ write(KEYS.appearance,appearance);write('vortex-winter-restore-v1',true);
+}
 if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
 if(!['small','normal','large'].includes(appearance.font))appearance.font='normal';
