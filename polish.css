@@ -141,7 +141,7 @@ svg{vector-effect:non-scaling-stroke}
   .hero-card:after,.studio-welcome:after{
     content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
     background:radial-gradient(ellipse at 30% 45%,rgba(113,199,230,.13),transparent 38%),radial-gradient(ellipse at 72% 55%,rgba(151,119,255,.15),transparent 42%);
-    animation:vxAuroraDrift(10s) ease-in-out infinite;
+    animation:vxAuroraDrift 10s ease-in-out infinite;
   }
   .tool-card,.feature-card,.project-card{overflow:hidden}
   .tool-card:before,.feature-card:before,.project-card:before{
