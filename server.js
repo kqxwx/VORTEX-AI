@@ -55,7 +55,7 @@ function send(res, status, data) {
   res.writeHead(status, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff" });
   res.end(JSON.stringify(data));
 }
-function readBody(req, limit = 3_000_000) {
+function readBody(req, limit = 10_000_000) {
   return new Promise((resolve, reject) => {
     let raw = "";
     req.on("data", chunk => {
