@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="/winter-premium.css?v=1">
   <link rel="stylesheet" href="/web-creative.css?v=1">
   <link rel="stylesheet" href="/motion.css?v=2">
-  <link rel="stylesheet" href="/polish.css?v=3">
+  <link rel="stylesheet" href="/polish.css?v=4">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -172,9 +172,7 @@
           <section class="studio-feature surface-card" data-studio-key="code"><div class="studio-feature-head"><span class="tool-icon blue">⌘</span><span class="eyebrow">BUILD & EXPLORE</span></div><h3>Code Lab</h3><p>Разбор кода, обучение программированию и мини-проекты.</p><input id="codeTopic" maxlength="180" placeholder="Что хочешь создать или понять?"><button type="button" class="primary-button studio-ai-button" data-studio-prompt="code">Открыть Code Lab ↗</button></section>
         </div>
       </section>
-      <section class="view" id="view-admin">
-        <div class="page-heading"><div><span class="eyebrow">PRIVATE CONTROL CENTER</span><h1>Панель <span class="gradient-text">администратора</span></h1><p>Агрегированная статистика использования VORTEX AI.</p></div><button class="secondary-button" id="adminRefresh">Обновить ↻</button></div><div id="adminStatsContent" class="admin-content"><p class="empty-state">Загружаем статистику…</p></div>
-      </section>
+      <section class="view" id="view-admin"><div class="page-heading"><div><span class="eyebrow">PRIVATE CONTROL CENTER</span><h1>Управление <span class="gradient-text">ботом</span></h1><p>Состояние, техработы, рассылка и статистика.</p></div><button class="secondary-button" id="adminRefresh">Обновить</button></div><div class="admin-control-grid"><section class="surface-card admin-control-card"><div class="surface-heading"><div><span class="eyebrow">SYSTEM</span><h3>Состояние сервисов</h3></div></div><div id="adminSystemStatus" class="admin-status-list"><p class="empty-state">Проверяем подключение…</p></div><button type="button" class="secondary-button" id="adminSetMenuButton">Настроить кнопку «Открыть»</button></section><section class="surface-card admin-control-card"><div class="surface-heading"><div><span class="eyebrow">ACCESS</span><h3>Режим работы</h3></div></div><label class="toggle-row"><span><b>Технические работы</b><small>Пользователи увидят сообщение; администратор сохранит доступ.</small></span><input type="checkbox" id="adminMaintenanceToggle"></label><label class="field-label" for="adminMaintenanceMessage">СООБЩЕНИЕ ПОЛЬЗОВАТЕЛЯМ</label><textarea class="settings-input" id="adminMaintenanceMessage" rows="3" maxlength="300" placeholder="Бот временно на обслуживании…"></textarea><button type="button" class="primary-button" id="adminSaveMaintenance">Сохранить режим</button></section><section class="surface-card admin-control-card"><div class="surface-heading"><div><span class="eyebrow">ANNOUNCEMENTS</span><h3>Рассылка</h3></div></div><label class="field-label" for="adminBroadcastText">СООБЩЕНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЕЙ</label><textarea class="settings-input" id="adminBroadcastText" rows="4" maxlength="2000" placeholder="Текст объявления…"></textarea><button type="button" class="primary-button" id="adminBroadcastButton">Отправить рассылку</button><p class="settings-note" id="adminBroadcastResult" aria-live="polite">Отправка пользователям, которые уже писали боту.</p></section></div><div id="adminStatsContent" class="admin-content"><p class="empty-state">Загружаем статистику…</p></div></section>
 
       <section class="view" id="view-profile">
         <div class="page-heading"><div><span class="eyebrow">YOUR PERSONAL SPACE</span><h1>Личный <span class="gradient-text">профиль</span></h1><p>Твой аккаунт и активность в VORTEX AI.</p></div><button class="secondary-button" data-view="settings">⚙ Настройки</button></div>
@@ -197,44 +195,8 @@
       </section>
       <section class="view" id="view-settings">
         <div class="page-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h1>Настройки <span class="gradient-text">пространства</span></h1><p>Настрой профиль, главную страницу и поведение AI.</p></div></div>
-        <div class="settings-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="settings-tab active" data-settings-tab="profile">Профиль</button><button type="button" role="tab" aria-selected="false" class="settings-tab" data-settings-tab="design">Дизайн</button><button type="button" role="tab" aria-selected="false" class="settings-tab" data-settings-tab="ai">AI</button><button type="button" role="tab" aria-selected="false" class="settings-tab" data-settings-tab="data">Данные</button></div>
-        <section class="settings-panel active" data-settings-panel="profile"><div class="surface-heading"><div><span class="eyebrow">PERSONAL ID</span><h3>Твой профиль</h3></div><span class="avatar large-avatar" id="profileAvatar">V</span></div><label class="field-label" for="nameInput">ИМЯ</label><input class="settings-input" id="nameInput" maxlength="24" placeholder="Как к тебе обращаться?"><div class="profile-meta"><span>Платформа</span><b id="platformValue">Telegram Mini App</b></div><button class="primary-button" id="saveProfile">Сохранить профиль</button></section>
-        <section class="settings-panel" data-settings-panel="design">
-          <div class="surface-heading"><div><span class="eyebrow">YOUR VISUAL SPACE</span><h3>Полностью настрой внешний вид</h3><p>Тема, снег, размер интерфейса и комфорт на любом экране. Изменения применяются сразу и сохраняются на устройстве.</p></div></div>
-          <div class="design-section"><div class="design-section-heading"><b>Темы оформления</b><small>Выбери настроение VORTEX</small></div>
-            <div class="theme-grid">
-              <button class="theme-choice" data-theme-choice="galaxy"><span class="theme-preview preview-galaxy"><i></i><i></i><i></i></span><b>Galaxy</b><small>Космическая палитра и мягкое свечение</small></button>
-              <button class="theme-choice" data-theme-choice="winter"><span class="theme-preview preview-winter"><i></i><i></i><i></i></span><b>Зимняя сказка</b><small>Основная тема VORTEX</small></button>
-              <button class="theme-choice" data-theme-choice="classic"><span class="theme-preview preview-classic"><i></i><i></i><i></i></span><b>Старый дизайн</b><small>Прежний фон и движущиеся точки</small></button>
-              <button class="theme-choice" data-theme-choice="aurora"><span class="theme-preview preview-aurora"><i></i><i></i><i></i></span><b>Arctic Aurora</b><small>Северное сияние</small></button>
-              <button class="theme-choice" data-theme-choice="midnight"><span class="theme-preview preview-midnight"><i></i><i></i><i></i></span><b>Midnight</b><small>Глубокий тёмный стиль</small></button>
-              <button class="theme-choice" data-theme-choice="light"><span class="theme-preview preview-light"><i></i><i></i><i></i></span><b>Light</b><small>Светлая тема</small></button>
-            </div>
-          </div>
-          <div class="design-section winter-controls"><div class="design-section-heading"><b>Зимний режим</b><small>Можно включать и выключать отдельно</small></div>
-            <label class="toggle-row"><span><b>Снег и зимние эффекты</b><small>Анимированные снежинки поверх любого оформления.</small></span><input type="checkbox" id="snowToggle"></label>
-            <div class="snow-settings">
-              <label class="field-label" for="snowStyle">ВИД ЭФФЕКТА</label>
-              <select class="settings-input" id="snowStyle"><option value="flakes">Только снежинки ❄</option></select>
-              <label class="range-label" for="snowDensity"><span>Количество снежинок</span><b id="snowDensityValue">48</b></label><input class="design-range" id="snowDensity" type="range" min="8" max="140" step="4" value="48">
-              <label class="range-label" for="snowSpeed"><span>Скорость движения</span><b id="snowSpeedValue">2×</b></label><input class="design-range" id="snowSpeed" type="range" min="0.5" max="3" step="0.5" value="2">
-              <label class="range-label" for="snowSize"><span>Размер снежинок</span><b id="snowSizeValue">1×</b></label><input class="design-range" id="snowSize" type="range" min="0.5" max="2" step="0.25" value="1">
-            </div>
-            <div class="design-quick-actions"><button class="primary-button" id="enableWinter">❄ Включить зимний дизайн</button><button class="secondary-button" id="restoreClassic">Вернуть старый дизайн</button></div>
-          </div>
-          <div class="design-section"><div class="design-section-heading"><b>Цвет и атмосфера</b><small>Сделай оформление своим — цвет меняется сразу</small></div>
-            <label class="field-label" for="accentColor">АКЦЕНТНЫЙ ЦВЕТ</label>
-            <div class="accent-picker-row"><input type="color" id="accentColor" value="#8ccfff" aria-label="Выбрать акцентный цвет"><div class="accent-actions"><button type="button" class="secondary-button" id="randomAccent">✨ Случайный цвет</button><button type="button" class="secondary-button" id="resetAccent">Сбросить</button></div></div>
-            <label class="toggle-row"><span><b>Атмосферное свечение</b><small>Мягкие цветные переливы на фоне приложения.</small></span><input type="checkbox" id="ambientGlow" checked></label>
-          </div>
-          <div class="design-section"><div class="design-section-heading"><b>Подстройка под устройство</b><small>Выбери комфортный масштаб для ПК, планшета или телефона</small></div>
-            <label class="field-label" for="deviceLayout">ПЛОТНОСТЬ ИНТЕРФЕЙСА</label><select class="settings-input" id="deviceLayout"><option value="auto">Автоматически под экран</option><option value="compact">Компактно — больше помещается</option><option value="comfortable">Свободно — крупнее элементы</option></select>
-            <label class="field-label" for="fontScale">РАЗМЕР ТЕКСТА</label><select class="settings-input" id="fontScale"><option value="small">Маленький</option><option value="normal">Стандартный</option><option value="large">Крупный</option></select>
-            <label class="toggle-row"><span><b>Уменьшить анимацию</b><small>Меньше движения и эффектов интерфейса.</small></span><input type="checkbox" id="reduceMotion"></label>
-          </div>
-          <p class="settings-note" id="appearanceStatus" aria-live="polite">Текущий дизайн сохранён на этом устройстве.</p>
-        </section>
-        
+        <div class="settings-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" class="settings-tab active" data-settings-tab="design">Внешний вид</button><button type="button" role="tab" aria-selected="false" class="settings-tab" data-settings-tab="ai">AI</button><button type="button" role="tab" aria-selected="false" class="settings-tab" data-settings-tab="data">Данные</button></div>
+        <section class="settings-panel active" data-settings-panel="design"><div class="surface-heading"><div><span class="eyebrow">ПРОСТО И УДОБНО</span><h3>Внешний вид</h3><p>Спокойное тёмное оформление без лишних эффектов.</p></div></div><div class="design-section"><div class="design-section-heading"><b>Размер интерфейса</b><small>Подстрой приложение под экран.</small></div><label class="field-label" for="deviceLayout">ПЛОТНОСТЬ</label><select class="settings-input" id="deviceLayout"><option value="auto">Автоматически</option><option value="compact">Компактно</option><option value="comfortable">Увеличенные элементы</option></select><label class="field-label" for="fontScale">РАЗМЕР ТЕКСТА</label><select class="settings-input" id="fontScale"><option value="small">Маленький</option><option value="normal">Стандартный</option><option value="large">Крупный</option></select><label class="toggle-row"><span><b>Уменьшить анимацию</b><small>Отключить лишнее движение.</small></span><input type="checkbox" id="reduceMotion"></label></div><p class="settings-note" id="appearanceStatus" aria-live="polite">Настройки сохраняются на этом устройстве.</p></section>
         <section class="settings-panel" data-settings-panel="ai"><div class="surface-heading"><div><span class="eyebrow">AI PREFERENCES</span><h3>Поведение ассистента</h3></div></div><label class="field-label" for="prefLanguage">ЯЗЫК ОТВЕТОВ</label><select class="settings-input" id="prefLanguage"><option>Автоматически</option><option>Русский</option><option>English</option><option>Polski</option><option>Deutsch</option><option>Українська</option></select><label class="field-label" for="prefStyle">СТИЛЬ ОТВЕТА</label><select class="settings-input" id="prefStyle"><option value="Естественный и дружелюбный">Дружелюбный</option><option value="Краткий и по делу">Краткий</option><option value="Подробный и объясняющий">Подробный</option><option value="Профессиональный и структурированный">Профессиональный</option></select><label class="field-label" for="prefDetail">ПОДРОБНОСТЬ</label><select class="settings-input" id="prefDetail"><option value="Сбалансированно">Сбалансированно</option><option value="Максимально кратко">Кратко</option><option value="Подробно, с примерами и шагами">Подробно</option></select><label class="field-label" for="customInstructions">ДОПОЛНИТЕЛЬНЫЕ ИНСТРУКЦИИ</label><textarea class="settings-input" id="customInstructions" rows="4" maxlength="1200" placeholder="Что AI должен учитывать в ответах?"></textarea><button class="primary-button" id="saveAIPrefs">Сохранить настройки AI</button></section>
         <section class="settings-panel" data-settings-panel="data"><div class="surface-heading"><div><span class="eyebrow">PRIVACY & BACKUP</span><h3>Данные и конфиденциальность</h3></div></div><label class="toggle-row"><span><b>Сохранять историю чатов</b><small>Хранить диалоги на этом устройстве.</small></span><input type="checkbox" id="saveChatHistory" checked></label><div class="settings-actions"><button class="secondary-button" id="exportSettings">Экспорт настроек</button><button class="secondary-button" id="importSettings">Импорт настроек</button><input type="file" id="importSettingsFile" accept="application/json,.json" hidden><button class="danger-button" id="clearChatHistory">Очистить историю чатов</button><button class="danger-button" id="resetAllSettings">Сбросить локальные настройки</button></div><p class="settings-note">История и настройки хранятся локально. API-ключи не передаются в экспорт.</p></section>
       </section>
@@ -300,6 +262,6 @@
   })();
   </script>
   <script src="/maintenance.js?v=5"></script>
-  <script src="/app.js?v=37"></script>
+  <script src="/app.js?v=38"></script>
 </body>
 </html>
