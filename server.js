@@ -595,7 +595,7 @@ async function telegramHandleUpdate(update) {
   if(!telegramHistories.has(String(chatId))){telegramHistories.set(String(chatId),[]);saveTelegramMemory(chatId).catch(error=>console.warn("Could not register Telegram user:",error.message));}
   const text = String(message.text || message.caption || "").trim();
   const photo=Array.isArray(message.photo)&&message.photo.length?message.photo[message.photo.length-1]:null;
-  const mediaDocument=message.document&&/^(image\\/(jpeg|png|webp)|video\\/mp4)$/.test(String(message.document.mime_type||""))?message.document:null;
+  const mediaDocument=message.document&&/^(image\/(jpeg|png|webp)|video\/mp4)$/.test(String(message.document.mime_type||""))?message.document:null;
   const video=message.video&&String(message.video.mime_type||"video/mp4")==="video/mp4"?message.video:null;
   const media=photo?{fileId:photo.file_id,mimeType:"image/jpeg",limit:5*1024*1024}:video?{fileId:video.file_id,mimeType:"video/mp4",limit:6*1024*1024}:mediaDocument?{fileId:mediaDocument.file_id,mimeType:mediaDocument.mime_type,limit:mediaDocument.mime_type.startsWith("video/")?6*1024*1024:5*1024*1024}:null;
   if (!text&&!media) {
