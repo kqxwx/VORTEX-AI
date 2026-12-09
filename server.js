@@ -266,6 +266,36 @@ const server = http.createServer(async (req,res) => {
     if(body.event==="panel_ping")analytics.onlineSessions.set(session,{userId:String(user.id),lastSeen:Date.now()});
     return send(res,200,{ok:true,admin:isAdminUser(user)});
   }
+  if (pathname === "/api/admin/control") {
+    if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
+    const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
+    let webhook=null,menu=null;if(TELEGRAM_TOKEN){try{webhook=await telegramCall("getWebhookInfo",{});}catch{}try{menu=await telegramCall("getChatMenuButton",{});}catch{}}
+    return send(res,200,{maintenance:!!botMaintenance.enabled,maintenanceMessage:botMaintenance.message||"",botConfigured:!!TELEGRAM_TOKEN,webhookConfigured:!!webhook?.url,menuButtonConfigured:menu?.type==="web_app"&&!!menu?.web_app?.url,knownUsers:telegramHistories.size,memoryStore:hasSupabaseMemory?"Supabase":"Локальный файл",providers:{gemini:!!process.env.GEMINI_API_KEY,openai:!!process.env.OPENAI_API_KEY,deepseek:!!process.env.DEEPSEEK_API_KEY}});
+  }
+  if (pathname === "/api/admin/maintenance") {
+    if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
+    const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
+    let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Некорректный запрос"})}
+    if(typeof body.enabled!=="boolean")return send(res,400,{error:"Не указан режим работы"});
+    const message=typeof body.message==="string"?body.message.replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,300):"";
+    botMaintenance={...botMaintenance,enabled:body.enabled,message:message||"Бот временно на техническом обслуживании."};
+    if(!saveBotMaintenance())return send(res,500,{error:"Не удалось сохранить режим. Проверь DATA_DIR."});
+    return send(res,200,{ok:true,maintenance:botMaintenance.enabled,message:botMaintenance.message});
+  }
+  if (pathname === "/api/admin/broadcast") {
+    if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
+    const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
+    let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Некорректный запрос"})}
+    const message=typeof body.text==="string"?body.text.trim():"";if(!message||message.length>2000)return send(res,400,{error:"Текст рассылки должен быть от 1 до 2000 символов"});
+    if(!TELEGRAM_TOKEN)return send(res,503,{error:"TELEGRAM_BOT_TOKEN не настроен"});
+    const result=await broadcastToTelegramUsers(message);return send(res,200,{ok:true,...result});
+  }
+  if (pathname === "/api/admin/menu-button") {
+    if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
+    const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
+    if(!TELEGRAM_TOKEN)return send(res,503,{error:"TELEGRAM_BOT_TOKEN не настроен"});
+    try{const result=await configureTelegramMenuButton();return send(res,200,{ok:true,url:result.url})}catch(error){return send(res,502,{error:"Telegram не принял настройку кнопки: "+String(error.message||"ошибка").slice(0,160)})}
+  }
   if (pathname === "/api/admin/stats") {
     if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
     const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));
@@ -638,6 +668,13 @@ const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
   : null;
 const processedTelegramWebhookUpdates = new Set();
 
+async function configureTelegramMenuButton(){
+  const domain=String(process.env.RAILWAY_PUBLIC_DOMAIN||"vortex-ai-production-202dd523.up.railway.app").replace(/^https?:\/\//,"").replace(/\/$/,"");
+  const url="https://"+domain+"/";
+  await telegramCall("setChatMenuButton",{menu_button:{type:"web_app",text:"Открыть",web_app:{url}}});
+  return {url};
+}
+
 async function startTelegramBot() {
   if (!TELEGRAM_TOKEN) {
     console.log("Telegram bot is not started: TELEGRAM_BOT_TOKEN is not set.");
@@ -665,6 +702,7 @@ async function startTelegramBot() {
       drop_pending_updates: false
     });
     await telegramCall("setMyCommands",{commands});
+    await configureTelegramMenuButton();
     const me = await telegramCall("getMe");
     console.log("Telegram webhook enabled: @" + me.username + " -> " + webhookUrl);
   } catch (error) {
