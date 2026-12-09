@@ -777,3 +777,9 @@ body[data-theme="winter"] .mobile-nav{
   .mobile-nav button small{display:block!important;font-size:8px!important;line-height:1!important;white-space:nowrap!important}
   .app-footer{display:none!important}
 }
+
+.secondary-button svg,.icon-button svg,.inline-link svg,.text-button svg{
+  width:16px;height:16px;display:inline-block;vertical-align:middle;
+  fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.secondary-button:has(svg){gap:8px}
