@@ -3,10 +3,10 @@ const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
 const css=fs.readFileSync("styles.css","utf8")+"\\n"+fs.readFileSync("polish.css","utf8");
 const server=fs.readFileSync("server.js","utf8");
-const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
-const handlers=[...app.matchAll(/\\bon\\(['"]#([\\w-]+)['"]\\s*,\\s*['"][\\w-]+['"]/g)].map(m=>m[1]);
-const views=[...html.matchAll(/data-view="([\\w-]+)"/g)].map(m=>m[1]);
+const handlers=[...app.matchAll(/\bon\(['"]#([\w-]+)['"]\s*,\s*['"][\w-]+['"]/g)].map(m=>m[1]);
+const views=[...html.matchAll(/data-view="([\w-]+)"/g)].map(m=>m[1]);
 const checks=[
  ["No duplicate HTML ids",duplicateIds.length===0],
  ["Direct event handlers reference existing elements",handlers.every(id=>ids.includes(id))],
@@ -14,7 +14,7 @@ const checks=[
  ["Settings are simplified to appearance, AI and data",["design","ai","data"].every(x=>html.includes('data-settings-tab="'+x+'"'))&&!html.includes('data-settings-tab="profile"')],
  ["Only practical appearance controls remain",["deviceLayout","fontScale","reduceMotion"].every(id=>ids.includes(id))&&!ids.some(id=>["snowToggle","snowDensity","accentColor","ambientGlow","randomAccent"].includes(id))],
  ["Admin dashboard has service, maintenance and broadcast controls",["adminSystemStatus","adminMaintenanceToggle","adminSaveMaintenance","adminBroadcastText","adminBroadcastButton","adminSetMenuButton"].every(id=>ids.includes(id))],
- ["Admin routes exist and verify Telegram identity",["/api/admin/control","/api/admin/maintenance","/api/admin/broadcast","/api/admin/menu-button"].every(route=>server.includes(route))&&(server.match(/isAdminUser\\(user\\)/g)||[]).length>=5],
+ ["Admin routes exist and verify Telegram identity",["/api/admin/control","/api/admin/maintenance","/api/admin/broadcast","/api/admin/menu-button"].every(route=>server.includes(route))&&(server.split("isAdminUser(user)").length-1)>=5],
  ["Maintenance state is saved on the server",server.includes("saveBotMaintenance()")&&server.includes("botMaintenance={...botMaintenance,enabled:body.enabled")],
  ["Broadcast is server-side and length-limited",server.includes("message.length>2000")&&server.includes("broadcastToTelegramUsers(message)")],
  ["Telegram menu button opens the Mini App",server.includes("setChatMenuButton")&&server.includes('text:"Открыть"')&&server.includes("web_app:{url}")],
