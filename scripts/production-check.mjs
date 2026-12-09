@@ -26,7 +26,7 @@ const checks=[
  ["Chat messages can scroll independently on mobile",css.includes(".chat-messages{min-height:0;overflow-y:auto")],
  ["Profile remains editable outside settings",ids.includes("profileNameEdit")&&app.includes("on('#savePersonalProfile','click'")],
  ["JavaScript assets use cache-busting versions",html.includes("/app.js?v=")&&html.includes("/styles.css?v=")],
- ["Chat upload input is hidden while the attach button remains wired",html.includes('id="chatFileInput" style="display:none!important"')&&app.includes("on('#attachFileButton','click'")&&css.includes("#view-assistant.active #chatFileInput{display:none!important}")],
+ ["Chat upload input is hidden while the attach button remains wired",html.includes('id="chatFileInput" style="display:none!important"')&&app.includes("on('#attachFileButton','click'")&&css.includes("#view-assistant.active #chatFileInput{display:none!important;")],
  ["Provider model IDs match current supported identifiers",server.includes('"gemini-4-argon"')&&server.includes('"gpt-6.2-sol"')&&app.includes("'gemini-4-argon':'4 Argon'")&&app.includes("'gpt-6.2-sol':'GPT-6.2 Sol'")&&!server.includes('"gemini-3.1-pro-preview"')&&!server.includes('"gpt-6-sol"')],
  ["Feature icons use inline SVG artwork",!/<span class="tool-icon [^"]+">[^<]*[▤⌘◷✧◌✎◎◉]/u.test(html)&&css.includes(".tool-icon svg")],
  ["Mobile navigation has four balanced destinations",css.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")],
