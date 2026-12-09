@@ -88,3 +88,8 @@ svg{vector-effect:non-scaling-stroke}
  .hero-copy{max-width:78%}
 }
 @media(prefers-reduced-motion:reduce){.button-spinner{animation:none}}
+
+/* Small correction: no accidental text escape and no oversized bubble emblem. */
+.welcome-symbol{width:46px;height:46px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#c9b8ff!important}
+.welcome-symbol svg{width:30px;height:30px;stroke-width:1.55}
+@media(prefers-reduced-motion:no-preference){.welcome-symbol{animation:none!important}}
