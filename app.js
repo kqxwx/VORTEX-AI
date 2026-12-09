@@ -320,8 +320,8 @@ async function sendToAI(overrideText){
   if(file.type.startsWith('image/')||file.type.startsWith('video/')){
    const isVideo=file.type.startsWith('video/');
    if(!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'].includes(file.type)){toast('Поддерживаются JPG, PNG, WEBP, GIF, MP4 и WEBM');return}
-   const limit=isVideo?6*1024*1024:1800000;
-   if(file.size>limit){toast(isVideo?'Видео слишком большое (максимум 6 МБ)':'Изображение слишком большое (максимум 1,8 МБ)');return}
+   const limit=isVideo?6*1024*1024:5*1024*1024;
+   if(file.size>limit){toast(isVideo?'Видео слишком большое (максимум 6 МБ)':'Изображение слишком большое (максимум 5 МБ)');return}
    try{image={mimeType:file.type,data:await fileToBase64(file)}}catch(err){toast(err.message);return}
    text=text||(isVideo?'Проанализируй прикреплённое видео: опиши происходящее, ключевые сцены и важные детали.':'Посмотри на изображение и опиши, что на нём.');
   }else{
