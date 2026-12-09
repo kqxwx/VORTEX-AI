@@ -277,7 +277,7 @@ const server = http.createServer(async (req,res) => {
     const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
     let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Некорректный запрос"})}
     if(typeof body.enabled!=="boolean")return send(res,400,{error:"Не указан режим работы"});
-    const message=typeof body.message==="string"?body.message.replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,300):"";
+    const message=typeof body.message==="string"?body.message.replace(/[\u0000-\u001f]/g," ").trim().slice(0,300):"";
     botMaintenance={...botMaintenance,enabled:body.enabled,message:message||"Бот временно на техническом обслуживании."};
     if(!saveBotMaintenance())return send(res,500,{error:"Не удалось сохранить режим. Проверь DATA_DIR."});
     return send(res,200,{ok:true,maintenance:botMaintenance.enabled,message:botMaintenance.message});
