@@ -93,3 +93,21 @@ svg{vector-effect:non-scaling-stroke}
 .welcome-symbol{width:46px;height:46px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#c9b8ff!important}
 .welcome-symbol svg{width:30px;height:30px;stroke-width:1.55}
 @media(prefers-reduced-motion:no-preference){.welcome-symbol{animation:none!important}}
+
+
+/* Mobile bottom navigation: remove the floating pill/bubble treatment. */
+@media(max-width:760px){
+  .mobile-nav{
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    border-left:0!important;
+    border-right:0!important;
+    border-bottom:0!important;
+    border-radius:16px 16px 0 0!important;
+    box-shadow:0 -8px 28px rgba(0,0,0,.24)!important;
+    padding-bottom:calc(6px + env(safe-area-inset-bottom))!important;
+  }
+}
