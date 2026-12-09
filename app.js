@@ -275,10 +275,19 @@ on('#chatDeleteConfirmButton','click',()=>{
  if(activeId===id){activeId=conversations[0]?.id||null;activeChat=activeId?conversations[0]:null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;agentMode=activeChat?.agentMode||'general';renderChat()}
  saveChats();renderHistory();closeChatAction();toast('Диалог удалён');
 });
+
+function censorVortexText(value){
+ let text=String(value??'');
+ if(/(?:кошк[аоы]?[- ]?тян|catgirl|няшк|мяу.{0,50}(?:хозяин|господин)|(?:хозяин|господин).{0,50}мяу|побуду.{0,35}(?:тво|ваш).{0,20}(?:кошк|девочк)|(?:тво|ваш).{0,20}(?:кошк|девочк).{0,35}(?:приказ|служить|послуш)|(?:приказ|команд).{0,35}(?:хозяин|господин))/iu.test(text))return '[СООБЩЕНИЕ ПОЛНОСТЬЮ СКРЫТО ФИЛЬТРОМ VORTEX]';
+ const patterns=[/бля(?:д|т|х|ц|ть|ха|ха)?/giu,/еб(?:а|у|л|н|и|ё|о|ать|ись|ёт|ут)[\p{L}]*/giu,/хуй[\p{L}]*/giu,/пизд[\p{L}]*/giu,/мудак[\p{L}]*/giu,/сука[\p{L}]*/giu,/шлюх[\p{L}]*/giu,/гандон[\p{L}]*/giu,/нахуй/giu,/оху[её][\p{L}]*/giu,/fuck(?:ing|ed|er|s)?/giu,/shit(?:ty|s)?/giu,/bitch(?:es)?/giu,/asshole/giu,/dick(?:head|s)?/giu,/pussy/giu,/cunt/giu,/motherfucker/giu,/секс[\p{L}]*/giu,/эротик[\p{L}]*/giu,/порно[\p{L}]*/giu,/трах[а-яё]*/giu,/дроч[а-яё]*/giu,/минет/giu,/куни/giu];
+ for(const p of patterns)text=text.replace(p,'***');
+ return text;
+}
+
 function renderChat(){
  const root=$('#chatMessages');root.replaceChildren();
- if(!chatHistory.length){const welcome=document.createElement('div');welcome.className='chat-welcome';const orb=document.createElement('div');orb.className='welcome-symbol';orb.textContent='✳';const h=document.createElement('h2');h.textContent=secretaryMode?'Я твой личный секретарь.':'Привет! Я VORTEX.';const p=document.createElement('p');p.textContent=secretaryMode?'Подготовим письмо, ответ или план действий.':'Чем займёмся сегодня?';welcome.append(orb,h,p);if(!secretaryMode){const suggestions=document.createElement('div');suggestions.className='suggestions';[['Придумать идею','Помоги придумать идею для проекта'],['Объяснить тему','Объясни сложную тему простыми словами'],['Составить план','Помоги составить план действий']].forEach(pair=>{const b=document.createElement('button');b.type='button';b.dataset.prompt=pair[1];b.textContent=pair[0];suggestions.append(b)});welcome.append(suggestions)}root.append(welcome);return}
- chatHistory.forEach((message,index)=>{const row=document.createElement('article');row.className='chat-message '+(message.role==='user'?'user':'assistant');const label=document.createElement('div');label.className='message-label';label.textContent=message.role==='user'?'ТЫ':'VORTEX AI';const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=message.text||'';row.append(label,bubble);if(message.role!=='user'){const actions=document.createElement('div');actions.className='message-actions';const copy=document.createElement('button');copy.type='button';copy.textContent='Копировать';copy.addEventListener('click',()=>copyText(message.text||''));actions.append(copy);row.append(actions)}root.append(row)});
+ if(!chatHistory.length){const welcome=document.createElement('div');welcome.className='chat-welcome';const orb=document.createElement('div');orb.className='welcome-symbol';orb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v18.4M2.8 12h18.4M5.5 5.5l13 13m0-13-13 13"/></svg>';const h=document.createElement('h2');h.textContent=secretaryMode?'Я твой личный секретарь.':'Привет! Я VORTEX.';const p=document.createElement('p');p.textContent=secretaryMode?'Подготовим письмо, ответ или план действий.':'Чем займёмся сегодня?';welcome.append(orb,h,p);if(!secretaryMode){const suggestions=document.createElement('div');suggestions.className='suggestions';[['Придумать идею','Помоги придумать идею для проекта'],['Объяснить тему','Объясни сложную тему простыми словами'],['Составить план','Помоги составить план действий']].forEach(pair=>{const b=document.createElement('button');b.type='button';b.dataset.prompt=pair[1];b.textContent=pair[0];suggestions.append(b)});welcome.append(suggestions)}root.append(welcome);return}
+ chatHistory.forEach((message,index)=>{const row=document.createElement('article');row.className='chat-message '+(message.role==='user'?'user':'assistant');const label=document.createElement('div');label.className='message-label';label.textContent=message.role==='user'?'ТЫ':'VORTEX AI';const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=message.role==='user'?(message.text||''):censorVortexText(message.text||'');row.append(label,bubble);if(message.role!=='user'){const actions=document.createElement('div');actions.className='message-actions';const copy=document.createElement('button');copy.type='button';copy.textContent='Копировать';copy.addEventListener('click',()=>copyText(censorVortexText(message.text||'')));actions.append(copy);row.append(actions)}root.append(row)});
  root.scrollTop=root.scrollHeight;
 }
 async function copyText(value){try{await navigator.clipboard.writeText(value);toast('Скопировано')}catch{toast('Не удалось скопировать')}}
@@ -300,7 +309,7 @@ function buildInstructions(){
 }
 function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const result=String(reader.result||'');resolve(result.includes(',')?result.split(',')[1]:result)};reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsDataURL(file)})}
 function readTextFile(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));reader.readAsText(file)})}
-function setSending(value){isSending=value;$('#sendButton').disabled=value;$('#sendButton').textContent=value?'…':'↑';$('#chatInput').disabled=value}
+function setSending(value){isSending=value;$('#sendButton').disabled=value;$('#sendButton').innerHTML=value?'<span class="button-spinner" aria-hidden="true"></span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>';$('#chatInput').disabled=value}
 async function sendToAI(overrideText){
  const input=$('#chatInput');let text=(overrideText!==undefined?overrideText:input.value).trim();
  if(!text&& !attachedFile){toast('Напиши сообщение или прикрепи файл');return}
@@ -329,7 +338,7 @@ async function sendToAI(overrideText){
   const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||modelDefault,messages:chatHistory.filter(m=>m!==placeholder).slice(-20),image:image,instructions:buildInstructions(),initData:tg?.initData||''})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
-  placeholder.text=data.text||'Не удалось получить текстовый ответ.';
+  placeholder.text=censorVortexText(data.text||'Не удалось получить текстовый ответ.');
   
  }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
@@ -432,7 +441,7 @@ on('#resetMindButton','click',()=>toast('Сделай глубокий вдох.
 async function translateText(){
  const source=$('#translateInput').value.trim();if(!source){toast('Введи текст для перевода');return}
  const button=$('#translateButton');button.disabled=true;button.textContent='Перевожу…';$('#translationOutput').textContent='Выполняется перевод…';
- try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:translateModelSelector?.value||modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=data.text||'Пустой ответ'}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message+(/balance|quota|кредит|баланс/i.test(error.message)?'\\n\\nВыбери другую AI-модель в поле «AI-модель» выше.':'')}finally{button.disabled=false;button.textContent='Перевести ↗'}
+ try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:translateModelSelector?.value||modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=censorVortexText(data.text||'Пустой ответ')}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message+(/balance|quota|кредит|баланс/i.test(error.message)?'\\n\\nВыбери другую AI-модель в поле «AI-модель» выше.':'')}finally{button.disabled=false;button.textContent='Перевести ↗'}
 }
 on('#translateButton','click',translateText);
 on('#copyTranslation','click',()=>copyText($('#translationOutput').textContent));
