@@ -270,3 +270,11 @@
     transform: none !important;
   }
 }
+
+/* Projects are removed from the release interface on every screen size. */
+#view-home [data-dashboard-card="projects"],
+#view-projects,
+.mobile-nav [data-view="projects"],
+button[data-view="projects"] {
+  display: none !important;
+}
