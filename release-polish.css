@@ -261,3 +261,12 @@
   .mobile-nav { height: calc(58px + env(safe-area-inset-bottom)) !important; min-height: 58px !important; }
   .mobile-nav button { height: 46px !important; min-height: 46px !important; }
 }
+
+/* Prevent older narrow-screen selectors from shifting the bottom bar off-canvas. */
+@media (max-width: 760px) {
+  #appShell:has(#view-assistant.active) ~ .mobile-nav {
+    left: 0 !important; right: 0 !important; width: 100% !important;
+    max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important;
+    transform: none !important;
+  }
+}
