@@ -274,3 +274,50 @@ svg{vector-effect:non-scaling-stroke}
 .admin-control-card textarea{width:100%;min-width:0;resize:vertical}.settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.settings-tab,.settings-panel{min-width:0}
 @media(max-width:760px){*{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:hidden}.app-shell{width:100%;min-width:0;min-height:100svh;padding-bottom:calc(62px + env(safe-area-inset-bottom))}.main-content,.view,.view>*{width:100%;min-width:0;max-width:100%}.main-content{padding-left:12px!important;padding-right:12px!important}.topbar{max-width:100%;min-width:0}.settings-tabs{position:sticky;top:4px;z-index:5;padding:4px;background:rgba(15,16,22,.96);border:1px solid var(--line);border-radius:12px}.settings-tab{padding:9px 5px!important;font-size:12px!important;white-space:nowrap}.settings-panel{padding:13px!important;border-radius:13px!important}.settings-input{width:100%;min-width:0;max-width:100%}.admin-control-grid{grid-template-columns:minmax(0,1fr);gap:9px}.admin-control-card:last-child{grid-column:auto}.admin-control-card{padding:13px;border-radius:13px}.admin-status-row{font-size:12px}.admin-content{min-width:0;overflow:hidden}.admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.admin-stat-card{min-width:0;padding:11px!important}.chat-shell{height:calc(100dvh - 174px)!important;min-height:min(320px,calc(100dvh - 174px))!important;max-height:calc(100dvh - 140px)}.chat-messages{min-height:0;overflow-y:auto;overscroll-behavior:contain}.composer{max-width:calc(100% - 12px);min-width:0}dialog{max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);overflow:auto}input,textarea,select,button{max-width:100%}}
 @media(max-width:380px){.main-content{padding-left:9px!important;padding-right:9px!important}.settings-tab{font-size:11px!important}}
+
+
+/* VORTEX layout repair — assistant-first workspace */
+@media (min-width:761px){
+  .mobile-nav{display:none!important}
+  .main-content:has(#view-assistant.active){
+    height:100dvh;min-height:0;display:flex;flex-direction:column;
+    overflow:hidden;padding-bottom:14px!important;
+  }
+  #view-assistant.active{
+    display:flex;flex:1 1 auto;flex-direction:column;min-height:0;
+    padding-top:14px!important;overflow:hidden;
+  }
+  #view-assistant.active .page-heading{flex:0 0 auto;margin:2px 0 12px!important}
+  #view-assistant.active .page-heading h1{font-size:clamp(23px,2vw,29px)!important;margin:4px 0}
+  #view-assistant.active .page-heading p{font-size:11px}
+  #view-assistant.active .chat-shell{
+    flex:1 1 auto;height:auto!important;min-height:0!important;max-height:none!important;
+    width:100%;max-width:none;margin:0 auto;border-radius:17px!important;
+  }
+  #view-assistant.active .chat-toolbar{flex:0 0 auto;min-height:62px;padding:9px 13px}
+  #view-assistant.active .chat-messages{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+  #view-assistant.active ~ .app-footer{display:none!important}
+  .main-content:has(#view-assistant.active) .topbar{flex:0 0 62px;height:62px}
+}
+.composer-tool{
+  display:grid!important;place-items:center!important;overflow:hidden;
+  padding:0!important;line-height:1!important;opacity:1!important;
+  color:#b8a8e8!important;background:transparent!important;
+}
+.composer-tool svg{
+  display:block!important;width:19px!important;height:19px!important;
+  min-width:19px;min-height:19px;overflow:visible;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.voice-button{border:1px solid transparent!important;border-radius:10px!important}
+.voice-button:hover,.voice-button:focus-visible{
+  color:#d5caff!important;background:rgba(169,149,237,.09)!important;
+  border-color:rgba(169,149,237,.18)!important;
+}
+@media(max-width:760px){
+  #view-assistant.active ~ .app-footer{display:none!important}
+  #view-assistant.active .page-heading{margin-bottom:9px!important}
+  #view-assistant.active .chat-shell{min-height:0!important}
+  .composer-tool svg{width:18px!important;height:18px!important}
+}
