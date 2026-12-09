@@ -6,8 +6,8 @@ const crypto = require("node:crypto");
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const ADMIN_TELEGRAM_USERNAME = "paxexe";
-const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"]);
-const OPENAI_MODELS = new Set(["gpt-6-sol", "gpt-6-luna", "gpt-6.2-astra"]);
+const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-argon"]);
+const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
 const CHAT_SYSTEM_PROMPT = [
   "Ты — VORTEX AI, универсальный помощник. Помогай с широким кругом задач, а не только в выбранном режиме.",
