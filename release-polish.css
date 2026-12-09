@@ -278,3 +278,9 @@
 button[data-view="projects"] {
   display: none !important;
 }
+
+/* Do not render the empty toast shell as a stray pill below the composer. */
+#toast:not(.show),
+#toast.show:empty {
+  display: none !important;
+}
