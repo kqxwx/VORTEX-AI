@@ -284,3 +284,21 @@ button[data-view="projects"] {
 #toast.show:empty {
   display: none !important;
 }
+
+/* Hide visual scrollbar rails and handles in the assistant without disabling touch scrolling. */
+#view-assistant.active,
+#view-assistant.active * {
+  scrollbar-width: none !important;
+}
+#view-assistant.active::-webkit-scrollbar,
+#view-assistant.active *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+@media (max-width: 760px) {
+  #view-assistant.active {
+    padding-top: 0 !important;
+    overscroll-behavior: none !important;
+  }
+}
