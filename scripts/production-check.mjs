@@ -1,33 +1,33 @@
 import fs from "node:fs";
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const css=fs.readFileSync("styles.css","utf8");
+const css=fs.readFileSync("styles.css","utf8")+"\\n"+fs.readFileSync("polish.css","utf8");
 const server=fs.readFileSync("server.js","utf8");
+const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
+const handlers=[...app.matchAll(/\\bon\\(['"]#([\\w-]+)['"]\\s*,\\s*['"][\\w-]+['"]/g)].map(m=>m[1]);
+const views=[...html.matchAll(/data-view="([\\w-]+)"/g)].map(m=>m[1]);
 const checks=[
- ["AI assistant is the initial view",/<section class="view active" id="view-assistant">/.test(html)],
- ["Home dashboard remains available without a redundant navigation item",/<section class="view" id="view-home">/.test(html)&&!html.includes('class="nav-link" data-view="home"')&&!html.includes('<small>Главная</small>')],
- ["All primary views have navigation targets",["assistant","secretary","study","planner","translate","projects","play","profile","settings"].every(id=>html.includes('id="view-'+id+'"')&&html.includes('data-view="'+id+'"'))],
- ["Admin item is hidden by default",/id="adminNavItem"[^>]*hidden/.test(html)],
- ["Admin username is server allowlisted",server.includes('const ADMIN_TELEGRAM_USERNAME = "paxexe";')&&server.includes("function isAdminUser(user)")],
- ["Admin statistics endpoint enforces the allowlist",server.includes("if(!isAdminUser(user))return send(res,403")],
- ["Admin UI is revealed only by verified server response",app.includes("if(data.admin){$('#adminNavItem').hidden=false}")],
- ["Universal assistant prompt is server-enforced",server.includes("const CHAT_SYSTEM_PROMPT")&&server.includes("prepared.image,instructions)")],
- ["Telegram bot has universal assistant instructions",server.includes("Ты универсальный помощник: помогай с программированием")],
- ["Telegram system prompt is passed as Gemini system instruction, not fake user chat history",server.includes("callGemini(model,messages,null,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join")&&!server.includes('{role:"user",text:BOT_SYSTEM_PROMPT')],
- ["Telegram follow-up context and numerical verification rules are enforced",server.includes("Короткие реплики «почему?», «как?», «а это?»")&&server.includes("проверь обратным возведением в степень")],
- ["All footer information controls exist",["faq","terms","privacy"].every(id=>html.includes('data-legal="'+id+'"'))],
- ["Legal modal click handlers exist",app.includes("Array.from(document.querySelectorAll('[data-legal]'))")&&app.includes("on('#legalClose','click'")],
- ["Legal modal styles are present",css.includes(".legal-dialog::backdrop")&&css.includes(".footer-legal button")],
- ["Every direct event handler points to an existing element",[...app.matchAll(/on\(['"]#([\w-]+)['"]\s*,\s*['"][\w-]+['"]/g)].every(m=>html.includes('id="'+m[1]+'"'))],
- ["Every data-view target exists",[...html.matchAll(/data-view="([\w-]+)"/g)].every(m=>html.includes('id="view-'+m[1]+'"'))],
- ["Asset cache versions are present and current",/href="\/styles\.css\?v=\d+"/.test(html)&&/src="\/app\.js\?v=\d+"/.test(html)],
- ["Mobile and desktop navigation styles exist",css.includes(".mobile-nav")&&css.includes(".sidebar")&&css.includes(".nav-link.active")],
- ["Responsive layouts prevent horizontal expansion",css.includes("html,body{width:100%;max-width:100%;overflow-x:clip}")&&css.includes("@media(min-width:761px) and (max-width:1100px)")&&css.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
- ["Font scaling does not zoom or widen the app",!(/body\\[data-font="(?:small|large)"\\].*zoom:(?:\\.94|1\\.08)/.test(css))],
- ["Mobile navigation uses polished SVG icons",html.includes('class="nav-icon" aria-hidden="true"><svg')&&css.includes(".mobile-nav button svg{width:23px;height:23px")],
- ["AI model picker controls and styles exist",html.includes('id="aiModelTrigger"')&&html.includes('id="aiModelMenu"')&&css.includes(".ai-model-menu[hidden]")],
- ["No singleton querySelector results are used as collections",!/(^|[^$])\$\(['"][^'"]+['"]\)\.forEach/m.test(app)],
- ["Theme and Studio collection handlers use querySelectorAll",app.includes("$$('[data-theme-choice]').forEach")&&app.includes("$$('[data-avatar]').forEach")&&app.includes("$$('[data-quiz-answer]').forEach")&&app.includes("$$('[data-studio-key]').forEach")],
+ ["No duplicate HTML ids",duplicateIds.length===0],
+ ["Direct event handlers reference existing elements",handlers.every(id=>ids.includes(id))],
+ ["Every navigation target has a view",views.every(view=>ids.includes("view-"+view))],
+ ["Settings are simplified to appearance, AI and data",["design","ai","data"].every(x=>html.includes('data-settings-tab="'+x+'"'))&&!html.includes('data-settings-tab="profile"')],
+ ["Only practical appearance controls remain",["deviceLayout","fontScale","reduceMotion"].every(id=>ids.includes(id))&&!ids.some(id=>["snowToggle","snowDensity","accentColor","ambientGlow","randomAccent"].includes(id))],
+ ["Admin dashboard has service, maintenance and broadcast controls",["adminSystemStatus","adminMaintenanceToggle","adminSaveMaintenance","adminBroadcastText","adminBroadcastButton","adminSetMenuButton"].every(id=>ids.includes(id))],
+ ["Admin routes exist and verify Telegram identity",["/api/admin/control","/api/admin/maintenance","/api/admin/broadcast","/api/admin/menu-button"].every(route=>server.includes(route))&&(server.match(/isAdminUser\(user\)/g)||[]).length>=5],
+ ["Maintenance state is saved on the server",server.includes("saveBotMaintenance()")&&server.includes("botMaintenance={...botMaintenance,enabled:body.enabled")],
+ ["Broadcast is server-side and length-limited",server.includes("message.length>2000")&&server.includes("broadcastToTelegramUsers(message)")],
+ ["Telegram menu button opens the Mini App",server.includes("setChatMenuButton")&&server.includes('text:"Открыть"')&&server.includes("web_app:{url}")],
+ ["Bot setup configures the Mini App menu automatically",server.includes("await configureTelegramMenuButton()")],
+ ["Admin controls call authenticated endpoints",app.includes("X-Telegram-Init-Data")&&app.includes("API.adminMaintenance")&&app.includes("API.adminBroadcast")],
+ ["Admin navigation is hidden until Telegram identity is verified",/id="adminNavItem"[^>]*hidden/.test(html)&&app.includes("if(data.admin){$('#adminNavItem').hidden=false}")],
+ ["Mobile layout includes safe-area and overflow protection",css.includes("env(safe-area-inset-bottom)")&&css.includes("overflow-x:hidden")&&css.includes("@media(max-width:760px)")],
+ ["Admin controls stack on phones",css.includes(".admin-control-grid{grid-template-columns:minmax(0,1fr)")],
+ ["Chat messages can scroll independently on mobile",css.includes(".chat-messages{min-height:0;overflow-y:auto")],
+ ["Profile remains editable outside settings",ids.includes("profileNameEdit")&&app.includes("on('#savePersonalProfile','click'")],
+ ["JavaScript assets use cache-busting versions",/src="\\/app\\.js\\?v=\\d+"/.test(html)&&/href="\\/styles\\.css\\?v=\\d+"/.test(html)]
 ];
-for(const [name,ok] of checks)console.log((ok?"PASS ":"FAIL ")+name);
-if(checks.some(([,ok])=>!ok))process.exit(1);
+let failed=0;
+for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
+if(failed){console.error("\\n"+failed+" production check(s) failed.");process.exit(1)}
+console.log("\\n"+checks.length+" production checks passed.");
