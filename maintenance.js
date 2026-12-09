@@ -40,7 +40,8 @@
     if(busy)return;
     busy=true;
     try{
-      const response=await fetch(STATUS_URL,{method:'GET',cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json'}});
+      const initData=window.Telegram?.WebApp?.initData||'';
+      const response=await fetch(STATUS_URL,{method:'GET',cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json','X-Telegram-Init-Data':initData}});
       if(!response.ok)throw new Error('HTTP '+response.status);
       const data=await response.json();
       if(data.maintenance===true){
