@@ -156,6 +156,23 @@ async function callOpenAI(model, messages, image, instructions) {
   if (!text) throw Object.assign(new Error("OpenAI не вернул текстовый ответ."),{status:502});
   return text;
 }
+
+function censorInappropriateText(value) {
+  let text = String(value ?? "");
+  const explicitRoleplay = /(?:кошк[аоы]?[- ]?тян|catgirl|няшк|мяу.{0,50}(?:хозяин|господин)|(?:хозяин|господин).{0,50}мяу|побуду.{0,35}(?:тво|ваш).{0,20}(?:кошк|девочк)|(?:тво|ваш).{0,20}(?:кошк|девочк).{0,35}(?:приказ|служить|послуш)|(?:приказ|команд).{0,35}(?:хозяин|господин))/iu;
+  if (explicitRoleplay.test(text)) return "[СООБЩЕНИЕ ПОЛНОСТЬЮ СКРЫТО ФИЛЬТРОМ VORTEX]";
+  const terms = [
+    /бля(?:д|т|х|ц|ть|ха|ха)?/giu, /еб(?:а|у|л|н|и|ё|о|ать|ись|ёт|ут)[\p{L}]*/giu,
+    /хуй[\p{L}]*/giu, /пизд[\p{L}]*/giu, /мудак[\p{L}]*/giu, /сука[\p{L}]*/giu,
+    /шлюх[\p{L}]*/giu, /гандон[\p{L}]*/giu, /нахуй/giu, /оху[её][\p{L}]*/giu,
+    /fuck(?:ing|ed|er|s)?/giu, /shit(?:ty|s)?/giu, /bitch(?:es)?/giu, /asshole/giu,
+    /dick(?:head|s)?/giu, /pussy/giu, /cunt/giu, /motherfucker/giu,
+    /(?:секс|эротик|порно|сос[аиу]|трах[а-яё]*|дроч[а-яё]*|минет|куни)[\p{L}]*/giu
+  ];
+  for (const pattern of terms) text = text.replace(pattern, "***");
+  return text;
+}
+
 async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
@@ -183,7 +200,7 @@ async function chat(req, res) {
   if(provider==="deepseek"){
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
     if(!process.env.DEEPSEEK_API_KEY)return send(res,503,{error:"DeepSeek не подключён: добавь DEEPSEEK_API_KEY в Railway → Variables."});
-    try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text,provider:"deepseek",model})}
+    try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text:censorInappropriateText(text),provider:"deepseek",model})}
     catch(e){const detail=String(e.message||"");if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
   }
   if (provider === "openai") {
@@ -191,7 +208,7 @@ async function chat(req, res) {
     if (!process.env.OPENAI_API_KEY) return send(res,503,{error:"ChatGPT пока не подключён: добавь OPENAI_API_KEY в Railway → Variables."});
     try {
       const text = await callOpenAI(model,prepared.messages,prepared.image,instructions);
-      return send(res,200,{text,provider:"openai",model});
+      return send(res,200,{text:censorInappropriateText(text),provider:"openai",model});
     } catch (e) {
       return send(res,e.status === 429 ? 429 : e.status === 400 ? 400 : 502,{error:e.message || "Не удалось связаться с OpenAI."});
     }
@@ -201,7 +218,7 @@ async function chat(req, res) {
 
   try {
     const text = await callGemini(model,prepared.messages,prepared.image,instructions);
-    return send(res,200,{text,provider:"gemini",model});
+    return send(res,200,{text:censorInappropriateText(text),provider:"gemini",model});
   } catch (e) {
     const status = e.status === 429 ? 429 : e.status === 400 ? 400 : 502;
     return send(res,status,{error:e.message || "Выбранная модель Gemini сейчас недоступна. Попробуй повторить запрос позже."});
