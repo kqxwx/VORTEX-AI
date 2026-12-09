@@ -1,7 +1,7 @@
 import fs from "node:fs";
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const css=fs.readFileSync("styles.css","utf8")+"\\n"+fs.readFileSync("polish.css","utf8");
+const css=fs.readFileSync("styles.css","utf8")+"\n"+fs.readFileSync("polish.css","utf8");
 const server=fs.readFileSync("server.js","utf8");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
@@ -25,16 +25,14 @@ const checks=[
  ["Admin controls stack on phones",css.includes(".admin-control-grid{grid-template-columns:minmax(0,1fr)")],
  ["Chat messages can scroll independently on mobile",css.includes(".chat-messages{min-height:0;overflow-y:auto")],
  ["Profile remains editable outside settings",ids.includes("profileNameEdit")&&app.includes("on('#savePersonalProfile','click'")],
- ["JavaScript assets use cache-busting versions",html.includes("/app.js?v=")&&html.includes("/styles.css?v=")]
-
+ ["JavaScript assets use cache-busting versions",html.includes("/app.js?v=")&&html.includes("/styles.css?v=")],
  ["Chat upload input is hidden while the attach button remains wired",html.includes('id="chatFileInput" style="display:none!important"')&&app.includes("on('#attachFileButton','click'")&&css.includes("#view-assistant.active #chatFileInput{display:none!important}")],
  ["Provider model IDs match current supported identifiers",server.includes('"gemini-4-argon"')&&server.includes('"gpt-6.2-sol"')&&app.includes("'gemini-4-argon':'4 Argon'")&&app.includes("'gpt-6.2-sol':'GPT-6.2 Sol'")&&!server.includes('"gemini-3.1-pro-preview"')&&!server.includes('"gpt-6-sol"')],
  ["Feature icons use inline SVG artwork",!/<span class="tool-icon [^"]+">[^<]*[▤⌘◷✧◌✎◎◉]/u.test(html)&&css.includes(".tool-icon svg")],
  ["Mobile navigation has four balanced destinations",css.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")],
  ["Default release appearance avoids animated snowfall",app.includes("snow:false")&&app.includes("ambientGlow:false")&&app.includes("vortex-release-visual-v1")]
-
 ];
-let failed0;
+let failed=0;
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
-if(failed){console.error("\\n"+failed+" production check(s) failed.");process.exit(1)}
-console.log("\\n"+checks.length+" production checks passed.");
+if(failed){console.error("\n"+failed+" production check(s) failed.");process.exit(1)}
+console.log("\n"+checks.length+" production checks passed.");
