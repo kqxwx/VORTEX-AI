@@ -172,3 +172,6 @@ svg{vector-effect:non-scaling-stroke}
 @media(prefers-reduced-motion:reduce){
   .hero-card:after,.studio-welcome:after,.tool-card:before,.feature-card:before,.project-card:before{animation:none!important;display:none!important}
 }
+
+/* Voice playback and expanded AI personas */
+.message-actions button{transition:color .2s,background .2s,border-color .2s,transform .2s}.message-actions .message-speak{border-color:rgba(116,214,238,.22);color:#9edff0}.message-actions .message-speak:hover{background:rgba(91,204,231,.1);border-color:rgba(116,214,238,.5);transform:translateY(-1px)}#agentModeSelector{max-width:170px}
