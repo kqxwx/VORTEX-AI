@@ -528,3 +528,49 @@ body[data-theme="winter"] .mobile-nav button.active{background:rgba(191,216,255,
 body[data-theme="winter"] .mobile-nav button.active small{color:#f3f8ff!important}
 body[data-theme="winter"] .ai-model-symbol{background:linear-gradient(145deg,#dcecff,#8faacb)!important;color:#14263a!important}
 body[data-theme="winter"] .ai-status-orb,body[data-theme="winter"] .welcome-symbol{background:linear-gradient(145deg,#dcecff,#829fc4)!important;color:#17283b!important;box-shadow:none!important}
+
+/* LAST OVERRIDE: Telegram Mini App compact phone layout */
+@media(max-width:760px){
+html,body{height:100%!important;overflow:hidden!important}
+#appShell.app-shell{display:flex!important;flex-direction:column!important;width:100%!important;height:var(--tg-viewport-stable-height,100dvh)!important;min-height:0!important;max-height:var(--tg-viewport-stable-height,100dvh)!important;padding:0 0 calc(60px + env(safe-area-inset-bottom))!important;overflow:hidden!important}
+#appShell>.sidebar{display:none!important}
+#appShell>.main-content{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 10px!important;overflow:hidden!important}
+#appShell>.main-content>.topbar{display:flex!important;flex:0 0 54px!important;width:calc(100% + 20px)!important;height:54px!important;min-height:54px!important;margin:0 -10px 8px!important;padding:0 10px!important;gap:7px!important;overflow:hidden!important}
+.mobile-menu-button{display:grid!important;flex:0 0 34px!important;width:34px!important;height:36px!important}
+.topbar-brand{display:flex!important;flex:1 1 auto!important;min-width:0!important}
+.topbar-brand-copy small,.breadcrumbs,.topbar-action-label,.topbar-profile>span:not(.avatar){display:none!important}
+.topbar-actions{display:flex!important;flex:0 0 auto!important;gap:5px!important}
+.topbar-action,.topbar-profile{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;padding:0!important}
+#appShell>.main-content>.view{display:none!important}
+#appShell>.main-content>#view-assistant.active{display:flex!important;position:relative!important;flex:1 1 auto!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:3px 0 0!important;overflow:hidden!important}
+#view-assistant.active>.page-heading{display:block!important;flex:0 0 auto!important;width:100%!important;margin:0 0 8px!important;padding:0 1px!important}
+#view-assistant.active>.page-heading h1{font-size:22px!important;line-height:1.12!important;margin:4px 0!important}
+#view-assistant.active>.page-heading p{font-size:10px!important;line-height:1.35!important;margin:0!important}
+#view-assistant.active>.chat-shell{display:flex!important;position:relative!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important;border-radius:13px!important}
+#view-assistant.active .chat-toolbar{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;width:100%!important;min-width:0!important;min-height:0!important;padding:8px!important;overflow:visible!important}
+#view-assistant.active .ai-identity{display:flex!important;flex:0 0 auto!important;min-width:0!important}
+#view-assistant.active .chat-toolbar-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+#view-assistant.active .agent-mode-wrap,#view-assistant.active .ai-model-picker{display:block!important;grid-column:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+#view-assistant.active .agent-mode-wrap>span{display:block!important;font-size:8px!important;margin-bottom:3px!important}
+#view-assistant.active .agent-mode-wrap select,#view-assistant.active .ai-model-trigger{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;height:38px!important;min-height:38px!important;padding:5px 7px!important;box-sizing:border-box!important}
+#view-assistant.active .ai-model-current{display:block!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
+#view-assistant.active .ai-model-current b,#view-assistant.active .ai-model-current small{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#view-assistant.active .ai-model-current b{font-size:9px!important}#view-assistant.active .ai-model-current small{font-size:8px!important}
+#view-assistant.active .ai-model-symbol{display:grid!important;flex:0 0 27px!important;width:27px!important;height:27px!important}
+#view-assistant.active .model-source-select,#view-assistant.active .chat-action-button{display:none!important}
+#view-assistant.active .chat-messages{display:block!important;flex:1 1 0!important;width:100%!important;min-height:0!important;padding:10px 8px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#view-assistant.active .chat-welcome{width:100%!important;max-width:100%!important;margin:10px auto!important;padding:18px 10px!important}
+#view-assistant.active .chat-welcome h2{font-size:19px!important}#view-assistant.active .chat-welcome p{font-size:10px!important}
+#view-assistant.active .suggestions{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
+#view-assistant.active .suggestions button{min-width:0!important;max-width:100%!important;font-size:8px!important;padding:7px!important}
+#view-assistant.active .composer{display:flex!important;flex:0 0 auto!important;width:calc(100% - 12px)!important;max-width:calc(100% - 12px)!important;min-width:0!important;margin:5px 6px!important;padding:5px!important;gap:4px!important}
+#view-assistant.active .composer input{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;font-size:16px!important}
+#view-assistant.active .composer-tool,#view-assistant.active .send-button{display:grid!important;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important}
+#view-assistant.active .chat-disclaimer{display:block!important;flex:0 0 auto!important;margin:0 5px 6px!important;font-size:7px!important}
+.mobile-nav{display:grid!important;position:fixed!important;z-index:9999!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;height:calc(58px + env(safe-area-inset-bottom))!important;min-height:58px!important;margin:0!important;padding:4px 7px calc(4px + env(safe-area-inset-bottom))!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;border-radius:0!important;transform:none!important;box-sizing:border-box!important;background:#101116!important;border-top:1px solid #292a32!important}
+.mobile-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;width:100%!important;height:48px!important;min-height:48px!important;min-width:0!important;padding:2px!important}
+.mobile-nav button svg{display:block!important;width:19px!important;height:19px!important;flex:none!important}
+.mobile-nav button small{display:block!important;font-size:8px!important;line-height:1!important;white-space:nowrap!important}
+.app-footer{display:none!important}
+}
+@media(max-width:390px){#view-assistant.active .ai-model-symbol{display:none!important}}
