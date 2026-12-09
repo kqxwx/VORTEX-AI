@@ -14,13 +14,13 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'winter',snow:true,snowStyle:'flakes',snowCount:34,snowSpeed:1.15,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:true};
+const appearanceDefaults={theme:'winter',snow:false,snowStyle:'flakes',snowCount:34,snowSpeed:1.15,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:false};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
 // Restore the requested winter appearance once, without overriding future user choices.
-if(!read('vortex-winter-restore-v1',false)){
- appearance.theme='winter';appearance.snow=true;appearance.snowCount=34;appearance.snowSpeed=1.15;appearance.snowSize=1;appearance.accentColor='';appearance.ambientGlow=true;
- write(KEYS.appearance,appearance);write('vortex-winter-restore-v1',true);
+if(!read('vortex-release-visual-v1',false)){
+ appearance.theme='winter';appearance.snow=false;appearance.snowCount=24;appearance.snowSpeed=1;appearance.snowSize=1;appearance.accentColor='';appearance.ambientGlow=false;
+ write(KEYS.appearance,appearance);write('vortex-release-visual-v1',true);
 }
 if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
 if(!['auto','compact','comfortable'].includes(appearance.device))appearance.device='auto';
@@ -109,7 +109,7 @@ if(modelSelector){const saved=getText(KEYS.model,modelDefault);modelSelector.val
 function closeModelPicker(){const menu=$('#aiModelMenu'),trigger=$('#aiModelTrigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}
 function renderModelPicker(){
  if(!modelSelector)return;
- const groups=[{provider:'gemini',root:'#modelOptionsGemini',label:'Google Gemini',names:{'gemini-3.5-flash-lite':'Flash Lite','gemini-3.8-flash':'Flash','gemini-3.1-pro-preview':'Pro'}},{provider:'openai',root:'#modelOptionsOpenAI',label:'OpenAI',names:{'gpt-6-sol':'GPT-6 Sol','gpt-6-luna':'GPT-6 Luna','gpt-6.2-astra':'GPT-6 Astra'}},{provider:'deepseek',root:'#modelOptionsDeepSeek',label:'DeepSeek',names:{'deepseek-flash':'Flash','deepseek-v4-pro':'V4 Pro'}}];
+ const groups=[{provider:'gemini',root:'#modelOptionsGemini',label:'Google Gemini',names:{'gemini-3.5-flash-lite':'Flash Lite','gemini-3.8-flash':'Flash','gemini-4-argon':'4 Argon'}},{provider:'openai',root:'#modelOptionsOpenAI',label:'OpenAI',names:{'gpt-6.2-sol':'GPT-6.2 Sol','gpt-6-luna':'GPT-6 Luna','gpt-6.2-astra':'GPT-6.2 Astra'}},{provider:'deepseek',root:'#modelOptionsDeepSeek',label:'DeepSeek',names:{'deepseek-flash':'Flash','deepseek-v4-pro':'V4 Pro'}}];
  groups.forEach(group=>{const root=$(group.root);if(!root)return;root.replaceChildren();Array.from(modelSelector.options).filter(option=>option.value.startsWith(group.provider+':')).forEach(option=>{const model=option.value.split(':')[1];const button=document.createElement('button');button.type='button';button.className='ai-model-option'+(option.value===modelSelector.value?' active':'');button.disabled=option.disabled;const name=document.createElement('b');name.textContent=group.names[model]||option.textContent;const meta=document.createElement('small');meta.textContent=option.disabled?'Нужен API-ключ':(option.value===modelSelector.value?'Выбрана':'Доступна');button.append(name,meta);button.addEventListener('click',()=>{if(option.disabled)return;modelSelector.value=option.value;setText(KEYS.model,option.value);renderModelPicker();closeModelPicker();checkConnection();toast('Выбрана модель '+group.label+' '+name.textContent)});root.append(button)})});
  const selected=modelSelector.selectedOptions[0];const name=$('#selectedModelName'),meta=$('#selectedModelMeta');if(name)name.textContent=selected?selected.textContent.replace(/ — нужен API-ключ$/,''):'Выбрать модель';if(meta){const provider=(modelSelector.value||'').split(':')[0];meta.textContent=({gemini:'Google Gemini',openai:'OpenAI',deepseek:'DeepSeek'})[provider]||'Выбрать модель'}
 }
