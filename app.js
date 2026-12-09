@@ -362,7 +362,7 @@ on('#voiceInputButton','click',()=>{
  const recognition=new Recognition();recognition.lang='ru-RU';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{$('#chatInput').value=e.results[0][0].transcript;$('#chatInput').focus()};recognition.onerror=()=>toast('Не удалось распознать речь');recognition.start();toast('Слушаю…');
 });
 on('#chatMessages','click',e=>{const button=e.target.closest('[data-speak-message]');if(!button)return;const index=Number(button.dataset.speakMessage),message=chatHistory[index];if(!message||message.role==='user')return;if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Озвучивание не поддерживается в этом браузере');return}if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();toast('Озвучивание остановлено');return}const utterance=new SpeechSynthesisUtterance(censorVortexText(message.text||''));utterance.lang='ru-RU';utterance.rate=1;utterance.pitch=1;utterance.onstart=()=>{button.textContent='Остановить'};utterance.onend=()=>{button.textContent='Озвучить'};utterance.onerror=()=>{button.textContent='Озвучить';toast('Не удалось озвучить ответ')};window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance)});
-$('[data-study-prompt]').forEach(button=>button.addEventListener('click',()=>{createConversation(false);$('#chatInput').value=button.dataset.studyPrompt;sendToAI()}));
+$$('[data-study-prompt]').forEach(button=>button.addEventListener('click',()=>{createConversation(false);$('#chatInput').value=button.dataset.studyPrompt;sendToAI()}));
 async function checkConnection(){
  const status=$('#aiConnectionState'),pill=$('#connectionPill');
  try{
