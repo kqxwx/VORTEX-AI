@@ -175,3 +175,39 @@ svg{vector-effect:non-scaling-stroke}
 
 /* Voice playback and expanded AI personas */
 .message-actions button{transition:color .2s,background .2s,border-color .2s,transform .2s}.message-actions .message-speak{border-color:rgba(116,214,238,.22);color:#9edff0}.message-actions .message-speak:hover{background:rgba(91,204,231,.1);border-color:rgba(116,214,238,.5);transform:translateY(-1px)}#agentModeSelector{max-width:170px}
+
+
+/* VORTEX SIMPLE — quieter, cleaner visual system */
+:root{--vx-ease:cubic-bezier(.2,.7,.2,1)}
+.ambient{opacity:.07!important;filter:blur(130px)!important}
+.hero-card,.secretary-card,.studio-welcome{border-radius:18px!important;box-shadow:none!important;background:linear-gradient(112deg,rgba(26,24,39,.98),rgba(17,20,30,.98))!important;border-color:rgba(169,149,237,.14)!important}
+.hero-card:after,.studio-welcome:after{display:none!important}
+.hero-card{min-height:218px!important;padding:28px 30px!important}
+.hero-art{opacity:.72;transform:translateY(-50%) scale(.88)!important}
+.tool-card,.feature-card,.surface-card,.project-card,.settings-panel,.chat-shell,.studio-feature{border-radius:15px!important;box-shadow:none!important;border-color:rgba(160,160,190,.13)!important;background:rgba(20,21,32,.92)!important}
+.tool-card,.feature-card{transition:transform .22s ease,border-color .22s ease,background .22s ease!important}
+.tool-card:hover,.feature-card:hover{transform:translateY(-2px)!important;box-shadow:0 8px 22px rgba(0,0,0,.14)!important;border-color:rgba(169,149,237,.3)!important}
+.surface-card:hover,.project-card:hover{transform:none!important;box-shadow:none!important}
+.tool-card:before,.feature-card:before,.project-card:before{display:none!important}
+.primary-button,.send-button{box-shadow:none!important;animation:none!important}
+.gradient-text{animation:none!important;background-size:100% 100%!important}
+.ai-status-orb,.welcome-symbol{animation:none!important}
+.chat-shell{border-radius:16px!important;background:rgba(15,17,26,.98)!important}
+.chat-toolbar{background:rgba(20,21,32,.96)!important}
+.composer{border-color:rgba(169,149,237,.2)!important;background:rgba(24,25,38,.98)!important;box-shadow:none!important}
+@media(max-width:760px){
+ .app-shell{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}
+ .mobile-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:100%!important;height:calc(58px + env(safe-area-inset-bottom))!important;min-height:58px!important;padding:4px 8px calc(4px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;border:0!important;border-top:1px solid rgba(169,149,237,.15)!important;border-radius:0!important;background:rgba(13,14,22,.98)!important;box-shadow:none!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+ .mobile-nav button{height:48px!important;min-height:48px!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:#89899e!important;animation:none!important;gap:3px!important}
+ .mobile-nav button.active{background:rgba(169,149,237,.10)!important;color:#d9ceff!important;box-shadow:inset 0 2px 0 #a995ed!important}
+ .mobile-nav button svg{width:20px!important;height:20px!important}
+ .mobile-nav button small{font-size:8px!important;color:inherit!important}
+ .mobile-nav button:active{transform:scale(.97)!important}
+ .hero-card{min-height:190px!important;padding:22px 18px!important}
+ .hero-copy{max-width:82%!important}
+ .hero-art{right:-2%!important;opacity:.38!important;transform:translateY(-50%) scale(.72)!important}
+ .tool-grid,.feature-grid{gap:9px!important}
+ .tool-card,.feature-card{border-radius:13px!important}
+}
+@media(prefers-reduced-motion:no-preference){.view.active{animation:vxSoftIn .32s ease both!important}.chat-message{animation:vxSoftIn .24s ease both!important}}
+@media(prefers-reduced-motion:reduce){.view.active,.chat-message{animation:none!important}}
