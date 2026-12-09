@@ -30,7 +30,8 @@ const checks=[
  ["Provider model IDs match current supported identifiers",server.includes('"gemini-4-argon"')&&server.includes('"gpt-6.2-sol"')&&app.includes("'gemini-4-argon':'4 Argon'")&&app.includes("'gpt-6.2-sol':'GPT-6.2 Sol'")&&!server.includes('"gemini-3.1-pro-preview"')&&!server.includes('"gpt-6-sol"')],
  ["Feature icons use inline SVG artwork",!/<span class="tool-icon [^"]+">[^<]*[▤⌘◷✧◌✎◎◉]/u.test(html)&&css.includes(".tool-icon svg")],
  ["Mobile navigation has four balanced destinations",css.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")],
- ["Default release appearance avoids animated snowfall",app.includes("snow:false")&&app.includes("ambientGlow:false")&&app.includes("vortex-release-visual-v1")]
+ ["Default release appearance avoids animated snowfall",app.includes("snow:false")&&app.includes("ambientGlow:false")&&app.includes("vortex-release-visual-v1")],
+ ["Telegram direct chat accepts photos and MP4 video",server.includes("telegramDownloadMedia")&&server.includes("message.photo")&&server.includes("message.video")&&server.includes("callGemini(model,messages,image") ]
 ];
 let failed=0;
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
