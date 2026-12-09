@@ -518,6 +518,16 @@ async function telegramCall(method, payload = {}) {
   if (!response.ok || !data.ok) throw new Error(data.description || "Telegram API error " + response.status);
   return data.result;
 }
+async function telegramDownloadMedia(fileId,mimeType,maxBytes){
+  const file=await telegramCall("getFile",{file_id:fileId});
+  if(!file?.file_path)throw new Error("Telegram не вернул файл для загрузки.");
+  if(file.file_size&&file.file_size>maxBytes)throw new Error("Файл слишком большой. Лимит: "+Math.floor(maxBytes/1024/1024)+" МБ.");
+  const response=await fetch(TELEGRAM_API+"/file/bot"+TELEGRAM_TOKEN+"/"+file.file_path,{signal:AbortSignal.timeout(30_000)});
+  if(!response.ok)throw new Error("Не удалось скачать файл из Telegram.");
+  const bytes=Buffer.from(await response.arrayBuffer());
+  if(bytes.length>maxBytes)throw new Error("Файл слишком большой. Лимит: "+Math.floor(maxBytes/1024/1024)+" МБ.");
+  return {mimeType,data:bytes.toString("base64")};
+}
 async function telegramSend(chatId, text, extra = {}) {
   const value = String(text || "Не получилось сформировать ответ. Попробуй ещё раз.").trim();
   const chunks = [];
@@ -541,7 +551,7 @@ function isDisallowedSexualCodeRequest(text) {
   return minorSexual || (asksForCreation && explicitSexual) || (roleplayOrPersona && sexualized) || eroticConversation;
 }
 
-async function telegramAnswer(chatId, userText, mode = "chat") {
+async function telegramAnswer(chatId, userText, mode = "chat", image = null) {
   const key = String(chatId);
   if (isDisallowedSexualCodeRequest(userText)) {
     await telegramSend(chatId,"Не могу выполнять сексуализированные ролевые запросы, эротические диалоги или создавать откровенно сексуальный контент. Могу продолжить обычное общение или безопасный несексуальный отыгрыш.");
@@ -568,7 +578,7 @@ async function telegramAnswer(chatId, userText, mode = "chat") {
   ].join("\n");
   try {
     const model = "gemini-3.5-flash-lite";
-    const answer = await callGemini(model,messages,null,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join("\n\n"));
+    const answer = await callGemini(model,messages,image,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join("\n\n"));
     const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
     telegramHistories.set(key,updated);
     const memorySaved = await saveTelegramMemory(key);
@@ -584,8 +594,12 @@ async function telegramHandleUpdate(update) {
   const chatId = message.chat.id;
   if(!telegramHistories.has(String(chatId))){telegramHistories.set(String(chatId),[]);saveTelegramMemory(chatId).catch(error=>console.warn("Could not register Telegram user:",error.message));}
   const text = String(message.text || message.caption || "").trim();
-  if (!text) {
-    await telegramSend(chatId,"Пока я умею работать с текстовыми сообщениями. Напиши, что тебе нужно 🙂");
+  const photo=Array.isArray(message.photo)&&message.photo.length?message.photo[message.photo.length-1]:null;
+  const mediaDocument=message.document&&/^(image\\/(jpeg|png|webp)|video\\/mp4)$/.test(String(message.document.mime_type||""))?message.document:null;
+  const video=message.video&&String(message.video.mime_type||"video/mp4")==="video/mp4"?message.video:null;
+  const media=photo?{fileId:photo.file_id,mimeType:"image/jpeg",limit:5*1024*1024}:video?{fileId:video.file_id,mimeType:"video/mp4",limit:6*1024*1024}:mediaDocument?{fileId:mediaDocument.file_id,mimeType:mediaDocument.mime_type,limit:mediaDocument.mime_type.startsWith("video/")?6*1024*1024:5*1024*1024}:null;
+  if (!text&&!media) {
+    await telegramSend(chatId,"Пришли текст, фото или видео MP4 — я помогу разобрать содержимое.");
     return;
   }
 
@@ -618,6 +632,17 @@ async function telegramHandleUpdate(update) {
   if(owner&&text==="✏️ Изменить сообщение техработ"){telegramModes.set("owner-maintenance-message:"+chatId,"pending");await telegramSend(chatId,"Отправь новое сообщение для пользователей во время техработ.",{reply_markup:{force_reply:true}});return;}
   if(owner&&telegramModes.get("owner-maintenance-message:"+chatId)==="pending"){telegramModes.delete("owner-maintenance-message:"+chatId);botMaintenance.message=text.slice(0,1000);saveBotMaintenance();await telegramSend(chatId,"✅ Сообщение обновлено.",{reply_markup:ownerBotKeyboard()});return;}
   if(botMaintenance.enabled&&!owner){await telegramSend(chatId,botMaintenance.message);return;}
+  if(media){
+    try{
+      const image=await telegramDownloadMedia(media.fileId,media.mimeType,media.limit);
+      const prompt=text||(media.mimeType.startsWith("video/")?"Проанализируй видео: опиши происходящее, ключевые сцены и важные детали.":"Посмотри на изображение и подробно опиши, что на нём.");
+      await telegramAnswer(chatId,prompt,telegramModes.get(String(chatId))||"chat",image);
+    }catch(error){
+      console.warn("Telegram media processing failed:",error.message);
+      await telegramSend(chatId,error.message||"Не удалось обработать файл. Попробуй отправить его ещё раз.");
+    }
+    return;
+  }
   const command = telegramCommand(text);
   if (command) {
     const {name,args} = command;
