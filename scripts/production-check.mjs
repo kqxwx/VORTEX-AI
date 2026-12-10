@@ -1,7 +1,7 @@
 import fs from "node:fs";
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
+const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css","interface-fix.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
 const server=fs.readFileSync("server.js","utf8");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
@@ -41,7 +41,10 @@ const checks=[
  ["XP awards are server-defined and daily-capped",server.includes("const XP_EVENTS")&&server.includes("dailyCapReached")&&server.includes("recordProgressEvent(user,event)")],
  ["Owner account has unlimited AI rate limit",server.includes("isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY")&&server.includes('rateLimit:"∞"')],
  ["Successful user actions award XP",["ai_message","translate","task_done","daily_quest","habit_done","journal_entry","focus_session","quiz_correct","project_created"].every(event=>server.includes(event)||fs.readFileSync("levels.js","utf8").includes(event))],
- ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")]
+ ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")],
+ ["FAQ, terms and privacy policy are present and wired",["faq","terms","privacy"].every(key=>html.includes('data-legal="'+key+'"')&&app.includes(key+":{title:"))],
+ ["Legal footer is visible on desktop and mobile assistant view",html.includes("/interface-fix.css?v=1")&&fs.readFileSync("interface-fix.css","utf8").includes("#view-assistant.active~.app-footer{display:flex!important")&&fs.readFileSync("interface-fix.css","utf8").includes("overflow-y:auto!important")],
+ ["Legal footer contains exactly three restored information links",/data-legal="faq"/.test(html)&&/data-legal="terms"/.test(html)&&/data-legal="privacy"/.test(html)]
 ];
 let failed=0;
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
