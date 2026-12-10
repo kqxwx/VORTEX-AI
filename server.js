@@ -93,7 +93,7 @@ function progressPayload(user) {
   const owner=isAdminUser(user);
   const record=getProgressRecord(user.id),date=progressDateKey(),today=record.daily[date]||{},details=getLevelDetails(record.xp);
   const todayXP=Object.entries(today).reduce((sum,[event,count])=>sum+(XP_EVENTS[event]?.xp||0)*Math.max(0,Number(count)||0),0);
-  return {ok:true,owner,xp:record.xp,totalActions:record.totalActions,...details,todayXP,streak:Number(record.streak)||0,rateLimit:owner?"∞":Math.min(120,20+(details.level-1)*10),dailyQuestDone:Number(today.daily_quest||0)>0};
+  return {ok:true,owner,xp:record.xp,totalActions:record.totalActions,...details,todayXP,streak:Number(record.streak)||0,rateLimit:owner?"∞":Math.min(120,20+(details.level-1)*10),dailyActions:{...today},dailyQuestDone:Number(today.daily_quest||0)>0};
 }
 function recordProgressEvent(user,event) {
   const reward=XP_EVENTS[event];if(!reward)return null;

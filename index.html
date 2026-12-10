@@ -25,8 +25,8 @@
   <link rel="stylesheet" href="/polish.css?v=14">
   <link rel="stylesheet" href="/release-polish.css?v=4">
   <link rel="stylesheet" href="/mobile-final.css?v=1">
-  <link rel="stylesheet" href="/levels.css?v=1">
-  <link rel="stylesheet" href="/interface-fix.css?v=1">
+  <link rel="stylesheet" href="/levels.css?v=2">
+  <link rel="stylesheet" href="/interface-fix.css?v=2">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -87,11 +87,11 @@
             <span class="daily-quest-kicker"><span class="daily-quest-spark">✦</span> МАЛЕНЬКИЙ ШАГ К БОЛЬШОМУ</span>
             <h2 id="dailyQuestTitle">Твой челлендж дня</h2>
             <p id="dailyQuestText">Загружаем задание…</p>
-            <div class="daily-quest-meta"><span id="dailyQuestReward">✧ +20 XP</span><span id="dailyQuestProgress">Небольшой шаг — уже прогресс</span></div>
+            <div class="daily-quest-meta"><span id="dailyQuestReward">✧ Опыт за выполнение</span><span id="dailyQuestProgress">Небольшой шаг — уже прогресс</span></div>
           </div>
           <div class="daily-quest-side">
             <div class="quest-level"><span>ТВОЙ УРОВЕНЬ</span><b id="questLevel">1</b><small id="questXp">0 XP</small></div>
-            <button class="daily-quest-button" id="dailyQuestComplete" type="button">Я сделал(а) это <span>↗</span></button>
+            <button class="daily-quest-button" id="dailyQuestComplete" type="button">Перейти к заданию <span>↗</span></button>
           </div>
         </section>
         <div class="dashboard-bottom">
@@ -180,20 +180,20 @@
         </div>
       </section>
       <section class="view" id="view-levels">
-        <div class="page-heading"><div><span class="eyebrow">VORTEX LEVELS</span><h1>Уровень и <span class="gradient-text">награды</span></h1><p>Выполняй полезные действия, получай опыт и открывай новые ранги. Лимиты VORTEX растут с уровнем; ограничения AI-провайдера действуют отдельно.</p></div></div>
+        <div class="page-heading"><div><span class="eyebrow">VORTEX LEVELS</span><h1>Уровень и <span class="gradient-text">награды</span></h1><p>Выполняй задания внутри приложения, копи опыт и открывай новые звания и возможности. Прогресс обновляется автоматически.</p></div></div>
         <section class="levels-hero">
-          <div class="levels-hero-top"><span class="levels-kicker">ТВОЙ ПРОГРЕСС · VORTEX CORE</span><span class="levels-owner" id="levelsOwnerTag" hidden>OWNER · БЕЗ ВНУТРЕННИХ ЛИМИТОВ</span></div>
+          <div class="levels-hero-top"><span class="levels-kicker">ТВОЙ ПРОГРЕСС · VORTEX CORE</span><span class="levels-owner" id="levelsOwnerTag" hidden>OWNER · БЕЗ ОГРАНИЧЕНИЙ</span></div>
           <div class="levels-rank"><div class="levels-level-number" id="levelsLevel">1</div><div class="levels-rank-copy"><h2 id="levelsRank">Новичок</h2><p id="levelsTotalXP">0 XP всего</p></div></div>
           <div class="levels-xp-row"><strong>Опыт до следующего уровня</strong><span id="levelsProgressText">0 / 100 XP</span></div>
           <div class="levels-progress-track"><div class="levels-progress-fill" id="levelsProgressFill"></div></div>
           <div class="levels-stats">
             <div class="levels-stat"><b id="levelsTodayXP">0</b><span>XP сегодня</span></div>
             <div class="levels-stat"><b id="levelsStreak">0</b><span>Дней активности подряд</span></div>
-            <div class="levels-stat"><b id="levelsLimit">20</b><span>AI-запросов в минуту</span></div>
+            <div class="levels-stat"><b id="levelsLimit">Базовый</b><span>Возможности аккаунта</span></div>
           </div>
         </section>
         <section><div class="levels-section-head"><div><h2>Открываемые награды</h2><p>Новые ранги и бонусы появляются с ростом уровня.</p></div></div><div class="levels-reward-grid" id="levelsRewards"></div></section>
-        <section><div class="levels-section-head"><div><h2>Как получать опыт</h2><p>XP начисляется за успешные действия. У каждого задания есть дневной лимит.</p></div></div><div class="levels-quest-list" id="levelsQuestList"></div></section>
+        <section><div class="levels-section-head"><div><h2>Задания</h2><p>Выполняй действия в приложении — опыт начислится автоматически.</p></div></div><div class="levels-quest-list" id="levelsQuestList"></div></section>
       </section>
 
       <section class="view" id="view-admin"><div class="page-heading"><div><span class="eyebrow">PRIVATE CONTROL CENTER</span><h1>Управление <span class="gradient-text">ботом</span></h1><p>Состояние, техработы, рассылка и статистика.</p></div><button class="secondary-button" id="adminRefresh">Обновить</button></div><div class="admin-control-grid"><section class="surface-card admin-control-card"><div class="surface-heading"><div><span class="eyebrow">SYSTEM</span><h3>Состояние сервисов</h3></div></div><div id="adminSystemStatus" class="admin-status-list"><p class="empty-state">Проверяем подключение…</p></div><button type="button" class="secondary-button" id="adminSetMenuButton">Настроить кнопку «Открыть»</button></section><section class="surface-card admin-control-card"><div class="surface-heading"><div><span class="eyebrow">ACCESS</span><h3>Режим работы</h3></div></div><label class="toggle-row"><span><b>Технические работы</b><small>Пользователи увидят сообщение; администратор сохранит доступ.</small></span><input type="checkbox" id="adminMaintenanceToggle"></label><label class="field-label" for="adminMaintenanceMessage">СООБЩЕНИЕ ПОЛЬЗОВАТЕЛЯМ</label><textarea class="settings-input" id="adminMaintenanceMessage" rows="3" maxlength="300" placeholder="Бот временно на обслуживании…"></textarea><button type="button" class="primary-button" id="adminSaveMaintenance">Сохранить режим</button></section><section class="surface-card admin-control-card"><div class="surface-heading"><div><span class="eyebrow">ANNOUNCEMENTS</span><h3>Рассылка</h3></div></div><label class="field-label" for="adminBroadcastText">СООБЩЕНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЕЙ</label><textarea class="settings-input" id="adminBroadcastText" rows="4" maxlength="2000" placeholder="Текст объявления…"></textarea><button type="button" class="primary-button" id="adminBroadcastButton">Отправить рассылку</button><p class="settings-note" id="adminBroadcastResult" aria-live="polite">Отправка пользователям, которые уже писали боту.</p></section></div><div id="adminStatsContent" class="admin-content"><p class="empty-state">Загружаем статистику…</p></div></section>
@@ -286,7 +286,7 @@
   })();
   </script>
   <script src="/maintenance.js?v=5"></script>
-  <script src="/levels.js?v=1"></script>
+  <script src="/levels.js?v=2"></script>
   <script src="/app.js?v=40"></script>
 </body>
 </html>
