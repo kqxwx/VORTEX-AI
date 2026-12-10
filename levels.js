@@ -16,12 +16,12 @@ const DAILY=[
 const REWARDS=[
  {level:1,icon:'✦',title:'Старт VORTEX',description:'Базовый доступ и личный профиль.'},
  {level:2,icon:'⌁',title:'Новый ранг',description:'Открывается ранг «Исследователь».'},
- {level:3,icon:'⚡',title:'Больше запросов',description:'Лимит AI повышается до 30 запросов в минуту.'},
- {level:5,icon:'◈',title:'Особая рамка',description:'Открывается оформление профиля «Ice».'},
- {level:7,icon:'✧',title:'Ускорение',description:'Лимит AI повышается до 50 запросов в минуту.'},
- {level:10,icon:'◆',title:'Ранг VORTEX Elite',description:'Особый титул и лимит до 60 запросов в минуту.'},
- {level:15,icon:'♛',title:'Легенда VORTEX',description:'Эксклюзивный титул профиля.'},
- {level:20,icon:'∞',title:'Мастер системы',description:'Максимальный стандартный лимит AI.'}
+ {level:3,icon:'⚡',title:'Больше запросов',description:'Лимит AI повышается до 40 запросов в минуту.'},
+ {level:5,icon:'◈',title:'Продвинутый ранг',description:'Открывается ранг «Создатель» и 60 запросов в минуту.'},
+ {level:7,icon:'✧',title:'Экспертный доступ',description:'Лимит AI повышается до 80 запросов в минуту.'},
+ {level:10,icon:'◆',title:'Ранг VORTEX Elite',description:'Особый титул и лимит до 110 запросов в минуту.'},
+ {level:15,icon:'♛',title:'Легенда VORTEX',description:'Лимит до 120 AI-запросов в минуту.'},
+ {level:20,icon:'∞',title:'Мастер системы',description:'Высший стандартный ранг VORTEX.'}
 ];
 const EVENT_LABELS=[
  ['ai_message','Ответ AI',8,'До 5 раз в день'],
