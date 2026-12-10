@@ -1499,3 +1499,11 @@ body[data-theme="galaxy"] .surface-card,body[data-theme="galaxy"] .settings-pane
 body[data-theme="galaxy"] .mobile-nav{background:rgba(13,16,37,.94);border-color:rgba(171,160,255,.2)}
 .preview-galaxy{background:radial-gradient(circle at 30% 25%,#a294ff 0 7%,transparent 8%),radial-gradient(circle at 75% 65%,#78cde8 0 5%,transparent 6%),linear-gradient(135deg,#090b1c,#28204f 55%,#102d48)}
 .preview-galaxy i:nth-child(1){background:#a294ff}.preview-galaxy i:nth-child(2){background:#78cde8}.preview-galaxy i:nth-child(3){background:#5b4db4}
+
+/* Compact recent-chat search: secondary control, not a large input panel. */
+.history-block{padding:8px 7px 6px!important;margin:8px 0 10px!important;border-radius:12px!important}
+.history-title{padding:0 4px 6px!important;font-size:8px!important}
+.history-search-wrap{height:28px!important;min-height:28px!important;gap:6px!important;margin:0 1px 5px!important;padding:4px 7px!important;border-radius:8px!important}
+.history-search-wrap svg{width:12px!important;height:12px!important}
+.history-search-wrap input{height:18px!important;padding:0!important;font-size:9px!important;line-height:18px!important}
+@media(max-width:760px){.history-search-wrap{height:27px!important;min-height:27px!important;padding:3px 7px!important}.history-search-wrap input{font-size:10px!important}}

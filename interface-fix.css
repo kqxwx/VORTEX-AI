@@ -8,13 +8,13 @@
   color:#718d99!important;letter-spacing:0!important;font-size:9px!important;
 }
 .footer-brand{display:grid;gap:4px;min-width:0}
-.footer-brand strong{color:#9bb9c5;font-size:9px;letter-spacing:1px}
-.footer-brand span{color:#6e8995;font-size:8px}
+.footer-brand strong{color:#b6d5df;font-size:11px;letter-spacing:1px}
+.footer-brand span{color:#91aeb9;font-size:9px}
 .footer-legal{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:7px!important}
 .footer-legal button{
   min-height:26px!important;padding:0 8px!important;border:0!important;
   border-radius:6px!important;background:transparent!important;
-  color:#829eaa!important;font-size:9px!important;white-space:nowrap!important;
+  color:#a0bfca!important;font-size:10px!important;white-space:nowrap!important;
 }
 .footer-legal button:hover,.footer-legal button:focus-visible{
   background:rgba(76,179,207,.07)!important;color:#c5e8f1!important;
@@ -49,15 +49,15 @@
   }
   #view-assistant.active~.app-footer{
     display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
-    align-items:flex-start!important;margin:12px 0 10px!important;padding:13px!important;
+    align-items:flex-start!important;margin:18px 0 10px!important;padding:11px 2px!important;
   }
-  .footer-legal{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:7px!important}
-  .footer-legal button{width:100%!important;min-width:0!important;white-space:normal!important;text-align:center!important}
-  .footer-legal button:last-child{grid-column:1/-1}
+  .footer-legal{display:flex!important;flex-wrap:wrap!important;align-items:center!important;width:100%!important;gap:4px 10px!important}
+  .footer-legal button{width:auto!important;min-width:0!important;min-height:28px!important;padding:0 4px!important;white-space:normal!important;text-align:left!important}
+  .footer-legal button:last-child{grid-column:auto}
 }
 @media(max-width:390px){
   #view-assistant.active>.chat-shell{height:min(50dvh,440px)!important;min-height:280px!important}
-  .footer-legal{grid-template-columns:1fr!important}
+  .footer-legal{justify-content:flex-start!important}
   .footer-legal button:last-child{grid-column:auto}
 }
 
@@ -74,4 +74,11 @@
   #appShell>.main-content:has(>.view.active:not(#view-assistant))>.app-footer{
     display:flex!important;flex:0 0 auto!important;margin:24px 0 8px!important;
   }
+}
+/* Keep the footer understated, but readable on phone screens. */
+@media(max-width:760px){
+  #view-assistant.active~.app-footer{gap:9px!important}
+  .footer-brand{gap:3px!important}
+  .footer-legal{gap:2px 8px!important}
+  .footer-legal button{font-size:10px!important}
 }

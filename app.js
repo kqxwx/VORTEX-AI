@@ -87,11 +87,13 @@ let conversations=read(KEYS.history,[]);
 if(!Array.isArray(conversations))conversations=[];
 if(!conversations.length){const legacy=read('vortex-chat',[]);if(Array.isArray(legacy)&&legacy.length)conversations=[{id:'legacy-'+Date.now(),title:String(legacy.find(m=>m.role==='user')?.text||'Старый диалог').slice(0,42),messages:legacy,updatedAt:Date.now(),secretary:false}]}
 conversations=conversations.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)).slice(0,100);
-let activeId=conversations[0]?.id||null;
-let activeChat=activeId?conversations.find(c=>c.id===activeId):null;
-let chatHistory=activeChat?activeChat.messages:[];
-let secretaryMode=!!activeChat?.secretary;
-let agentMode=activeChat?.agentMode||'general';
+// Always open a clean composer. Previous conversations stay in history until selected.
+let activeId=null;
+let activeChat=null;
+let chatHistory=[];
+let secretaryMode=false;
+let agentMode='general';
+write(KEYS.history,conversations);remove('vortex-chat');
 const agentModePrompts={programmer:'Ты специализированный AI-программист. Проектируй архитектуру, пиши и отлаживай код, объясняй решения и проверяй крайние случаи.',analyst:'Ты аналитик. Структурируй данные и аргументы, отделяй факты от предположений, показывай выводы и ограничения.',translator:'Ты профессиональный переводчик. Сохраняй смысл, тон, терминологию и форматирование.',writer:'Ты профессиональный автор и редактор. Создавай ясные, выразительные тексты и готовые редакции.',tutor:'Ты персональный репетитор. Объясняй пошагово, адаптируй сложность и проверяй понимание.',researcher:'Ты исследователь. Сравнивай подходы, отмечай неопределённость и не выдумывай источники.',designer:'Ты UX/UI-дизайнер. Предлагай современные интерфейсы, визуальные системы, доступность и конкретные решения.',coach:'Ты практичный коуч. Помогай определить цель, разбить её на реалистичные шаги и поддерживать прогресс без давления.',product:'Ты продуктовый стратег. Анализируй аудиторию, ценность, сценарии, приоритеты и метрики продукта.'};
 let attachedFile=null;
 let isSending=false;
@@ -227,7 +229,7 @@ async function loadCloudChats(){
   for(const cloudChat of restored){if(!cloudChat||typeof cloudChat.id!=='string'||!Array.isArray(cloudChat.messages))continue;const local=merged.get(cloudChat.id);if(!local||(cloudChat.updatedAt||0)>(local.updatedAt||0))merged.set(cloudChat.id,cloudChat)}
   conversations=[...merged.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,100);
   if(activeId){activeChat=conversations.find(chat=>chat.id===activeId)||null;if(activeChat){chatHistory=activeChat.messages;secretaryMode=!!activeChat.secretary;agentMode=activeChat.agentMode||'general'}}
-  else{activeId=conversations[0]?.id||null;activeChat=conversations[0]||null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;agentMode=activeChat?.agentMode||'general'}
+  else{activeChat=null;chatHistory=[];secretaryMode=false;agentMode='general'}
   write(KEYS.history,conversations);updateChatMode();renderHistory();renderChat();
  }catch(error){console.warn('[VORTEX] Cloud history load failed:',error.message)}
 }
@@ -275,7 +277,7 @@ on('#chatActionDelete','click',()=>{
 });
 on('#chatDeleteConfirmButton','click',()=>{
  if(!chatActionTarget)return;const id=chatActionTarget.id;conversations=conversations.filter(c=>c.id!==id);
- if(activeId===id){activeId=conversations[0]?.id||null;activeChat=activeId?conversations[0]:null;chatHistory=activeChat?.messages||[];secretaryMode=!!activeChat?.secretary;agentMode=activeChat?.agentMode||'general';renderChat()}
+ if(activeId===id){activeId=null;activeChat=null;chatHistory=[];secretaryMode=false;agentMode='general';updateChatMode();renderChat()}
  saveChats();renderHistory();closeChatAction();toast('Диалог удалён');
 });
 
@@ -361,10 +363,6 @@ on('#startSecretary','click',()=>createConversation(true));
 on('#chatMessages','click',e=>{const b=e.target.closest('[data-prompt]');if(b){$('#chatInput').value=b.dataset.prompt;$('#chatInput').focus()}});
 on('#attachFileButton','click',()=>$('#chatFileInput').click());
 on('#chatFileInput','change',e=>{attachedFile=e.target.files?.[0]||null;const preview=$('#attachmentPreview');preview.hidden=!attachedFile;preview.textContent=attachedFile?((attachedFile.type.startsWith('video/')?'Видео: ':'Прикреплено: ')+attachedFile.name+' · '+Math.max(1,Math.round(attachedFile.size/1024))+' КБ'):''});
-on('#voiceInputButton','click',()=>{
- const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Recognition){toast('Голосовой ввод не поддерживается');return}
- const recognition=new Recognition();recognition.lang='ru-RU';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{$('#chatInput').value=e.results[0][0].transcript;$('#chatInput').focus()};recognition.onerror=()=>toast('Не удалось распознать речь');recognition.start();toast('Слушаю…');
-});
 on('#chatMessages','click',e=>{const button=e.target.closest('[data-speak-message]');if(!button)return;const index=Number(button.dataset.speakMessage),message=chatHistory[index];if(!message||message.role==='user')return;if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){toast('Озвучивание не поддерживается в этом браузере');return}if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();toast('Озвучивание остановлено');return}const utterance=new SpeechSynthesisUtterance(censorVortexText(message.text||''));utterance.lang='ru-RU';utterance.rate=1;utterance.pitch=1;utterance.onstart=()=>{button.textContent='Остановить'};utterance.onend=()=>{button.textContent='Озвучить'};utterance.onerror=()=>{button.textContent='Озвучить';toast('Не удалось озвучить ответ')};window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance)});
 $$('[data-study-prompt]').forEach(button=>button.addEventListener('click',()=>{createConversation(false);$('#chatInput').value=button.dataset.studyPrompt;sendToAI()}));
 async function checkConnection(){

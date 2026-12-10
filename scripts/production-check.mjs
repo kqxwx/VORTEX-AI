@@ -42,6 +42,9 @@ const checks=[
  ["Level missions have real destinations and progress counters",fs.readFileSync("levels.js","utf8").includes("const MISSIONS=[")&&fs.readFileSync("levels.js","utf8").includes("data-mission-view")&&fs.readFileSync("levels.js","utf8").includes("dailyActions?.[item.event]")],
  ["Daily challenge opens a real feature instead of self-awarding XP",fs.readFileSync("levels.js","utf8").includes("dailyQuest().view")&&!/award\('daily_quest'\)/.test(fs.readFileSync("levels.js","utf8"))],
  ["Legal footer is visually compact and low emphasis",fs.readFileSync("interface-fix.css","utf8").includes("background:transparent!important")&&fs.readFileSync("interface-fix.css","utf8").includes("Keep non-chat views and the legal links")],
+ ["Microphone button and speech-input handler are removed",!html.includes('id="voiceInputButton"')&&!app.includes("voiceInputButton")&&!app.includes("SpeechRecognition")],
+ ["App starts with an empty composer while keeping chats in history",app.includes("Always open a clean composer")&&app.includes("let activeId=null;")&&app.includes("else{activeChat=null;chatHistory=[];secretaryMode=false;agentMode='general'}")],
+ ["Recent-chat search is compact",html.includes('placeholder="Поиск..."')&&css.includes(".history-search-wrap{height:28px!important")],
  ["XP progress is stored on the server and authenticated with Telegram",server.includes('"/api/progress"')&&server.includes("USER_PROGRESS_FILE")&&server.includes("verifyTelegramInitData(String(req.headers[\"x-telegram-init-data\"]||\"\")")],
  ["XP awards are server-defined and daily-capped",server.includes("const XP_EVENTS")&&server.includes("dailyCapReached")&&server.includes("recordProgressEvent(user,event)")],
  ["Owner can earn XP while retaining unlimited AI access",server.includes("const owner=isAdminUser(user)")&&server.includes('rateLimit:owner?"∞"')&&!/function recordProgressEvent\(user,event\) \{\s*if\(isAdminUser\(user\)\)/.test(server)&&fs.readFileSync("levels.js","utf8").includes("if(!state||pendingAward)return;")],
@@ -50,7 +53,7 @@ const checks=[
  ["Successful user actions award XP",["ai_message","translate","task_done","daily_quest","habit_done","journal_entry","focus_session","quiz_correct","project_created"].every(event=>server.includes(event)||fs.readFileSync("levels.js","utf8").includes(event))],
  ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")],
  ["FAQ, terms and privacy policy are present and wired",["faq","terms","privacy"].every(key=>html.includes('data-legal="'+key+'"')&&app.includes(key+":{title:"))],
- ["Legal footer is visible on desktop and mobile assistant view",html.includes("/interface-fix.css?v=2")&&fs.readFileSync("interface-fix.css","utf8").includes("#view-assistant.active~.app-footer{display:flex!important")&&fs.readFileSync("interface-fix.css","utf8").includes("overflow-y:auto!important")],
+ ["Legal footer is visible on desktop and mobile assistant view",html.includes("/interface-fix.css?v=3")&&fs.readFileSync("interface-fix.css","utf8").includes("#view-assistant.active~.app-footer{display:flex!important")&&fs.readFileSync("interface-fix.css","utf8").includes("overflow-y:auto!important")],
  ["Legal footer contains exactly three restored information links",/data-legal="faq"/.test(html)&&/data-legal="terms"/.test(html)&&/data-legal="privacy"/.test(html)]
 ];
 let failed=0;
