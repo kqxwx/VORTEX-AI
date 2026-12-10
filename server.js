@@ -93,7 +93,7 @@ function progressPayload(user) {
   if(isAdminUser(user))return {ok:true,owner:true,level:0,xp:0,xpIntoLevel:0,xpToNext:0,progressPercent:100,todayXP:0,streak:0,totalActions:0,rateLimit:"∞",dailyQuestDone:false};
   const record=getProgressRecord(user.id),date=progressDateKey(),today=record.daily[date]||{},details=getLevelDetails(record.xp);
   const todayXP=Object.entries(today).reduce((sum,[event,count])=>sum+(XP_EVENTS[event]?.xp||0)*Math.max(0,Number(count)||0),0);
-  return {ok:true,owner:false,xp:record.xp,totalActions:record.totalActions,...details,todayXP,streak:Number(record.streak)||0,rateLimit:Math.min(60,20+(details.level-1)*5),dailyQuestDone:Number(today.daily_quest||0)>0};
+  return {ok:true,owner:false,xp:record.xp,totalActions:record.totalActions,...details,todayXP,streak:Number(record.streak)||0,rateLimit:Math.min(120,20+(details.level-1)*10),dailyQuestDone:Number(today.daily_quest||0)>0};
 }
 function recordProgressEvent(user,event) {
   if(isAdminUser(user))return { ...progressPayload(user), rewarded:false, awarded:0, owner:true };
@@ -271,7 +271,7 @@ async function chat(req, res) {
   const now = Date.now();
   const recent = (hits.get(rateKey) || []).filter(t => now - t < 60_000);
   const currentLevel = telegramUser ? getLevelDetails(getProgressRecord(telegramUser.id).xp).level : 1;
-  const rateLimit = isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY : (telegramUser ? Math.min(60,20+(currentLevel-1)*5) : 20);
+  const rateLimit = isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY : (telegramUser ? Math.min(120,20+(currentLevel-1)*10) : 20);
   if (recent.length >= rateLimit) return send(res,429,{error:"Лимит запросов на минуту исчерпан. Повышай уровень VORTEX, чтобы увеличить лимит."});
   recent.push(now); hits.set(rateKey,recent);
   let prepared;
