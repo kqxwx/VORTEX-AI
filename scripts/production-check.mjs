@@ -41,7 +41,7 @@ const checks=[
  ["XP awards are server-defined and daily-capped",server.includes("const XP_EVENTS")&&server.includes("dailyCapReached")&&server.includes("recordProgressEvent(user,event)")],
  ["Owner can earn XP while retaining unlimited AI access",server.includes("const owner=isAdminUser(user)")&&server.includes('rateLimit:owner?"∞"')&&!/function recordProgressEvent\(user,event\) \{\s*if\(isAdminUser\(user\)\)/.test(server)&&fs.readFileSync("levels.js","utf8").includes("if(!state||pendingAward)return;")],
  ["Admin service controls load even if statistics fail",app.includes("if(view==='admin'){loadAdminStats();loadAdminControl()}")&&!app.includes("root.append(grid,note,chart);loadAdminControl();")],
- ["Owner account has unlimited AI rate limit",server.includes("isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY")&&server.includes('rateLimit:"∞"')],
+ ["Owner account has unlimited AI rate limit",server.includes("isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY")&&server.includes('rateLimit:owner?"∞"')],
  ["Successful user actions award XP",["ai_message","translate","task_done","daily_quest","habit_done","journal_entry","focus_session","quiz_correct","project_created"].every(event=>server.includes(event)||fs.readFileSync("levels.js","utf8").includes(event))],
  ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")],
  ["FAQ, terms and privacy policy are present and wired",["faq","terms","privacy"].every(key=>html.includes('data-legal="'+key+'"')&&app.includes(key+":{title:"))],
