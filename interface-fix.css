@@ -1,0 +1,62 @@
+/* VORTEX desktop/mobile layout and legal footer restoration */
+.app-footer{
+  position:relative!important;display:flex!important;align-items:center!important;
+  justify-content:space-between!important;gap:18px!important;flex-wrap:wrap!important;
+  width:100%!important;min-width:0!important;margin:14px 0 4px!important;
+  padding:13px 15px!important;border:1px solid rgba(139,217,232,.13)!important;
+  border-radius:14px!important;background:rgba(9,27,39,.58)!important;
+  color:#91acb8!important;letter-spacing:0!important;font-size:10px!important;
+}
+.footer-brand{display:grid;gap:4px;min-width:0}
+.footer-brand strong{color:#d8edf4;font-size:11px;letter-spacing:1px}
+.footer-brand span{color:#8ea8b5;font-size:9px}
+.footer-legal{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:7px!important}
+.footer-legal button{
+  min-height:32px!important;padding:0 10px!important;border:1px solid rgba(139,217,232,.16)!important;
+  border-radius:9px!important;background:rgba(25,62,80,.48)!important;
+  color:#b9dce5!important;font-size:10px!important;white-space:nowrap!important;
+}
+.footer-legal button:hover,.footer-legal button:focus-visible{
+  background:rgba(76,179,207,.16)!important;border-color:rgba(139,217,232,.4)!important;color:#effbff!important;
+}
+@media(min-width:761px){
+  #appShell>.main-content:has(#view-assistant.active){
+    height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+    overflow-x:hidden!important;overflow-y:auto!important;padding-bottom:10px!important;
+  }
+  #view-assistant.active{
+    display:flex!important;flex:1 0 auto!important;flex-direction:column!important;
+    min-height:0!important;overflow:visible!important;
+  }
+  #view-assistant.active .chat-shell{
+    flex:1 0 auto!important;height:auto!important;min-height:clamp(330px,calc(100dvh - 330px),520px)!important;
+    max-height:none!important;
+  }
+  #view-assistant.active~.app-footer{display:flex!important;flex:0 0 auto!important}
+}
+@media(max-width:760px){
+  #appShell>.main-content:has(#view-assistant.active){
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
+    scrollbar-width:thin!important;
+  }
+  #appShell>.main-content>#view-assistant.active{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    height:auto!important;min-height:0!important;overflow:visible!important;
+  }
+  #view-assistant.active>.chat-shell{
+    flex:0 0 auto!important;width:100%!important;height:min(54dvh,520px)!important;
+    min-height:300px!important;max-height:520px!important;
+  }
+  #view-assistant.active~.app-footer{
+    display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    align-items:flex-start!important;margin:12px 0 10px!important;padding:13px!important;
+  }
+  .footer-legal{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:7px!important}
+  .footer-legal button{width:100%!important;min-width:0!important;white-space:normal!important;text-align:center!important}
+  .footer-legal button:last-child{grid-column:1/-1}
+}
+@media(max-width:390px){
+  #view-assistant.active>.chat-shell{height:min(50dvh,440px)!important;min-height:280px!important}
+  .footer-legal{grid-template-columns:1fr!important}
+  .footer-legal button:last-child{grid-column:auto}
+}
