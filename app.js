@@ -163,12 +163,12 @@ function navigate(view){
  const target=$('#view-'+view);if(!target)return;
  $$('.view').forEach(el=>el.classList.toggle('active',el===target));
  $$('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
- const labels={home:'Моё пространство',assistant:'AI-ассистент',secretary:'AI-секретарь',study:'Обучение',planner:'Планировщик',translate:'Переводчик',projects:'Проекты',play:'Перезагрузка',admin:'Администрирование',studio:'VORTEX Studio',profile:'Личный профиль',settings:'Настройки'};
+ const labels={home:'Моё пространство',assistant:'AI-ассистент',levels:'Уровень и награды',secretary:'AI-секретарь',study:'Обучение',planner:'Планировщик',translate:'Переводчик',projects:'Проекты',play:'Перезагрузка',admin:'Администрирование',studio:'VORTEX Studio',profile:'Личный профиль',settings:'Настройки'};
  $('#crumbCurrent').textContent=labels[view]||'VORTEX AI';
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
  if(tg){try{if(view==='home')tg.BackButton.hide();else tg.BackButton.show()}catch{}}
- if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();if(view==='studio')renderStudio();
+ if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();if(view==='studio')renderStudio();if(view==='levels')window.VortexLevels?.refresh(true);
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-view]');if(el){e.preventDefault();navigate(el.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
@@ -342,7 +342,7 @@ async function sendToAI(overrideText){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
   placeholder.text=censorVortexText(data.text||'Не удалось получить текстовый ответ.');
-  if(data.fallback)toast('Основная модель недоступна — ответ получен через '+(data.provider==='gemini'?'Gemini':'OpenAI'));
+  if(data.fallback)toast('Основная модель недоступна — ответ получен через '+(data.provider==='gemini'?'Gemini':'OpenAI'));window.VortexLevels?.award('ai_message');
   
  }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
@@ -438,13 +438,13 @@ function saveTasks(){write(KEYS.tasks,tasks);renderTasks()}
 function renderTasks(){
  const list=$('#taskList');list.replaceChildren();const done=tasks.filter(t=>t.done).length;$('#taskCount').textContent=tasks.length+' задач';$('#miniTaskSummary').textContent=tasks.length?done+' из '+tasks.length+' выполнено · '+(tasks.length-done)+' осталось':'Пока нет задач. Добавь первую.';
  if(!tasks.length){const p=document.createElement('p');p.className='empty-state';p.textContent='Пока задач нет. Добавь первую.';list.append(p);return}
- tasks.forEach(item=>{const row=document.createElement('label');row.className='task-item'+(item.done?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.addEventListener('change',()=>{item.done=check.checked;saveTasks()});const text=document.createElement('span');text.textContent=item.text;const del=document.createElement('button');del.type='button';del.className='task-delete';del.textContent='×';del.setAttribute('aria-label','Удалить задачу');del.addEventListener('click',e=>{e.preventDefault();tasks=tasks.filter(t=>t.id!==item.id);saveTasks()});row.append(check,text,del);list.append(row)});
+ tasks.forEach(item=>{const row=document.createElement('label');row.className='task-item'+(item.done?' done':'');const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.addEventListener('change',()=>{item.done=check.checked;saveTasks();if(item.done)window.VortexLevels?.award('task_done')});const text=document.createElement('span');text.textContent=item.text;const del=document.createElement('button');del.type='button';del.className='task-delete';del.textContent='×';del.setAttribute('aria-label','Удалить задачу');del.addEventListener('click',e=>{e.preventDefault();tasks=tasks.filter(t=>t.id!==item.id);saveTasks()});row.append(check,text,del);list.append(row)});
 }
 on('#taskForm','submit',e=>{e.preventDefault();const input=$('#taskInput');const text=input.value.trim();if(!text)return;tasks.unshift({id:'t'+Date.now()+Math.random().toString(36).slice(2,5),text:text,done:false});input.value='';saveTasks()});
 renderTasks();
 let timerSeconds=1500,timerId=null;
 function updateTimer(){const m=String(Math.floor(timerSeconds/60)).padStart(2,'0'),s=String(timerSeconds%60).padStart(2,'0');$('#timerText').textContent=m+':'+s;$('#timerStatus').textContent=timerId?'Фокус-сессия идёт. Ты справишься.':'Один спокойный шаг за раз.'}
-on('#timerToggle','click',()=>{if(timerId){clearInterval(timerId);timerId=null;$('#timerToggle').textContent='Продолжить'}else{if(timerSeconds<=0)timerSeconds=1500;timerId=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){clearInterval(timerId);timerId=null;$('#timerToggle').textContent='Начать заново';toast('Фокус-сессия завершена!')}},1000);$('#timerToggle').textContent='Пауза'}updateTimer()});
+on('#timerToggle','click',()=>{if(timerId){clearInterval(timerId);timerId=null;$('#timerToggle').textContent='Продолжить'}else{if(timerSeconds<=0)timerSeconds=1500;timerId=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){clearInterval(timerId);timerId=null;$('#timerToggle').textContent='Начать заново';toast('Фокус-сессия завершена!');window.VortexLevels?.award('focus_session')}},1000);$('#timerToggle').textContent='Пауза'}updateTimer()});
 on('#timerReset','click',()=>{if(timerId)clearInterval(timerId);timerId=null;timerSeconds=1500;$('#timerToggle').textContent='Начать';updateTimer()});
 const ideas=['Запиши идею, которую давно откладывал.','Посмотри на привычную задачу под новым углом.','Выдели 10 минут на то, что давно хотел изучить.','Преврати одну мысль в конкретный следующий шаг.','Сделай паузу и выбери одну главную цель на сегодня.','Начни с маленького действия — не жди идеального момента.'];
 on('#newIdeaButton','click',()=>{$('#ideaText').textContent=ideas[Math.floor(Math.random()*ideas.length)]});
@@ -452,7 +452,7 @@ on('#resetMindButton','click',()=>toast('Сделай глубокий вдох.
 async function translateText(){
  const source=$('#translateInput').value.trim();if(!source){toast('Введи текст для перевода');return}
  const button=$('#translateButton');button.disabled=true;button.textContent='Перевожу…';$('#translationOutput').textContent='Выполняется перевод…';
- try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:translateModelSelector?.value||modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=censorVortexText(data.text||'Пустой ответ')}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message+(/balance|quota|кредит|баланс/i.test(error.message)?'\\n\\nВыбери другую AI-модель в поле «AI-модель» выше.':'')}finally{button.disabled=false;button.textContent='Перевести ↗'}
+ try{const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:translateModelSelector?.value||modelSelector?.value||modelDefault,messages:[{role:'user',text:'Переведи следующий текст на '+$('#translateTarget').value+'. Сохрани смысл, стиль и форматирование. Верни только перевод.\n\n'+source}],instructions:'Ты профессиональный переводчик. Не добавляй комментарии, только перевод.',initData:tg?.initData||''})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка сервера');$('#translationOutput').textContent=censorVortexText(data.text||'Пустой ответ');window.VortexLevels?.award('translate')}catch(error){$('#translationOutput').textContent='Не удалось перевести: '+error.message+(/balance|quota|кредит|баланс/i.test(error.message)?'\\n\\nВыбери другую AI-модель в поле «AI-модель» выше.':'')}finally{button.disabled=false;button.textContent='Перевести ↗'}
 }
 on('#translateButton','click',translateText);
 on('#copyTranslation','click',()=>copyText($('#translationOutput').textContent));
@@ -462,7 +462,7 @@ function renderProjects(){
  projects.forEach(project=>{const card=document.createElement('article');card.className='project-card';const h=document.createElement('h3');h.textContent=project.name;const p=document.createElement('p');p.textContent=project.description||'Личное рабочее пространство';const del=document.createElement('button');del.className='danger-button';del.type='button';del.textContent='Удалить';del.addEventListener('click',()=>{if(!confirm('Удалить проект «'+project.name+'»?'))return;projects=projects.filter(x=>x.id!==project.id);write(KEYS.projects,projects);renderProjects()});card.append(h,p,del);root.append(card)});
  const first=document.createElement('p');first.textContent=projects.length+' '+(projects.length===1?'проект':projects.length<5?'проекта':'проектов')+' в твоём пространстве.';$('#homeProjectList').append(first);
 }
-on('#createProjectButton','click',()=>{const name=prompt('Название проекта');if(!name?.trim())return;projects.unshift({id:'p'+Date.now(),name:name.trim().slice(0,50),description:'Личное рабочее пространство'});write(KEYS.projects,projects);renderProjects();toast('Проект создан')});
+on('#createProjectButton','click',()=>{const name=prompt('Название проекта');if(!name?.trim())return;projects.unshift({id:'p'+Date.now(),name:name.trim().slice(0,50),description:'Личное рабочее пространство'});write(KEYS.projects,projects);renderProjects();toast('Проект создан');window.VortexLevels?.award('project_created')});
 renderProjects();
 function applyDashboard(){
  const grid=$('#toolGrid');dashboard.forEach(item=>{const el=$('[data-dashboard-card="'+item.id+'"]');if(el)el.hidden=!!item.hidden});
@@ -591,42 +591,6 @@ on('#legalClose','click',()=>legalDialog?.close());
 on('#legalDialog','click',event=>{if(event.target===legalDialog)legalDialog.close()});
 
 
-// Daily quests: optional, local-only progress with no streak penalties.
-const DAILY_QUESTS=[
- {text:'Узнай сегодня что-то новое и запиши одну интересную мысль.',reward:20},
- {text:'Разбей большую задачу на три маленьких шага.',reward:20},
- {text:'Сделай короткую паузу от экрана и немного разомнись.',reward:15},
- {text:'Наведи порядок в одной маленькой цифровой или рабочей зоне.',reward:20},
- {text:'Придумай одну идею для проекта, хобби или творчества.',reward:20},
- {text:'Помоги кому-нибудь или отправь доброе сообщение.',reward:15},
- {text:'Удели 10 минут навыку, который хочешь прокачать.',reward:25}
-];
-const QUEST_KEY='vortex-daily-quest-v1';
-function questDateKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function questData(){const value=read(QUEST_KEY,{xp:0,completed:[]});return value&&typeof value==='object'?{xp:Math.max(0,Number(value.xp)||0),completed:Array.isArray(value.completed)?value.completed.filter(x=>typeof x==='string').slice(-365):[]}:{xp:0,completed:[]}}
-function renderDailyQuest(){
- const text=$('#dailyQuestText'),button=$('#dailyQuestComplete');if(!text||!button)return;
- const key=questDateKey();let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
- const quest=DAILY_QUESTS[hash%DAILY_QUESTS.length],data=questData(),done=data.completed.includes(key);
- const level=Math.floor(data.xp/100)+1,intoLevel=data.xp%100;
- text.textContent=quest.text;
- $('#dailyQuestReward').textContent='✧ +'+quest.reward+' XP';
- $('#dailyQuestProgress').textContent=done?'Задание выполнено — ты молодец!':'Можно выполнить в своём темпе';
- $('#questLevel').textContent=String(level);
- $('#questXp').textContent=data.xp+' XP · '+intoLevel+'/100 до следующего уровня';
- button.disabled=done;button.classList.toggle('completed',done);
- button.innerHTML=done?'✓ Выполнено':'Я сделал(а) это <span>↗</span>';
-}
-on('#dailyQuestComplete','click',()=>{
- const key=questDateKey(),data=questData();if(data.completed.includes(key))return;
- let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
- const reward=DAILY_QUESTS[hash%DAILY_QUESTS.length].reward;
- data.xp+=reward;data.completed.push(key);write(QUEST_KEY,data);renderDailyQuest();
- toast('Класс! +'+reward+' XP. Продолжай в своём темпе ✨');
-});
-renderDailyQuest();
-
-
 // VORTEX Studio: local-first personal tools and AI-assisted creative prompts.
 const STUDIO_KEYS={habits:'vortex-studio-habits',journal:'vortex-studio-journal',budget:'vortex-studio-budget',avatar:'vortex-studio-avatar'};
 let studioHabits=read(STUDIO_KEYS.habits,[]);if(!Array.isArray(studioHabits))studioHabits=[];
@@ -639,16 +603,16 @@ const quizBank=[
  {q:'Что такое HTML?',a:['Язык разметки веб-страниц','База данных','Графический редактор'],correct:0,why:'HTML задаёт структуру содержимого веб-страницы.'}
 ];let quizIndex=0;
 function renderQuiz(){const q=quizBank[quizIndex%quizBank.length];$('#academyQuestion').textContent=q.q;const root=$('#academyOptions');root.replaceChildren();q.a.forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.dataset.quizAnswer=String(i);b.textContent=answer;root.append(b)});$('#academyFeedback').textContent='Выбери ответ — здесь нет штрафов за ошибки.'}
-function renderHabits(){const root=$('#habitList');if(!root)return;root.replaceChildren();if(!studioHabits.length){const p=document.createElement('p');p.className='studio-empty';p.textContent='Добавь привычку, которую хочешь попробовать.';root.append(p);return}studioHabits.forEach(item=>{const row=document.createElement('label');row.className='studio-habit-row';const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.addEventListener('change',()=>{item.done=check.checked;write(STUDIO_KEYS.habits,studioHabits);renderHabits()});const span=document.createElement('span');span.textContent=item.name;span.className=item.done?'is-done':'';const del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Удалить привычку');del.addEventListener('click',()=>{studioHabits=studioHabits.filter(x=>x.id!==item.id);write(STUDIO_KEYS.habits,studioHabits);renderHabits()});row.append(check,span,del);root.append(row)})}
+function renderHabits(){const root=$('#habitList');if(!root)return;root.replaceChildren();if(!studioHabits.length){const p=document.createElement('p');p.className='studio-empty';p.textContent='Добавь привычку, которую хочешь попробовать.';root.append(p);return}studioHabits.forEach(item=>{const row=document.createElement('label');row.className='studio-habit-row';const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.addEventListener('change',()=>{item.done=check.checked;write(STUDIO_KEYS.habits,studioHabits);renderHabits();if(item.done)window.VortexLevels?.award('habit_done')});const span=document.createElement('span');span.textContent=item.name;span.className=item.done?'is-done':'';const del=document.createElement('button');del.type='button';del.textContent='×';del.setAttribute('aria-label','Удалить привычку');del.addEventListener('click',()=>{studioHabits=studioHabits.filter(x=>x.id!==item.id);write(STUDIO_KEYS.habits,studioHabits);renderHabits()});row.append(check,span,del);root.append(row)})}
 function renderJournal(){const root=$('#journalEntries');if(!root)return;root.replaceChildren();studioJournal.slice(0,4).forEach(entry=>{const item=document.createElement('article');item.className='journal-entry';const date=document.createElement('small');date.textContent=new Date(entry.at).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'});const p=document.createElement('p');p.textContent=entry.text;item.append(date,p);root.append(item)})}
 function renderBudget(){const balance=studioBudget.reduce((sum,x)=>sum+(x.type==='plus'?1:-1)*x.amount,0);$('#budgetBalance').textContent=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(balance);const root=$('#budgetEntries');root.replaceChildren();studioBudget.slice(0,6).forEach(entry=>{const row=document.createElement('div');row.className='budget-entry';const label=document.createElement('span');label.textContent=entry.label;const amount=document.createElement('b');amount.textContent=(entry.type==='plus'?'+':'−')+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(entry.amount);amount.className=entry.type==='plus'?'income':'expense';row.append(label,amount);root.append(row)})}
 function renderStudioAvatar(){const avatar=read(STUDIO_KEYS.avatar,'🌌');$$('[data-avatar]').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===avatar));$('#avatarStatus').textContent='Текущий образ: '+avatar}
 function renderStudio(){renderQuiz();renderHabits();renderJournal();renderBudget();renderStudioAvatar();const journal=$('#journalInput');if(journal)journal.value=''}
 on('#habitForm','submit',e=>{e.preventDefault();const input=$('#habitInput'),name=input.value.trim();if(!name)return;if(studioHabits.length>=30){toast('Можно добавить до 30 привычек');return}studioHabits.unshift({id:'h'+Date.now(),name,done:false});write(STUDIO_KEYS.habits,studioHabits);input.value='';renderHabits()});
-on('#saveJournal','click',()=>{const input=$('#journalInput'),value=input.value.trim();if(!value){toast('Сначала напиши заметку');return}studioJournal.unshift({id:'j'+Date.now(),text:value.slice(0,5000),at:Date.now()});studioJournal=studioJournal.slice(0,100);write(STUDIO_KEYS.journal,studioJournal);input.value='';$('#journalStatus').textContent='Сохранено локально';renderJournal();toast('Заметка сохранена на устройстве')});
+on('#saveJournal','click',()=>{const input=$('#journalInput'),value=input.value.trim();if(!value){toast('Сначала напиши заметку');return}studioJournal.unshift({id:'j'+Date.now(),text:value.slice(0,5000),at:Date.now()});studioJournal=studioJournal.slice(0,100);write(STUDIO_KEYS.journal,studioJournal);input.value='';$('#journalStatus').textContent='Сохранено локально';renderJournal();toast('Заметка сохранена на устройстве');window.VortexLevels?.award('journal_entry')});
 on('#budgetForm','submit',e=>{e.preventDefault();const label=$('#budgetLabel').value.trim(),amount=Number($('#budgetAmount').value),type=$('#budgetType').value;if(!label||!Number.isFinite(amount)||amount<=0||amount>10000000){toast('Проверь название и сумму');return}studioBudget.unshift({id:'b'+Date.now(),label,amount,type,at:Date.now()});studioBudget=studioBudget.slice(0,200);write(STUDIO_KEYS.budget,studioBudget);$('#budgetLabel').value='';$('#budgetAmount').value='';renderBudget()});
 on('#academyNext','click',()=>{quizIndex=(quizIndex+1)%quizBank.length;renderQuiz()});
-on('#academyOptions','click',e=>{const b=e.target.closest('[data-quiz-answer]');if(!b)return;const q=quizBank[quizIndex%quizBank.length],correct=Number(b.dataset.quizAnswer)===q.correct;$('#academyFeedback').textContent=(correct?'Верно! ':'Почти! ')+q.why;$$('[data-quiz-answer]').forEach(x=>{x.disabled=true;if(Number(x.dataset.quizAnswer)===q.correct)x.classList.add('correct')})});
+on('#academyOptions','click',e=>{const b=e.target.closest('[data-quiz-answer]');if(!b)return;const q=quizBank[quizIndex%quizBank.length],correct=Number(b.dataset.quizAnswer)===q.correct;$('#academyFeedback').textContent=(correct?'Верно! ':'Почти! ')+q.why;$('[data-quiz-answer]').forEach(x=>{x.disabled=true;if(Number(x.dataset.quizAnswer)===q.correct)x.classList.add('correct')});if(correct)window.VortexLevels?.award('quiz_correct')});
 on('#avatarChoices','click',e=>{const b=e.target.closest('[data-avatar]');if(!b)return;write(STUDIO_KEYS.avatar,b.dataset.avatar);renderStudioAvatar();toast('Аватар обновлён')});
 on('#studioSearch','input',e=>{const q=e.target.value.trim().toLocaleLowerCase('ru');$$('[data-studio-key]').forEach(card=>{card.hidden=!card.textContent.toLocaleLowerCase('ru').includes(q)})});
 on('#studioGrid','click',e=>{const b=e.target.closest('[data-studio-prompt]');if(!b)return;const type=b.dataset.studioPrompt;const fields={mindmap:['mindmapTopic','Составь подробную карту мыслей по теме: '],creative:['creativeTopic','Предложи креативные идеи по теме: '],code:['codeTopic','Помоги создать учебный мини-проект и объясни код пошагово. Тема: ']};const [id,prefix]=fields[type];const topic=$('#'+id).value.trim();if(!topic){toast('Сначала напиши тему');$('#'+id).focus();return}navigate('assistant');sendToAI(prefix+topic+(type==='mindmap'?'. Дай центральную тему, ветви, подпункты и связи в понятной иерархии.':type==='creative'?'. Предложи несколько оригинальных вариантов и помоги выбрать лучший.':'. Начни с плана, затем дай код и объясни его простыми словами.'))});
