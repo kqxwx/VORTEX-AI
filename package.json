@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check app.js && node --check server.js && node scripts/production-check.mjs",
-    "prestart": "node --check app.js && node --check server.js && node scripts/production-check.mjs"
+    "check": "node --check app.js && node --check levels.js && node --check server.js && node scripts/production-check.mjs",
+    "prestart": "node --check app.js && node --check levels.js && node --check server.js && node scripts/production-check.mjs"
   }
 }
