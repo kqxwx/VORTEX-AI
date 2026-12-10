@@ -186,7 +186,8 @@ async function fallbackChatResponse(res, provider, messages, image, instructions
     const answer = fallback.provider==="gemini"
       ? await callGemini(fallback.model,messages,image,instructions)
       : await callOpenAI(fallback.model,messages,image,instructions);
-    return send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider,model:fallback.model,fallback:true,requestedProvider:provider});
+    send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider,model:fallback.model,fallback:true,requestedProvider:provider});
+    return true;
   } catch (fallbackError) {
     console.error("[AI] fallback provider failed", {provider:fallback.provider,status:fallbackError?.status||0,reason:String(fallbackError?.message||"").slice(0,180)});
     return false;
