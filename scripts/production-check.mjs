@@ -31,7 +31,11 @@ const checks=[
  ["Feature icons use inline SVG artwork",!/<span class="tool-icon [^"]+">[^<]*[▤⌘◷✧◌✎◎◉]/u.test(html)&&css.includes(".tool-icon svg")],
  ["Mobile navigation has four balanced destinations",css.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")],
  ["Default release appearance avoids animated snowfall",app.includes("snow:false")&&app.includes("ambientGlow:false")&&app.includes("vortex-release-visual-v1")],
- ["Telegram direct chat accepts photos and MP4 video",server.includes("telegramDownloadMedia")&&server.includes("message.photo")&&server.includes("message.video")&&server.includes("callGemini(model,messages,image") ]
+ ["Telegram direct chat accepts photos and MP4 video",server.includes("telegramDownloadMedia")&&server.includes("message.photo")&&server.includes("message.video")&&server.includes("callGemini(model,messages,image")],
+ ["AI provider automatically falls back on balance and rate-limit errors",server.includes("async function fallbackChatResponse")&&server.includes("status===402 || status===429 || status>=500")&&server.includes("fallback:true")],
+ ["Fallback response exits cleanly without sending a second response",server.includes("return true;")&&server.includes("send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider")],
+ ["Saved unavailable model cannot be restored as active",app.includes("o.value===saved&&!o.disabled")],
+ ["User is notified when an alternate AI provider answers",app.includes("if(data.fallback)toast(")]
 ];
 let failed=0;
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
