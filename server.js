@@ -173,6 +173,26 @@ function censorInappropriateText(value) {
   return text;
 }
 
+
+async function fallbackChatResponse(res, provider, messages, image, instructions, originalError) {
+  const status=Number(originalError?.status||0);
+  if (!(status===402 || status===429 || status>=500)) return false;
+  const fallback = provider==="gemini"
+    ? (process.env.OPENAI_API_KEY ? {provider:"openai",model:"gpt-6.2-sol"} : null)
+    : (process.env.GEMINI_API_KEY ? {provider:"gemini",model:"gemini-3.5-flash-lite"} : null);
+  if (!fallback) return false;
+  try {
+    console.warn("[AI] primary provider failed; trying fallback", {provider,status,reason:String(originalError?.message||"").slice(0,180),fallback:fallback.provider});
+    const answer = fallback.provider==="gemini"
+      ? await callGemini(fallback.model,messages,image,instructions)
+      : await callOpenAI(fallback.model,messages,image,instructions);
+    return send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider,model:fallback.model,fallback:true,requestedProvider:provider});
+  } catch (fallbackError) {
+    console.error("[AI] fallback provider failed", {provider:fallback.provider,status:fallbackError?.status||0,reason:String(fallbackError?.message||"").slice(0,180)});
+    return false;
+  }
+}
+
 async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
@@ -201,7 +221,7 @@ async function chat(req, res) {
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
     if(!process.env.DEEPSEEK_API_KEY)return send(res,503,{error:"DeepSeek не подключён: добавь DEEPSEEK_API_KEY в Railway → Variables."});
     try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text:censorInappropriateText(text),provider:"deepseek",model})}
-    catch(e){const detail=String(e.message||"");if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
+    catch(e){const detail=String(e.message||"");console.warn("[AI] DeepSeek request failed",{status:e.status||0,reason:detail.slice(0,180)});if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Gemini не смог автоматически принять запрос. Выбери Gemini или проверь баланс DeepSeek.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
   }
   if (provider === "openai") {
     if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
@@ -210,6 +230,8 @@ async function chat(req, res) {
       const text = await callOpenAI(model,prepared.messages,prepared.image,instructions);
       return send(res,200,{text:censorInappropriateText(text),provider:"openai",model});
     } catch (e) {
+      console.warn("[AI] OpenAI request failed",{status:e.status||0,reason:String(e.message||"").slice(0,180)});
+      if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;
       return send(res,e.status === 429 ? 429 : e.status === 400 ? 400 : 502,{error:e.message || "Не удалось связаться с OpenAI."});
     }
   }
@@ -220,6 +242,8 @@ async function chat(req, res) {
     const text = await callGemini(model,prepared.messages,prepared.image,instructions);
     return send(res,200,{text:censorInappropriateText(text),provider:"gemini",model});
   } catch (e) {
+    console.warn("[AI] Gemini request failed",{status:e.status||0,reason:String(e.message||"").slice(0,180)});
+    if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;
     const status = e.status === 429 ? 429 : e.status === 400 ? 400 : 502;
     return send(res,status,{error:e.message || "Выбранная модель Gemini сейчас недоступна. Попробуй повторить запрос позже."});
   }
