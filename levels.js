@@ -74,8 +74,8 @@ function renderDaily(){
  const progress=$('#dailyQuestProgress');if(progress)progress.textContent=done?'Задание выполнено — награда получена': 'Можно выполнить в своём темпе';
  const level=$('#questLevel');if(level)level.textContent=owner?'∞':String(state?.level||1);
  const xp=$('#questXp');if(xp)xp.textContent=owner?'Владелец VORTEX':(Number(state?.xp||0)+' XP · '+Number(state?.xpIntoLevel||0)+'/'+Number(state?.xpToNext||100)+' до следующего уровня');
- button.disabled=done||loading||pendingAward||owner;button.classList.toggle('completed',done||owner);
- button.innerHTML=owner?'♛ Владелец':done?'✓ Выполнено':'Я сделал(а) это <span>↗</span>';
+ button.disabled=done||loading||pendingAward;button.classList.toggle('completed',done);
+ button.innerHTML=done?'✓ Выполнено':'Я сделал(а) это <span>↗</span>';
 }
 async function refresh(silent=false){
  if(loading)return refreshPromise;
@@ -92,7 +92,7 @@ async function refresh(silent=false){
 }
 async function award(event){
  if(!state)await refresh(true);
- if(!state||state.owner||pendingAward)return;
+ if(!state||pendingAward)return;
  pendingAward=true;renderDaily();
  try{
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':initData()},body:JSON.stringify({event})});

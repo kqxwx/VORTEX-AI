@@ -168,7 +168,7 @@ function navigate(view){
  closeDrawer();
  window.scrollTo({top:0,behavior:'smooth'});
  if(tg){try{if(view==='home')tg.BackButton.hide();else tg.BackButton.show()}catch{}}
- if(view==='admin')loadAdminStats();if(view==='profile')renderPersonalProfile();if(view==='studio')renderStudio();if(view==='levels')window.VortexLevels?.refresh(true);
+ if(view==='admin'){loadAdminStats();loadAdminControl()}if(view==='profile')renderPersonalProfile();if(view==='studio')renderStudio();if(view==='levels')window.VortexLevels?.refresh(true);
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-view]');if(el){e.preventDefault();navigate(el.dataset.view)}});
 tg?.BackButton?.onClick(()=>navigate('home'));
@@ -422,7 +422,7 @@ async function loadAdminStats(){
   const note=document.createElement('p');note.className='settings-note';note.textContent='Онлайн обновляется автоматически. Счётчики запусков и пользователей ведутся с момента последнего запуска сервера.';
   const chart=document.createElement('section');chart.className='surface-card';const title=document.createElement('h3');title.textContent='Активность за 14 дней';chart.append(title);const bars=document.createElement('div');bars.className='admin-chart';const max=Math.max(1,...(data.days||[]).map(d=>Math.max(d.botStarts,d.panelOpens)));
   (data.days||[]).forEach(day=>{const item=document.createElement('div');item.className='admin-chart-day';item.title=day.date+' · бот: '+day.botStarts+' · панель: '+day.panelOpens;const columns=document.createElement('div');columns.className='admin-chart-bars';const a=document.createElement('i');a.style.height=Math.max(3,day.botStarts/max*100)+'%';const b=document.createElement('b');b.style.height=Math.max(3,day.panelOpens/max*100)+'%';const label=document.createElement('small');label.textContent=day.date.slice(5);columns.append(a,b);item.append(columns,label);bars.append(item)});
-  chart.append(bars);root.append(grid,note,chart);loadAdminControl();
+  chart.append(bars);root.append(grid,note,chart);
  }catch(error){root.textContent=error.message||'Не удалось загрузить статистику'}
 }
 async function adminApi(path,method='GET',payload=null){const headers={'X-Telegram-Init-Data':tg?.initData||''};if(payload)headers['Content-Type']='application/json';const response=await fetch(path,{method,headers,body:payload?JSON.stringify(payload):undefined,cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка управления ботом');return data}
@@ -431,7 +431,6 @@ on('#adminSetMenuButton','click',async()=>{const b=$('#adminSetMenuButton');b.di
 on('#adminSaveMaintenance','click',async()=>{const b=$('#adminSaveMaintenance');b.disabled=true;try{const d=await adminApi(API.adminMaintenance,'POST',{enabled:$('#adminMaintenanceToggle').checked,message:$('#adminMaintenanceMessage').value.trim()});toast(d.maintenance?'Технический режим включён':'Бот открыт');await loadAdminControl()}catch(e){toast(e.message)}finally{b.disabled=false}});
 on('#adminBroadcastButton','click',async()=>{const text=$('#adminBroadcastText').value.trim();if(!text){toast('Напиши текст рассылки');return}if(!confirm('Отправить это сообщение всем известным пользователям бота?'))return;const b=$('#adminBroadcastButton');b.disabled=true;try{const d=await adminApi(API.adminBroadcast,'POST',{text});$('#adminBroadcastResult').textContent='Отправлено: '+d.sent+' · ошибок: '+d.failed+' · всего: '+d.total;$('#adminBroadcastText').value='';toast('Рассылка завершена')}catch(e){toast(e.message)}finally{b.disabled=false}});
 on('#adminRefresh','click',()=>{loadAdminStats();loadAdminControl()});
-on('#adminNavItem','click',()=>{loadAdminStats();loadAdminControl()});
 setInterval(()=>{if($('#view-admin')?.classList.contains('active'))loadAdminStats()},30000);
 function readTasks(){tasks=read(KEYS.tasks,[]);if(!Array.isArray(tasks))tasks=[]}
 function saveTasks(){write(KEYS.tasks,tasks);renderTasks()}
