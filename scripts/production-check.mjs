@@ -50,7 +50,7 @@ const checks=[
  ["Successful user actions award XP",["ai_message","translate","task_done","daily_quest","habit_done","journal_entry","focus_session","quiz_correct","project_created"].every(event=>server.includes(event)||fs.readFileSync("levels.js","utf8").includes(event))],
  ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")],
  ["FAQ, terms and privacy policy are present and wired",["faq","terms","privacy"].every(key=>html.includes('data-legal="'+key+'"')&&app.includes(key+":{title:"))],
- ["Legal footer is visible on desktop and mobile assistant view",html.includes("/interface-fix.css?v=1")&&fs.readFileSync("interface-fix.css","utf8").includes("#view-assistant.active~.app-footer{display:flex!important")&&fs.readFileSync("interface-fix.css","utf8").includes("overflow-y:auto!important")],
+ ["Legal footer is visible on desktop and mobile assistant view",html.includes("/interface-fix.css?v=2")&&fs.readFileSync("interface-fix.css","utf8").includes("#view-assistant.active~.app-footer{display:flex!important")&&fs.readFileSync("interface-fix.css","utf8").includes("overflow-y:auto!important")],
  ["Legal footer contains exactly three restored information links",/data-legal="faq"/.test(html)&&/data-legal="terms"/.test(html)&&/data-legal="privacy"/.test(html)]
 ];
 let failed=0;
