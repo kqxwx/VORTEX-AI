@@ -1,0 +1,65 @@
+/* VORTEX LEVELS — responsive progression UI */
+#view-levels { gap: 18px; }
+.levels-hero {
+  position: relative; overflow: hidden; padding: 26px; border: 1px solid rgba(147,205,228,.22);
+  border-radius: 22px; background: radial-gradient(ellipse at 82% 18%,rgba(78,168,205,.2),transparent 42%),linear-gradient(135deg,rgba(17,48,68,.96),rgba(12,30,48,.98));
+}
+.levels-hero::after { content:""; position:absolute; width:240px;height:240px;right:-75px;top:-105px;border:1px solid rgba(155,220,241,.12);border-radius:50%;box-shadow:0 0 0 24px rgba(155,220,241,.025),0 0 0 48px rgba(155,220,241,.02);pointer-events:none; }
+.levels-hero-top { position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:14px; }
+.levels-kicker { color:#9cc8da;font-size:10px;font-weight:700;letter-spacing:1.6px; }
+.levels-owner { display:inline-flex;align-items:center;padding:6px 10px;border:1px solid rgba(144,218,238,.28);border-radius:999px;color:#bcecff;background:rgba(95,180,210,.1);font-size:10px;font-weight:700;letter-spacing:.7px; }
+.levels-rank { position:relative;z-index:1;display:flex;align-items:center;gap:16px;margin:20px 0 18px; }
+.levels-level-number { display:grid;place-items:center;flex:0 0 76px;width:76px;height:76px;border-radius:22px;border:1px solid rgba(160,218,238,.28);background:linear-gradient(145deg,rgba(125,202,227,.2),rgba(52,119,153,.08));color:#d8f4ff;font-size:32px;font-weight:800;letter-spacing:-1.5px; }
+.levels-rank-copy h2 { margin:0;color:#e5f4fa;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.7px; }
+.levels-rank-copy p { margin:6px 0 0;color:#a8c1ce;font-size:12px; }
+.levels-xp-row { position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#b6cfda;font-size:11px; }
+.levels-xp-row strong { color:#e4f6fc;font-size:12px;font-weight:700; }
+.levels-progress-track { position:relative;z-index:1;height:12px;overflow:hidden;border:1px solid rgba(176,218,235,.16);border-radius:999px;background:rgba(2,14,24,.55); }
+.levels-progress-fill { height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#61b5d4,#a6e3f3);box-shadow:0 0 16px rgba(99,192,224,.22);transition:width .5s ease; }
+.levels-stats { position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px; }
+.levels-stat { padding:12px 14px;border:1px solid rgba(155,202,221,.13);border-radius:13px;background:rgba(4,19,31,.24); }
+.levels-stat b { display:block;color:#e0f2f8;font-size:19px;font-weight:700; }
+.levels-stat span { display:block;margin-top:4px;color:#94afbd;font-size:10px; }
+.levels-section-head { display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 12px; }
+.levels-section-head h2 { margin:0;color:var(--text);font-size:18px;font-weight:700;letter-spacing:-.3px; }
+.levels-section-head p { margin:4px 0 0;color:var(--muted);font-size:11px; }
+.levels-reward-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.levels-reward { display:flex;align-items:flex-start;gap:11px;min-width:0;padding:14px;border:1px solid var(--border,rgba(155,202,221,.14));border-radius:15px;background:rgba(17,42,58,.42); }
+.levels-reward-icon { display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(116,187,214,.12);color:#a9dcec;font-size:16px; }
+.levels-reward b { display:block;color:var(--text);font-size:12px;font-weight:650; }
+.levels-reward small { display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.45; }
+.levels-reward.locked { opacity:.58; }
+.levels-reward.unlocked { border-color:rgba(111,194,221,.32);background:rgba(49,113,139,.13); }
+.levels-quest-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.levels-quest { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid rgba(155,202,221,.13);border-radius:13px;background:rgba(17,42,58,.32); }
+.levels-quest b { display:block;color:#dcebf1;font-size:11px;font-weight:650; }
+.levels-quest small { display:block;margin-top:4px;color:#94afbd;font-size:10px;line-height:1.35; }
+.levels-quest strong { flex:0 0 auto;color:#a9dff0;font-size:11px;white-space:nowrap; }
+.levels-toast {
+  position:fixed;z-index:12000;top:calc(68px + env(safe-area-inset-top));right:16px;width:min(330px,calc(100vw - 32px));
+  display:flex;align-items:center;gap:11px;padding:13px 15px;border:1px solid rgba(143,211,235,.32);border-radius:15px;
+  background:rgba(10,29,43,.97);box-shadow:0 14px 42px rgba(0,8,16,.34);color:#e5f6fc;
+  opacity:0;transform:translate3d(0,-12px,0);pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+}
+.levels-toast.show { opacity:1;transform:translate3d(0,0,0); }
+.levels-toast-icon { display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(102,193,222,.15);color:#aeeaff;font-size:17px; }
+.levels-toast b { display:block;font-size:12px;font-weight:700; }
+.levels-toast small { display:block;margin-top:3px;color:#a7c3d0;font-size:10px; }
+.levels-sidebar-chip { display:flex;align-items:center;gap:8px;margin:9px 10px 0;padding:9px 11px;border:1px solid rgba(140,200,222,.16);border-radius:12px;background:rgba(86,158,185,.08);color:#b9dbe8;font-size:10px; }
+.levels-sidebar-chip b { margin-left:auto;color:#e2f5fc;font-size:11px; }
+@media(max-width:760px) {
+  #view-levels { padding:14px 0 16px!important;gap:14px!important;overflow-y:auto!important; }
+  .levels-hero { padding:18px 16px;border-radius:17px; }
+  .levels-rank { gap:12px;margin:16px 0; }
+  .levels-level-number { flex-basis:62px;width:62px;height:62px;border-radius:18px;font-size:27px; }
+  .levels-rank-copy h2 { font-size:20px; }
+  .levels-stats { gap:7px; }
+  .levels-stat { padding:10px 9px; }
+  .levels-stat b { font-size:16px; }
+  .levels-stat span { font-size:9px; }
+  .levels-reward-grid,.levels-quest-list { grid-template-columns:1fr; }
+  .levels-reward { padding:12px; }
+  .levels-toast { top:calc(64px + env(safe-area-inset-top));right:10px;width:min(310px,calc(100vw - 20px)); }
+  .mobile-nav { grid-template-columns:repeat(5,minmax(0,1fr))!important; }
+  .mobile-nav button small { font-size:8px!important; }
+}
