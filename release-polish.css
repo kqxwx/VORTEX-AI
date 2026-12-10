@@ -302,3 +302,58 @@ button[data-view="projects"] {
     overscroll-behavior: none !important;
   }
 }
+
+
+/* Mobile navigation and calm chat controls. */
+@media (max-width: 760px) {
+  #appShell > .main-content > .view.active:not(#view-assistant) {
+    display: block !important; flex: 1 1 0 !important; min-height: 0 !important;
+    padding: 18px 2px 24px !important; overflow-x: hidden !important;
+    overflow-y: auto !important; overscroll-behavior: contain !important;
+  }
+  #appShell.drawer-open { z-index: 10002 !important; }
+  #appShell.drawer-open > .sidebar {
+    display: flex !important; position: fixed !important; inset: 0 auto 0 0 !important;
+    z-index: 10004 !important; width: min(84vw, 310px) !important;
+    height: 100dvh !important; transform: translateX(0) !important;
+  }
+  .drawer-backdrop.visible { display: block !important; z-index: 10003 !important; }
+  #appShell.drawer-open ~ .mobile-nav { visibility: hidden !important; }
+  body[data-theme="winter"] {
+    --bg: #101923; --panel: #15232e; --panel-2: #1b2b36; --panel-3: #223541;
+    --text: #e8edf0; --muted: #a4b0b8; --soft: #c4cdd2;
+  }
+  #view-assistant.active > .page-heading h1,
+  #view-assistant.active .chat-welcome h2 {
+    font-family: 'DM Sans', sans-serif !important; font-weight: 650 !important;
+    letter-spacing: -.35px !important;
+  }
+  #view-assistant.active > .page-heading .eyebrow,
+  #view-assistant.active .agent-mode-wrap > span { letter-spacing: .8px !important; font-weight: 650 !important; }
+  #view-assistant.active .chat-shell {
+    border-color: rgba(179, 202, 214, .18) !important; background: #132530 !important;
+  }
+  #view-assistant.active .chat-toolbar {
+    background: #182d39 !important; border-color: rgba(179, 202, 214, .14) !important;
+  }
+  #view-assistant.active .chat-welcome {
+    border-color: rgba(179, 202, 214, .18) !important;
+    background: linear-gradient(145deg, #183746, #142d3a) !important;
+  }
+  #view-assistant.active .composer {
+    border-color: rgba(179, 202, 214, .2) !important; background: #182d39 !important;
+    box-shadow: none !important;
+  }
+  #view-assistant.active .composer-tool,
+  #view-assistant.active .composer-tool:hover,
+  #view-assistant.active .voice-button,
+  #view-assistant.active .voice-button:hover {
+    color: #b7c5cc !important; background: #213946 !important;
+    border-color: rgba(179, 202, 214, .18) !important; box-shadow: none !important;
+    filter: none !important; transform: none !important;
+  }
+  #view-assistant.active .voice-button:focus { outline: none !important; box-shadow: none !important; }
+  #view-assistant.active .voice-button:focus-visible {
+    outline: 2px solid rgba(167, 202, 217, .65) !important; outline-offset: 2px !important;
+  }
+}
