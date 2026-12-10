@@ -105,7 +105,7 @@ let dashboard=Array.isArray(savedDashboard)?savedDashboard.filter(x=>x&&typeof x
 dashboard=cardDefaults.map(item=>({...item,...(dashboard.find(x=>x.id===item.id)||{})}));
 dashboard.sort((a,b)=>{const ai=savedDashboard.findIndex(x=>x.id===a.id),bi=savedDashboard.findIndex(x=>x.id===b.id);return (ai<0?999:ai)-(bi<0?999:bi)});
 let modelSelector=$('#modelSelector');
-if(modelSelector){const saved=getText(KEYS.model,modelDefault);modelSelector.value=Array.from(modelSelector.options).some(o=>o.value===saved)?saved:modelDefault;on('#modelSelector','change',()=>{setText(KEYS.model,modelSelector.value);renderModelPicker();checkConnection();toast('AI-модель изменена')})}
+if(modelSelector){const saved=getText(KEYS.model,modelDefault);modelSelector.value=Array.from(modelSelector.options).some(o=>o.value===saved&&!o.disabled)?saved:modelDefault;on('#modelSelector','change',()=>{setText(KEYS.model,modelSelector.value);renderModelPicker();checkConnection();toast('AI-модель изменена')})}
 function closeModelPicker(){const menu=$('#aiModelMenu'),trigger=$('#aiModelTrigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}
 function renderModelPicker(){
  if(!modelSelector)return;
@@ -342,6 +342,7 @@ async function sendToAI(overrideText){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
   placeholder.text=censorVortexText(data.text||'Не удалось получить текстовый ответ.');
+  if(data.fallback)toast('Основная модель недоступна — ответ получен через '+(data.provider==='gemini'?'Gemini':'OpenAI'));
   
  }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
