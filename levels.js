@@ -15,7 +15,7 @@ const DAILY=[
 ];
 const REWARDS=[
  {level:1,icon:'✦',title:'Старт VORTEX',description:'Базовый доступ и личный профиль.'},
- {level:2,icon:'⌁',title:'Новый ранг',description:'Открывается ранг «Исследователь».'},
+ {level:2,icon:'⌁',title:'Новый ранг',description:'Открывается звание «Познающий».'},
  {level:3,icon:'⚡',title:'Больше запросов',description:'Лимит AI повышается до 40 запросов в минуту.'},
  {level:5,icon:'◈',title:'Продвинутый ранг',description:'Открывается ранг «Создатель» и 60 запросов в минуту.'},
  {level:7,icon:'✧',title:'Экспертный доступ',description:'Лимит AI повышается до 80 запросов в минуту.'},
@@ -37,7 +37,7 @@ const EVENT_LABELS=[
 let state=null,loading=false,pendingAward=false,refreshPromise=null,toastTimer=null;
 function dateKey(){const d=new Date();return [d.getUTCFullYear(),String(d.getUTCMonth()+1).padStart(2,'0'),String(d.getUTCDate()).padStart(2,'0')].join('-')}
 function dailyQuest(){let hash=0;const key=dateKey();for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;return DAILY[hash%DAILY.length]}
-function levelTitle(level){if(level>=20)return 'Мастер системы';if(level>=15)return 'Легенда VORTEX';if(level>=10)return 'VORTEX Elite';if(level>=7)return 'Эксперт';if(level>=5)return 'Создатель';if(level>=3)return 'Исследователь';if(level>=2)return 'Новичок+';return 'Новичок'}
+function levelTitle(level){if(level>=20)return 'Мастер системы';if(level>=15)return 'Легенда VORTEX';if(level>=10)return 'VORTEX Elite';if(level>=7)return 'Эксперт';if(level>=5)return 'Создатель';if(level>=3)return 'Исследователь';if(level>=2)return 'Познающий';return 'Новичок'}
 function showToast(title,subtitle,icon='✦'){
  let el=$('#levelsToast');if(!el){el=document.createElement('div');el.id='levelsToast';el.className='levels-toast';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.innerHTML='<span class="levels-toast-icon"></span><span><b></b><small></small></span>';document.body.append(el)}
  el.querySelector('.levels-toast-icon').textContent=icon;el.querySelector('b').textContent=title;el.querySelector('small').textContent=subtitle;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3600);
