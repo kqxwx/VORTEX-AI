@@ -1,7 +1,7 @@
 import fs from "node:fs";
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const css=fs.readFileSync("styles.css","utf8")+"\n"+fs.readFileSync("polish.css","utf8");
+const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
 const server=fs.readFileSync("server.js","utf8");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
@@ -29,13 +29,19 @@ const checks=[
  ["Chat upload input is hidden while the attach button remains wired",html.includes('id="chatFileInput" style="display:none!important"')&&app.includes("on('#attachFileButton','click'")&&css.includes("#view-assistant.active #chatFileInput{display:none!important;")],
  ["Provider model IDs match current supported identifiers",server.includes('"gemini-4-argon"')&&server.includes('"gpt-6.2-sol"')&&app.includes("'gemini-4-argon':'4 Argon'")&&app.includes("'gpt-6.2-sol':'GPT-6.2 Sol'")&&!server.includes('"gemini-3.1-pro-preview"')&&!server.includes('"gpt-6-sol"')],
  ["Feature icons use inline SVG artwork",!/<span class="tool-icon [^"]+">[^<]*[▤⌘◷✧◌✎◎◉]/u.test(html)&&css.includes(".tool-icon svg")],
- ["Mobile navigation has four balanced destinations",css.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")],
+ ["Mobile navigation has five balanced destinations",css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important")],
  ["Default release appearance avoids animated snowfall",app.includes("snow:false")&&app.includes("ambientGlow:false")&&app.includes("vortex-release-visual-v1")],
  ["Telegram direct chat accepts photos and MP4 video",server.includes("telegramDownloadMedia")&&server.includes("message.photo")&&server.includes("message.video")&&server.includes("callGemini(model,messages,image")],
  ["AI provider automatically falls back on balance and rate-limit errors",server.includes("async function fallbackChatResponse")&&server.includes("status===402 || status===429 || status>=500")&&server.includes("fallback:true")],
  ["Fallback response exits cleanly without sending a second response",server.includes("return true;")&&server.includes("send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider")],
  ["Saved unavailable model cannot be restored as active",app.includes("o.value===saved&&!o.disabled")],
- ["User is notified when an alternate AI provider answers",app.includes("if(data.fallback)toast(")]
+ ["User is notified when an alternate AI provider answers",app.includes("if(data.fallback)toast(")],
+ ["VORTEX Levels page and navigation are available",html.includes('id="view-levels"')&&html.includes('data-view="levels"')&&html.includes('id="levelsRewards"')],
+ ["XP progress is stored on the server and authenticated with Telegram",server.includes('"/api/progress"')&&server.includes("USER_PROGRESS_FILE")&&server.includes("verifyTelegramInitData(String(req.headers[\"x-telegram-init-data\"]||\"\")")],
+ ["XP awards are server-defined and daily-capped",server.includes("const XP_EVENTS")&&server.includes("dailyCapReached")&&server.includes("recordProgressEvent(user,event)")],
+ ["Owner account has unlimited AI rate limit",server.includes("isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY")&&server.includes('rateLimit:"∞"')],
+ ["Successful user actions award XP",["ai_message","translate","task_done","daily_quest","habit_done","journal_entry","focus_session","quiz_correct","project_created"].every(event=>server.includes(event)||fs.readFileSync("levels.js","utf8").includes(event))],
+ ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")]
 ];
 let failed=0;
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
