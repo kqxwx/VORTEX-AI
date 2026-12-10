@@ -34,7 +34,7 @@ const EVENT_LABELS=[
  ['quiz_correct','Верный ответ в Academy',10,'До 5 раз в день'],
  ['project_created','Новый проект',12,'До 2 раз в день']
 ];
-let state=null,loading=false,toastTimer=null;
+let state=null,loading=false,pendingAward=false,refreshPromise=null,toastTimer=null;
 function dateKey(){const d=new Date();return [d.getUTCFullYear(),String(d.getUTCMonth()+1).padStart(2,'0'),String(d.getUTCDate()).padStart(2,'0')].join('-')}
 function dailyQuest(){let hash=0;const key=dateKey();for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;return DAILY[hash%DAILY.length]}
 function levelTitle(level){if(level>=20)return 'Мастер системы';if(level>=15)return 'Легенда VORTEX';if(level>=10)return 'VORTEX Elite';if(level>=7)return 'Эксперт';if(level>=5)return 'Создатель';if(level>=3)return 'Исследователь';if(level>=2)return 'Новичок+';return 'Новичок'}
@@ -74,21 +74,26 @@ function renderDaily(){
  const progress=$('#dailyQuestProgress');if(progress)progress.textContent=done?'Задание выполнено — награда получена': 'Можно выполнить в своём темпе';
  const level=$('#questLevel');if(level)level.textContent=owner?'∞':String(state?.level||1);
  const xp=$('#questXp');if(xp)xp.textContent=owner?'Владелец VORTEX':(Number(state?.xp||0)+' XP · '+Number(state?.xpIntoLevel||0)+'/'+Number(state?.xpToNext||100)+' до следующего уровня');
- button.disabled=done||loading||owner;button.classList.toggle('completed',done||owner);
+ button.disabled=done||loading||pendingAward||owner;button.classList.toggle('completed',done||owner);
  button.innerHTML=owner?'♛ Владелец':done?'✓ Выполнено':'Я сделал(а) это <span>↗</span>';
 }
 async function refresh(silent=false){
- if(loading)return;loading=true;
- try{
-  const response=await fetch(API,{headers:{'X-Telegram-Init-Data':initData()},cache:'no-store'});
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось загрузить прогресс');
-  state=data;render();
- }catch(error){if(!silent)showToast('Прогресс недоступен',error.message,'!')}
- finally{loading=false}
+ if(loading)return refreshPromise;
+ loading=true;
+ refreshPromise=(async()=>{
+  try{
+   const response=await fetch(API,{headers:{'X-Telegram-Init-Data':initData()},cache:'no-store'});
+   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось загрузить прогресс');
+   state=data;
+  }catch(error){if(!silent)showToast('Прогресс недоступен',error.message,'!')}
+  finally{loading=false;refreshPromise=null;if(state)render()}
+ })();
+ return refreshPromise;
 }
 async function award(event){
  if(!state)await refresh(true);
- if(!state||state.owner)return;
+ if(!state||state.owner||pendingAward)return;
+ pendingAward=true;renderDaily();
  try{
   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':initData()},body:JSON.stringify({event})});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Не удалось начислить XP');
@@ -96,7 +101,9 @@ async function award(event){
   if(data.rewarded){if(data.level>previous)showToast('Новый уровень: '+data.level+'!','Открыто новое звание и награды.','♛');else showToast('+'+data.awarded+' XP','Опыт начислен за действие.','✦')}
   render();
  }catch(error){console.warn('[VORTEX LEVELS]',error.message)}
+ finally{pendingAward=false;renderDaily()}
 }
+const initialQuestButton=$('#dailyQuestComplete');if(initialQuestButton)initialQuestButton.disabled=true;
 window.VortexLevels={refresh,award,render};
 document.addEventListener('click',event=>{
  const nav=event.target.closest('[data-view="levels"]');if(nav){setTimeout(()=>refresh(true),0)}
