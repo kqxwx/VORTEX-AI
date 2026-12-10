@@ -51,6 +51,69 @@ function isAdminUser(user) {
   return Boolean(user && String(user.username || "").toLowerCase() === ADMIN_TELEGRAM_USERNAME);
 }
 
+const USER_PROGRESS_FILE = path.join(process.env.DATA_DIR || "/tmp", "vortex-user-progress.json");
+const XP_EVENTS = {
+  ai_message:{xp:8,cap:5}, translate:{xp:12,cap:3}, task_done:{xp:15,cap:5},
+  daily_quest:{xp:30,cap:1}, habit_done:{xp:10,cap:5}, journal_entry:{xp:8,cap:1},
+  focus_session:{xp:20,cap:2}, quiz_correct:{xp:10,cap:5}, project_created:{xp:12,cap:2}
+};
+let userProgress = {};
+try {
+  const saved = JSON.parse(fs.readFileSync(USER_PROGRESS_FILE, "utf8"));
+  if (saved && typeof saved === "object" && !Array.isArray(saved)) userProgress = saved;
+} catch {}
+function progressDateKey() { return new Date().toISOString().slice(0,10); }
+function getLevelDetails(totalXP) {
+  let level=1, remaining=Math.max(0,Number(totalXP)||0), needed=100;
+  while (remaining>=needed && level<10000) { remaining-=needed; level++; needed=100+(level-1)*50; }
+  return {level,xpIntoLevel:remaining,xpToNext:needed,progressPercent:Math.max(0,Math.min(100,Math.round(remaining/needed*100)))};
+}
+function getProgressRecord(userId) {
+  const key=String(userId);
+  if(!userProgress[key]||typeof userProgress[key]!=="object")userProgress[key]={xp:0,totalActions:0,daily:{},streak:0,lastActive:""};
+  const record=userProgress[key];
+  if(!record.daily||typeof record.daily!=="object")record.daily={};
+  if(!Number.isFinite(Number(record.xp)))record.xp=0;
+  if(!Number.isFinite(Number(record.totalActions)))record.totalActions=0;
+  return record;
+}
+function saveUserProgress() {
+  try {
+    fs.mkdirSync(path.dirname(USER_PROGRESS_FILE),{recursive:true});
+    const temp=USER_PROGRESS_FILE+".tmp";
+    fs.writeFileSync(temp,JSON.stringify(userProgress),{mode:0o600});
+    fs.renameSync(temp,USER_PROGRESS_FILE);
+    return true;
+  } catch(error) {
+    console.error("User progress save failed:",error.message);
+    return false;
+  }
+}
+function progressPayload(user) {
+  if(isAdminUser(user))return {ok:true,owner:true,level:0,xp:0,xpIntoLevel:0,xpToNext:0,progressPercent:100,todayXP:0,streak:0,totalActions:0,rateLimit:"∞",dailyQuestDone:false};
+  const record=getProgressRecord(user.id),date=progressDateKey(),today=record.daily[date]||{},details=getLevelDetails(record.xp);
+  const todayXP=Object.entries(today).reduce((sum,[event,count])=>sum+(XP_EVENTS[event]?.xp||0)*Math.max(0,Number(count)||0),0);
+  return {ok:true,owner:false,xp:record.xp,totalActions:record.totalActions,...details,todayXP,streak:Number(record.streak)||0,rateLimit:Math.min(60,20+(details.level-1)*5),dailyQuestDone:Number(today.daily_quest||0)>0};
+}
+function recordProgressEvent(user,event) {
+  if(isAdminUser(user))return { ...progressPayload(user), rewarded:false, awarded:0, owner:true };
+  const reward=XP_EVENTS[event];if(!reward)return null;
+  const record=getProgressRecord(user.id),date=progressDateKey();
+  const today=record.daily[date]||(record.daily[date]={});
+  const count=Math.max(0,Number(today[event])||0);
+  if(count>=reward.cap)return {...progressPayload(user),rewarded:false,awarded:0,dailyCapReached:true};
+  const previousLevel=getLevelDetails(record.xp).level;
+  today[event]=count+1;record.xp+=reward.xp;record.totalActions++;
+  if(record.lastActive!==date){
+    const previous=new Date(date+"T00:00:00Z");previous.setUTCDate(previous.getUTCDate()-1);
+    record.streak=record.lastActive===previous.toISOString().slice(0,10)?(Number(record.streak)||0)+1:1;
+    record.lastActive=date;
+  }
+  if(!saveUserProgress())return { ...progressPayload(user), rewarded:false, awarded:0, saveError:true };
+  const result=progressPayload(user);
+  return {...result,rewarded:true,awarded:reward.xp,leveledUp:result.level>previousLevel,previousLevel};
+}
+
 function send(res, status, data) {
   res.writeHead(status, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff" });
   res.end(JSON.stringify(data));
@@ -198,15 +261,19 @@ async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
   if (origin && !isAllowedOrigin(req)) return send(res,403,{error:"Cross-origin request blocked"});
-  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
-  if (recent.length >= 20) return send(res,429,{error:"Слишком много запросов. Подожди минуту."});
-  recent.push(now); hits.set(ip,recent);
   let body;
   try { body = await readBody(req); }
   catch (e) { return send(res,e.message === "BODY_TOO_LARGE" ? 413 : 400,{error:e.message === "BODY_TOO_LARGE" ? "Запрос слишком большой." : "Некорректный JSON."}); }
-  if (TELEGRAM_TOKEN && !verifyTelegramInitData(body.initData)) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
+  const telegramUser = TELEGRAM_TOKEN ? verifyTelegramInitData(body.initData) : null;
+  if (TELEGRAM_TOKEN && !telegramUser) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
+  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+  const rateKey = telegramUser ? "user:"+String(telegramUser.id) : "ip:"+ip;
+  const now = Date.now();
+  const recent = (hits.get(rateKey) || []).filter(t => now - t < 60_000);
+  const currentLevel = telegramUser ? getLevelDetails(getProgressRecord(telegramUser.id).xp).level : 1;
+  const rateLimit = isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY : (telegramUser ? Math.min(60,20+(currentLevel-1)*5) : 20);
+  if (recent.length >= rateLimit) return send(res,429,{error:"Лимит запросов на минуту исчерпан. Повышай уровень VORTEX, чтобы увеличить лимит."});
+  recent.push(now); hits.set(rateKey,recent);
   let prepared;
   try { prepared = prepareMessages(body); }
   catch (e) { return send(res,e.status || 400,{error:e.message}); }
@@ -280,6 +347,18 @@ const server = http.createServer(async (req,res) => {
     send(res,200,{ok:true});
     setImmediate(() => telegramHandleUpdate(update).catch(error => console.error("Telegram webhook update failed:",error.message)));
     return;
+  }
+  if (pathname === "/api/progress") {
+    const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));
+    if(!user)return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы сохранить прогресс."});
+    if(req.method==="GET")return send(res,200,progressPayload(user));
+    if(req.method!=="POST"){res.setHeader("Allow","GET, POST");return send(res,405,{error:"Method not allowed"});}
+    let body;try{body=await readBody(req,12000)}catch{return send(res,400,{error:"Некорректный запрос"});}
+    const event=typeof body.event==="string"?body.event:"";
+    if(!Object.prototype.hasOwnProperty.call(XP_EVENTS,event))return send(res,400,{error:"Неизвестное действие для начисления XP."});
+    const result=recordProgressEvent(user,event);
+    if(!result)return send(res,400,{error:"Не удалось начислить XP."});
+    return send(res,200,result);
   }
   if (pathname === "/api/analytics/open") {
     if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
