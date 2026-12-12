@@ -447,7 +447,7 @@ const server = http.createServer(async (req,res) => {
     finally { activeAiRequests = Math.max(0,activeAiRequests-1); }
   }
     if (pathname === "/api/status") { if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"});} const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||"")); const isOwner=isAdminUser(user); return send(res,200,{maintenance:!!botMaintenance.enabled&&!isOwner,message:botMaintenance.message||"Бот временно закрыт на технические работы."}); }
-  if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),deepseekConfigured:Boolean(process.env.DEEPSEEK_API_KEY),providers:["gemini","openai","deepseek"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS],deepseekModels:[...DEEPSEEK_MODELS]});
+  if (pathname === "/api/health") { if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"});} return send(res,200,{ok:true}); }
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end("Method not allowed"); }
   let decodedPath;
   try { decodedPath = decodeURIComponent(pathname === "/" ? "/index.html" : pathname); }
