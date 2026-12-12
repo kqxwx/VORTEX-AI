@@ -301,12 +301,13 @@ async function chat(req, res) {
   const rateKey = telegramUser ? "user:"+String(telegramUser.id) : "ip:"+ip;
   const recent = (hits.get(rateKey) || []).filter(t => now - t < 60_000);
   const currentLevel = telegramUser ? getLevelDetails(getProgressRecord(telegramUser.id).xp).level : 1;
-  const rateLimit = isAdminUser(telegramUser) ? 120 : (telegramUser ? Math.min(120,20+(currentLevel-1)*10) : 12);
+  const ownerRequest=isAdminUser(telegramUser);
+  const rateLimit = ownerRequest ? Number.POSITIVE_INFINITY : (telegramUser ? Math.min(120,20+(currentLevel-1)*10) : 12);
   if (recent.length >= rateLimit) return send(res,429,{error:"Слишком много запросов. Подожди минуту и попробуй снова."});
   recent.push(now); hits.set(rateKey,recent);
   const sharedKey = "shared:"+socketIp;
   const sharedRecent = (hits.get(sharedKey)||[]).filter(t=>now-t<60_000);
-  if (sharedRecent.length >= 180) return send(res,429,{error:"Сервис временно ограничил поток запросов. Попробуй позже."});
+  if (!ownerRequest && sharedRecent.length >= 180) return send(res,429,{error:"Сервис временно ограничил поток запросов. Попробуй позже."});
   sharedRecent.push(now); hits.set(sharedKey,sharedRecent);
   let prepared;
   try { prepared = prepareMessages(body); }
