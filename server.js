@@ -117,17 +117,24 @@ function send(res, status, data) {
   res.writeHead(status, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff" });
   res.end(JSON.stringify(data));
 }
-function readBody(req, limit = 10_000_000) {
+function readBody(req, limit = 9_000_000) {
   return new Promise((resolve, reject) => {
-    let raw = "";
+    const chunks = [];
+    let size = 0, settled = false;
+    const fail = error => { if (settled) return; settled = true; reject(error); };
     req.on("data", chunk => {
-      raw += chunk;
-      if (Buffer.byteLength(raw) > limit) { reject(new Error("BODY_TOO_LARGE")); req.destroy(); }
+      if (settled) return;
+      size += chunk.length;
+      if (size > limit) { fail(new Error("BODY_TOO_LARGE")); req.resume(); return; }
+      chunks.push(chunk);
     });
     req.on("end", () => {
-      try { resolve(JSON.parse(raw || "{}")); } catch { reject(new Error("INVALID_JSON")); }
+      if (settled) return;
+      try { const raw = Buffer.concat(chunks).toString("utf8"); resolve(JSON.parse(raw || "{}")); }
+      catch { fail(new Error("INVALID_JSON")); }
     });
-    req.on("error", reject);
+    req.on("error", fail);
+    req.setTimeout?.(15_000, () => { fail(new Error("REQUEST_TIMEOUT")); req.destroy(); });
   });
 }
 function prepareMessages(body) {
@@ -266,14 +273,25 @@ async function chat(req, res) {
   const websiteOrigin = origin === "https://vortexai-site.pages.dev";
   const telegramUser = TELEGRAM_TOKEN && !websiteOrigin ? verifyTelegramInitData(body.initData) : null;
   if (TELEGRAM_TOKEN && !telegramUser && !websiteOrigin) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
-  const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
-  const rateKey = telegramUser ? "user:"+String(telegramUser.id) : "ip:"+ip;
+  const forwarded = String(req.headers["cf-connecting-ip"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  const socketIp = String(req.socket.remoteAddress || "unknown");
+  const ip = forwarded || socketIp;
   const now = Date.now();
+  // Keep the limiter bounded: untrusted forwarded IP headers must not grow the Map forever.
+  if (hits.size > 20_000) {
+    for (const [key,times] of hits) if (!times.length || now-times[times[times.length-1]] > 120_000) hits.delete(key);
+    if (hits.size > 30_000) hits.clear();
+  }
+  const rateKey = telegramUser ? "user:"+String(telegramUser.id) : "ip:"+ip;
   const recent = (hits.get(rateKey) || []).filter(t => now - t < 60_000);
   const currentLevel = telegramUser ? getLevelDetails(getProgressRecord(telegramUser.id).xp).level : 1;
-  const rateLimit = isAdminUser(telegramUser) ? Number.POSITIVE_INFINITY : (telegramUser ? Math.min(120,20+(currentLevel-1)*10) : 20);
-  if (recent.length >= rateLimit) return send(res,429,{error:"Лимит запросов на минуту исчерпан. Повышай уровень VORTEX, чтобы увеличить лимит."});
+  const rateLimit = isAdminUser(telegramUser) ? 120 : (telegramUser ? Math.min(120,20+(currentLevel-1)*10) : 12);
+  if (recent.length >= rateLimit) return send(res,429,{error:"Слишком много запросов. Подожди минуту и попробуй снова."});
   recent.push(now); hits.set(rateKey,recent);
+  const sharedKey = "shared:"+socketIp;
+  const sharedRecent = (hits.get(sharedKey)||[]).filter(t=>now-t<60_000);
+  if (sharedRecent.length >= 180) return send(res,429,{error:"Сервис временно ограничил поток запросов. Попробуй позже."});
+  sharedRecent.push(now); hits.set(sharedKey,sharedRecent);
   let prepared;
   try { prepared = prepareMessages(body); }
   catch (e) { return send(res,e.status || 400,{error:e.message}); }
@@ -316,7 +334,15 @@ async function chat(req, res) {
     return send(res,status,{error:e.message || "Выбранная модель Gemini сейчас недоступна. Попробуй повторить запрос позже."});
   }
 }
+let activeAiRequests = 0;
+const MAX_ACTIVE_AI_REQUESTS = 12;
 const server = http.createServer(async (req,res) => {
+  res.setHeader("X-Content-Type-Options","nosniff");
+  res.setHeader("Referrer-Policy","strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options","DENY");
+  res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
+  res.setHeader("Cross-Origin-Resource-Policy","same-site");
+  if (String(req.headers["x-forwarded-proto"]||"").split(",")[0].trim()==="https") res.setHeader("Strict-Transport-Security","max-age=31536000; includeSubDomains");
   const origin = req.headers.origin;
   if (origin && isAllowedOrigin(req)) {
     res.setHeader("Access-Control-Allow-Origin",origin);
@@ -409,7 +435,12 @@ const server = http.createServer(async (req,res) => {
     const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setUTCDate(d.getUTCDate()-i);const key=d.toISOString().slice(0,10);const value=analytics.days.get(key);days.push({date:key,botStarts:value?.botStarts||0,botUsers:value?.botUsers.size||0,panelOpens:value?.panelOpens||0,panelUsers:value?.panelUsers.size||0,totalPeople:value?.allUsers.size||0})}
     return send(res,200,{botStarts:analytics.botStarts,botUsers:analytics.botUsers.size,panelOpens:analytics.panelOpens,panelUsers:analytics.panelUsers.size,totalPeople:analytics.allUsers.size,onlineNow:analytics.onlineSessions.size,todayBotStarts:today?.botStarts||0,todayPanelOpens:today?.panelOpens||0,days,period:"С момента последнего запуска сервера",updatedAt:new Date().toISOString()});
   }
-  if (pathname === "/api/chat") return chat(req,res);
+  if (pathname === "/api/chat") {
+    if (activeAiRequests >= MAX_ACTIVE_AI_REQUESTS) return send(res,503,{error:"Сейчас слишком много запросов. Попробуй через несколько секунд."});
+    activeAiRequests++;
+    try { return await chat(req,res); }
+    finally { activeAiRequests = Math.max(0,activeAiRequests-1); }
+  }
     if (pathname === "/api/status") { if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"});} const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||"")); const isOwner=isAdminUser(user); return send(res,200,{maintenance:!!botMaintenance.enabled&&!isOwner,message:botMaintenance.message||"Бот временно закрыт на технические работы."}); }
   if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),deepseekConfigured:Boolean(process.env.DEEPSEEK_API_KEY),providers:["gemini","openai","deepseek"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS],deepseekModels:[...DEEPSEEK_MODELS]});
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end("Method not allowed"); }
@@ -839,5 +870,9 @@ async function startTelegramBot() {
   }
 }
 
+server.headersTimeout = 15_000;
+server.requestTimeout = 20_000;
+server.keepAliveTimeout = 5_000;
+server.maxRequestsPerSocket = 100;
 server.listen(PORT,"0.0.0.0",() => console.log("VORTEX AI listening on " + PORT));
 loadTelegramMemory().finally(() => startTelegramBot());
