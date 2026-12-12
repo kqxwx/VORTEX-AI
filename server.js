@@ -48,7 +48,12 @@ function verifyTelegramInitData(initData){
  return user;
 }
 function isAdminUser(user) {
-  return Boolean(user && String(user.username || "").toLowerCase() === ADMIN_TELEGRAM_USERNAME);
+  if (!user) return false;
+  // Prefer Telegram's immutable numeric ID. Set TELEGRAM_OWNER_ID in Railway Variables.
+  const ownerId = String(process.env.TELEGRAM_OWNER_ID || "").trim();
+  if (ownerId) return String(user.id) === ownerId;
+  // Backward-compatible fallback; username can be changed or reassigned.
+  return String(user.username || "").toLowerCase() === ADMIN_TELEGRAM_USERNAME;
 }
 
 const USER_PROGRESS_FILE = path.join(process.env.DATA_DIR || "/tmp", "vortex-user-progress.json");
@@ -444,11 +449,21 @@ const server = http.createServer(async (req,res) => {
     if (pathname === "/api/status") { if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"});} const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||"")); const isOwner=isAdminUser(user); return send(res,200,{maintenance:!!botMaintenance.enabled&&!isOwner,message:botMaintenance.message||"Бот временно закрыт на технические работы."}); }
   if (pathname === "/api/health") return send(res,200,{ok:true,geminiConfigured:Boolean(process.env.GEMINI_API_KEY),openaiConfigured:Boolean(process.env.OPENAI_API_KEY),deepseekConfigured:Boolean(process.env.DEEPSEEK_API_KEY),providers:["gemini","openai","deepseek"],geminiModels:[...GEMINI_MODELS],openaiModels:[...OPENAI_MODELS],deepseekModels:[...DEEPSEEK_MODELS]});
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end("Method not allowed"); }
-  let filePath = path.resolve(ROOT, "." + decodeURIComponent(pathname === "/" ? "/index.html" : pathname));
+  let decodedPath;
+  try { decodedPath = decodeURIComponent(pathname === "/" ? "/index.html" : pathname); }
+  catch { res.writeHead(400); return res.end("Bad request"); }
+  let filePath = path.resolve(ROOT, "." + decodedPath);
   if (!filePath.startsWith(ROOT + path.sep) && filePath !== path.join(ROOT,"index.html")) { res.writeHead(403); return res.end("Forbidden"); }
+  const relativePath = path.relative(ROOT,filePath).split(path.sep);
+  const privateNames = new Set(["server.js","package.json","package-lock.json","README.md","LICENSE",".env",".env.local",".gitignore"]);
+  if (relativePath.some(part => !part || part.startsWith(".") || ["node_modules",".git","scripts","docs","data","private","secrets"].includes(part.toLowerCase())) || privateNames.has(path.basename(filePath))) {
+    res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}); return res.end("Not found");
+  }
+  const publicExtensions = new Set([".html",".css",".js",".svg",".png",".jpg",".jpeg",".ico",".webp",".woff",".woff2",".ttf"]);
+  if (!publicExtensions.has(path.extname(filePath).toLowerCase())) { res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}); return res.end("Not found"); }
   fs.stat(filePath,(err,stat) => {
     if (err || !stat.isFile()) { res.writeHead(404,{"Content-Type":"text/plain; charset=utf-8"}); return res.end("Not found"); }
-    res.writeHead(200,{"Content-Type":MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream","X-Content-Type-Options":"nosniff"});
+    res.writeHead(200,{"Content-Type":MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream","X-Content-Type-Options":"nosniff","Cache-Control":"no-store"});
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(filePath).pipe(res);
   });
