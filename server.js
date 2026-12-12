@@ -29,7 +29,7 @@ function isAllowedOrigin(req){
  if(!origin)return true;
  const host=String(req.headers["x-forwarded-host"]||req.headers.host||"").split(",")[0].trim();
  try{if(host&&new URL(origin).host===host)return true}catch{}
- return new Set(["https://kqxwx.github.io","https://vortex-ai-production-202dd523.up.railway.app"]).has(origin);
+ return new Set(["https://kqxwx.github.io","https://vortexai-site.pages.dev","https://vortex-ai-production-202dd523.up.railway.app"]).has(origin);
 }
 function dayKey(){return new Date().toISOString().slice(0,10)}
 function dayStats(){const key=dayKey();if(!analytics.days.has(key))analytics.days.set(key,{botStarts:0,botUsers:new Set(),panelOpens:0,panelUsers:new Set(),allUsers:new Set()});return analytics.days.get(key)}
@@ -263,8 +263,9 @@ async function chat(req, res) {
   let body;
   try { body = await readBody(req); }
   catch (e) { return send(res,e.message === "BODY_TOO_LARGE" ? 413 : 400,{error:e.message === "BODY_TOO_LARGE" ? "Запрос слишком большой." : "Некорректный JSON."}); }
-  const telegramUser = TELEGRAM_TOKEN ? verifyTelegramInitData(body.initData) : null;
-  if (TELEGRAM_TOKEN && !telegramUser) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
+  const websiteOrigin = origin === "https://vortexai-site.pages.dev";
+  const telegramUser = TELEGRAM_TOKEN && !websiteOrigin ? verifyTelegramInitData(body.initData) : null;
+  if (TELEGRAM_TOKEN && !telegramUser && !websiteOrigin) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
   const rateKey = telegramUser ? "user:"+String(telegramUser.id) : "ip:"+ip;
   const now = Date.now();
