@@ -156,11 +156,18 @@ function prepareMessages(body) {
   if (!clean.length) throw Object.assign(new Error("Напиши сообщение для AI."),{status:400});
   if (total > 40000) throw Object.assign(new Error("Слишком большой диалог. Начни новый чат."),{status:413});
   let image = null;
-  if (body.image) {
-    image = body.image;
-    if (typeof image.data !== "string" || image.data.length > 8_500_000 || !["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm"].includes(image.mimeType)) {
-      throw Object.assign(new Error("Фото слишком большое или неподдерживаемого формата."),{status:400});
-    }
+  const suppliedImages = Array.isArray(body.images) ? body.images : (body.image ? [body.image] : []);
+  if (suppliedImages.length) {
+    if (suppliedImages.length > 4) throw Object.assign(new Error("Можно отправить не больше 4 вложений за раз."),{status:400});
+    let totalBytes = 0;
+    image = suppliedImages.map(item => {
+      if (!item || typeof item.data !== "string" || !["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","application/pdf"].includes(item.mimeType)) {
+        throw Object.assign(new Error("Формат вложения не поддерживается."),{status:400});
+      }
+      totalBytes += Buffer.byteLength(item.data,"base64");
+      if (item.data.length > 8_500_000 || totalBytes > 6_000_000) throw Object.assign(new Error("Общий размер вложений не должен превышать 6 МБ."),{status:413});
+      return {mimeType:item.mimeType,data:item.data};
+    });
   }
   const instructions=typeof body.instructions==='string'?body.instructions.trim().slice(0,5000):'';
   return {messages:clean,image,instructions};
@@ -169,7 +176,8 @@ async function callGemini(model, messages, image, instructions) {
   const contents = messages.map(m => ({role:m.role === "assistant" ? "model" : "user",parts:[{text:m.text}]}));
   if (image) {
     const last = [...contents].reverse().find(x => x.role === "user");
-    if (last) last.parts.push({inlineData:{mimeType:image.mimeType,data:image.data}});
+    const attachments = Array.isArray(image) ? image : [image];
+    if (last) for (const item of attachments) last.parts.push({inlineData:{mimeType:item.mimeType,data:item.data}});
   }
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
@@ -187,10 +195,12 @@ async function callGemini(model, messages, image, instructions) {
   return text;
 }
 async function callDeepSeek(model,messages,image,instructions){
-  if(image&&model!=="deepseek-flash")throw Object.assign(new Error("DeepSeek V4 Pro не принимает изображения. Выбери DeepSeek Flash для работы с фото."),{status:400});
+  const attachments=image?(Array.isArray(image)?image:[image]):[];
+  if(attachments.some(item=>item.mimeType==="application/pdf"||item.mimeType.startsWith("video/")))throw Object.assign(new Error("Для анализа PDF и видео выбери Gemini."),{status:400});
+  if(attachments.length&&model!=="deepseek-flash")throw Object.assign(new Error("DeepSeek V4 Pro не принимает изображения. Выбери DeepSeek Flash для работы с фото."),{status:400});
   const input=messages.map((m,index)=>{
     let content=m.text;
-    if(image&&index===messages.length-1&&m.role==="user")content=[{type:"text",text:m.text},{type:"image_url",image_url:{url:"data:"+image.mimeType+";base64,"+image.data,detail:"auto"}}];
+    if(attachments.length&&index===messages.length-1&&m.role==="user")content=[{type:"text",text:m.text},...attachments.map(item=>({type:"image_url",image_url:{url:"data:"+item.mimeType+";base64,"+item.data,detail:"auto"}}))];
     return {role:m.role,content};
   });
   if(instructions)input.unshift({role:"system",content:instructions});
@@ -211,7 +221,8 @@ async function callOpenAI(model, messages, image, instructions) {
     // for assistant messages in the conversation history.
     const content = [{type:m.role === "assistant" ? "output_text" : "input_text",text:m.text}];
     if (image && index === messages.length - 1 && m.role === "user") {
-      content.push({type:"input_image",image_url:"data:"+image.mimeType+";base64,"+image.data,detail:"auto"});
+      const attachments=Array.isArray(image)?image:[image];
+      for(const item of attachments)content.push({type:"input_image",image_url:"data:"+item.mimeType+";base64,"+item.data,detail:"auto"});
     }
     return {role:m.role,content};
   });
