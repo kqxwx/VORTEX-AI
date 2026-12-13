@@ -14,12 +14,12 @@ function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));re
 function getText(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}}
 function setText(key,value){try{localStorage.setItem(key,value)}catch{}}
 function remove(key){try{localStorage.removeItem(key)}catch{}}
-const appearanceDefaults={theme:'winter',snow:false,snowStyle:'flakes',snowCount:34,snowSpeed:1.15,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:false};
+const appearanceDefaults={theme:'galaxy',snow:false,snowStyle:'flakes',snowCount:34,snowSpeed:1.15,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:false};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
 // Restore the requested winter appearance once, without overriding future user choices.
 if(!read('vortex-release-visual-v1',false)){
- appearance.theme='winter';appearance.snow=false;appearance.snowCount=24;appearance.snowSpeed=1;appearance.snowSize=1;appearance.accentColor='';appearance.ambientGlow=false;
+ appearance.theme='galaxy';appearance.snow=false;appearance.snowCount=24;appearance.snowSpeed=1;appearance.snowSize=1;appearance.accentColor='';appearance.ambientGlow=false;
  write(KEYS.appearance,appearance);write('vortex-release-visual-v1',true);
 }
 if(!['galaxy','aurora','winter','midnight','light','classic'].includes(appearance.theme))appearance.theme='winter';
@@ -54,7 +54,7 @@ function applyAppearance(){
  document.body.classList.toggle('reduce-motion',!!appearance.reduceMotion);
  const layer=$('#snowfall');if(layer){const showSnow=!!appearance.snow&&appearance.theme!=='classic';layer.hidden=!showSnow;layer.setAttribute('aria-hidden',String(!showSnow));}
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='galaxy'?'#090b1c':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
+ if(meta)meta.content=appearance.theme==='winter'?'#0b1b2b':appearance.theme==='galaxy'?'#0b1220':appearance.theme==='light'?'#eef3fa':appearance.theme==='midnight'?'#07070b':'#090a10';
 }
 function saveAppearance(message='Внешний вид сохранён'){
  write(KEYS.appearance,appearance);applyAppearance();buildSnowfall();syncAppearanceUI();
@@ -173,6 +173,75 @@ function navigate(view){
  if(view==='admin'){loadAdminStats();loadAdminControl()}if(view==='profile')renderPersonalProfile();if(view==='studio')renderStudio();if(view==='levels')window.VortexLevels?.refresh(true);
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-view]');if(el){e.preventDefault();navigate(el.dataset.view)}});
+
+const commandViews=[
+ ['assistant','AI-ассистент','Чат, вопросы, код и файлы','AI чат помощник'],
+ ['study','Обучение','Разобрать тему и учиться','уроки обучение'],
+ ['planner','Планировщик','Задачи и фокус-сессии','задачи таймер'],
+ ['translate','Переводчик','Перевести текст','языки перевод'],
+ ['secretary','AI-секретарь','Письма и организация дел','письма секретарь'],
+ ['projects','Проекты','Твои рабочие пространства','проекты идеи'],
+ ['levels','Уровень и награды','Опыт, задания и достижения','опыт награды'],
+ ['play','Перезагрузка','Идеи и таймер фокуса','фокус отдых'],
+ ['profile','Профиль','Личные данные и статистика','аккаунт профиль'],
+ ['settings','Настройки','Внешний вид, AI и данные','настройки тема']
+];
+function renderCommandResults(){
+ const root=$('#commandResults');if(!root)return;
+ const query=($('#commandSearch')?.value||'').trim().toLocaleLowerCase('ru');
+ root.replaceChildren();
+ const items=commandViews.filter(item=>!query||item.join(' ').toLocaleLowerCase('ru').includes(query)).map(item=>({kind:'view',id:item[0],title:item[1],description:item[2]}));
+ const actions=[{id:'new',title:'Новый диалог',description:'Начать чистую переписку',keywords:'создать новый чат'}];
+ if(conversations.length)actions.push({id:'recent',title:'Продолжить последний диалог',description:shortChatTitle(conversations.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]?.title),keywords:'история чат'});
+ for(const item of actions)if(!query||(item.title+' '+item.description+' '+item.keywords).toLocaleLowerCase('ru').includes(query))items.unshift({kind:'action',...item});
+ const matchingChats=conversations.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).filter(chat=>!query||(String(chat.title||'')+' '+(chat.messages||[]).map(m=>m.text||'').join(' ')).toLocaleLowerCase('ru').includes(query)).slice(0,5);
+ if(query)for(const chat of matchingChats)items.push({kind:'chat',id:chat.id,title:shortChatTitle(chat.title||'Новый диалог'),description:'Открыть сохранённую переписку'});
+ if(!items.length){const empty=document.createElement('p');empty.className='command-empty';empty.textContent='Ничего не найдено. Попробуй другое слово.';root.append(empty);return}
+ for(const item of items){
+  const button=document.createElement('button');button.type='button';button.className='command-result';button.setAttribute('role','option');
+  if(item.kind==='view')button.dataset.commandView=item.id;
+  else if(item.kind==='chat')button.dataset.commandChat=item.id;
+  else button.dataset.commandAction=item.id;
+  const icon=document.createElement('span');icon.className='command-result-icon';icon.textContent=item.kind==='view'?'↗':item.kind==='chat'?'◷':'✦';
+  const copy=document.createElement('span');copy.className='command-result-copy';
+  const title=document.createElement('b');title.textContent=item.title;
+  const description=document.createElement('small');description.textContent=item.description;
+  copy.append(title,description);const arrow=document.createElement('span');arrow.className='command-result-arrow';arrow.textContent='↵';
+  button.append(icon,copy,arrow);root.append(button);
+ }
+}
+function openCommandPalette(){
+ const dialog=$('#commandDialog');if(!dialog)return;
+ if(!dialog.open)dialog.showModal();
+ renderCommandResults();$('#commandSearch').focus();$('#commandSearch').select();
+}
+function closeCommandPalette(){const dialog=$('#commandDialog');if(dialog?.open)dialog.close()}
+on('#quickActionsButton','click',openCommandPalette);
+on('#commandClose','click',closeCommandPalette);
+on('#commandSearch','input',renderCommandResults);
+on('#commandResults','click',event=>{
+ const view=event.target.closest('[data-command-view]'),chat=event.target.closest('[data-command-chat]'),action=event.target.closest('[data-command-action]');
+ closeCommandPalette();
+ if(view){navigate(view.dataset.commandView);return}
+ if(chat){openConversation(chat.dataset.commandChat);return}
+ if(action?.dataset.commandAction==='new'){createConversation(false);return}
+ if(action?.dataset.commandAction==='recent'){const latest=conversations.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];if(latest)openConversation(latest.id)}
+});
+on('#commandDialog','click',event=>{if(event.target===event.currentTarget)closeCommandPalette()});
+document.addEventListener('keydown',event=>{
+ if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){
+  event.preventDefault();openCommandPalette();
+ }
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-theme-choice]');if(!button)return;
+ const theme=button.dataset.themeChoice;
+ if(!['galaxy','winter','midnight','light'].includes(theme))return;
+ appearance.theme=theme;
+ if(theme!=='winter')appearance.snow=false;
+ saveAppearance('Тема «'+button.querySelector('b')?.textContent+'» применена');
+});
+
 tg?.BackButton?.onClick(()=>navigate('home'));
 function openDrawer(){const shell=$('#appShell');shell.classList.add('drawer-open');$('#drawerBackdrop').classList.add('visible')}
 function closeDrawer(){const shell=$('#appShell');shell.classList.remove('drawer-open');$('#drawerBackdrop').classList.remove('visible')}
