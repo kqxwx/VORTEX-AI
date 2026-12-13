@@ -1,7 +1,7 @@
 import fs from "node:fs";
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css","interface-fix.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
+const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css","interface-fix.css","vortex-system.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
 const server=fs.readFileSync("server.js","utf8");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
@@ -54,7 +54,13 @@ const checks=[
  ["XP notifications appear at the top right",fs.readFileSync("levels.css","utf8").includes("top:calc(68px + env(safe-area-inset-top))")&&fs.readFileSync("levels.js","utf8").includes("levelsToast")],
  ["FAQ, terms and privacy policy are present and wired",["faq","terms","privacy"].every(key=>html.includes('data-legal="'+key+'"')&&app.includes(key+":{title:"))],
  ["Legal footer is visible on desktop and mobile assistant view",html.includes("/interface-fix.css?v=3")&&fs.readFileSync("interface-fix.css","utf8").includes("#view-assistant.active~.app-footer{display:flex!important")&&fs.readFileSync("interface-fix.css","utf8").includes("overflow-y:auto!important")],
- ["Legal footer contains exactly three restored information links",/data-legal="faq"/.test(html)&&/data-legal="terms"/.test(html)&&/data-legal="privacy"/.test(html)]
+ ["Legal footer contains exactly three restored information links",/data-legal="faq"/.test(html)&&/data-legal="terms"/.test(html)&&/data-legal="privacy"/.test(html)],
+ ["Theme picker has four working theme controls",["galaxy","winter","midnight","light"].every(theme=>html.includes('data-theme-choice="'+theme+'"'))&&app.includes("const button=event.target.closest('[data-theme-choice]')")&&app.includes("appearance.theme=theme")],
+ ["Quick access command palette has navigation, chat search and keyboard shortcut",html.includes('id="commandDialog"')&&html.includes('id="commandResults"')&&app.includes("function openCommandPalette()")&&app.includes("event.metaKey||event.ctrlKey")&&app.includes("data-command-chat")],
+ ["Unified design layer loads last after legacy styles",html.indexOf("/vortex-system.css?v=")>html.indexOf("/interface-fix.css?v=")&&css.includes(".command-dialog")],
+ ["Final mobile navigation uses five equal columns",/\.mobile-nav\{[\s\S]*?grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/.test(css)&&css.includes("env(safe-area-inset-bottom)")],
+ ["Galaxy Ice uses a restrained ice-blue palette",app.includes("theme:'galaxy'")&&css.includes("body[data-theme=\"galaxy\"]")&&css.includes("--vx-ice:#91dff1")]
+
 ];
 let failed=0;
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)failed++}
