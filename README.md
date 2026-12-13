@@ -5,7 +5,7 @@ VORTEX AI is a Telegram Mini App with a Dark Premium interface and a private AI 
 ## Features
 
 - Telegram Mini App integration and verified Telegram analytics.
-- AI chat with Gemini and OpenAI provider selection, plus optional Claude and DeepSeek integrations. Providers without server API keys are shown as unavailable.
+- AI chat with Gemini, OpenAI and DeepSeek provider selection. Providers without server API keys are shown as unavailable.
 - AI secretary mode, study prompts, and text/file/image context in chat.
 - Translation, personal task planner, focus timer, idea generator, and project spaces.
 - Personal profile, AI preferences, chat history, settings export/import.
@@ -36,6 +36,6 @@ The AI keys and Telegram bot token must remain in server environment variables. 
 
 ## Notes
 
-- Chat history, projects, tasks, profile preferences, and dashboard layout are stored locally in the Telegram WebView/browser on the current device.
-- The current file attachment flow supports common image formats and text files (TXT, MD, CSV, JSON). PDF and DOCX parsing are not included yet.
-- Analytics counters are in-memory and reset when the server restarts.
+- Projects, tasks, profile preferences, and dashboard layout are stored locally in the Telegram WebView/browser on the current device. Chat history can also sync through Telegram CloudStorage when available.
+- Chat attachments support common images, MP4/WEBM video, PDF through Gemini, and text files (TXT, MD, CSV, JSON). DOCX parsing is not included.
+- The interface includes a Galaxy Ice theme, selectable Winter/Midnight/Light themes, and a quick command palette (⌘K / Ctrl+K).\n- Analytics counters are in-memory and reset when the server restarts.
