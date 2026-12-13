@@ -17,7 +17,7 @@ function remove(key){try{localStorage.removeItem(key)}catch{}}
 const appearanceDefaults={theme:'galaxy',snow:false,snowStyle:'flakes',snowCount:34,snowSpeed:1.15,snowSize:1,device:'auto',font:'normal',reduceMotion:false,accentColor:'',ambientGlow:false};
 const savedAppearance=read(KEYS.appearance,{});
 let appearance={...appearanceDefaults,...(savedAppearance&&typeof savedAppearance==='object'?savedAppearance:{})};
-// Restore the requested winter appearance once, without overriding future user choices.
+// Set Galaxy Ice as the first-run appearance without overriding existing user choices.
 if(!read('vortex-release-visual-v1',false)){
  appearance.theme='galaxy';appearance.snow=false;appearance.snowCount=24;appearance.snowSpeed=1;appearance.snowSize=1;appearance.accentColor='';appearance.ambientGlow=false;
  write(KEYS.appearance,appearance);write('vortex-release-visual-v1',true);
