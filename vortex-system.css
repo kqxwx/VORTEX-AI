@@ -183,3 +183,13 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{
   html.vortex-keyboard-open #view-assistant.active .chat-toolbar{padding-top:5px!important;padding-bottom:5px!important}
   html.vortex-keyboard-open #view-assistant.active .chat-messages{min-height:0!important}
 }
+
+/* Apply keyboard mode from VisualViewport even when iOS keeps the layout viewport tall. */
+@media(max-width:760px){
+  html.vortex-keyboard-open .mobile-nav{display:none!important}
+  html.vortex-keyboard-open #appShell>.main-content{padding-bottom:8px!important}
+  html.vortex-keyboard-open #view-assistant.active>.page-heading{display:none!important}
+  html.vortex-keyboard-open #view-assistant.active>.chat-shell{min-height:0!important}
+  html.vortex-keyboard-open #view-assistant.active .chat-toolbar{padding-top:5px!important;padding-bottom:5px!important}
+  html.vortex-keyboard-open #view-assistant.active .chat-messages{min-height:0!important}
+}
