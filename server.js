@@ -6,7 +6,6 @@ const crypto = require("node:crypto");
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-argon"]);
-const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
 const CHAT_SYSTEM_PROMPT = [
   "Ты — VORTEX AI, универсальный помощник. Помогай с широким кругом задач, а не только в выбранном режиме.",
@@ -266,15 +265,13 @@ function censorInappropriateText(value) {
 async function fallbackChatResponse(res, provider, messages, image, instructions, originalError) {
   const status=Number(originalError?.status||0);
   if (!(status===402 || status===429 || status>=500)) return false;
-  const fallback = provider==="gemini"
-    ? (process.env.OPENAI_API_KEY ? {provider:"openai",model:"gpt-6.2-sol"} : null)
-    : (process.env.GEMINI_API_KEY ? {provider:"gemini",model:"gemini-3.5-flash-lite"} : null);
+  const fallback = provider==="deepseek" && process.env.GEMINI_API_KEY
+    ? {provider:"gemini",model:"gemini-3.5-flash-lite"}
+    : null;
   if (!fallback) return false;
   try {
     console.warn("[AI] primary provider failed; trying fallback", {provider,status,reason:String(originalError?.message||"").slice(0,180),fallback:fallback.provider});
-    const answer = fallback.provider==="gemini"
-      ? await callGemini(fallback.model,messages,image,instructions)
-      : await callOpenAI(fallback.model,messages,image,instructions);
+    const answer = await callGemini(fallback.model,messages,image,instructions);
     send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider,model:fallback.model,fallback:true,requestedProvider:provider});
     return true;
   } catch (fallbackError) {
@@ -330,18 +327,7 @@ async function chat(req, res) {
     try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text:censorInappropriateText(text),provider:"deepseek",model})}
     catch(e){const detail=String(e.message||"");console.warn("[AI] DeepSeek request failed",{status:e.status||0,reason:detail.slice(0,180)});if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Gemini не смог автоматически принять запрос. Выбери Gemini или проверь баланс DeepSeek.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
   }
-  if (provider === "openai") {
-    if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
-    if (!process.env.OPENAI_API_KEY) return send(res,503,{error:"ChatGPT пока не подключён: добавь OPENAI_API_KEY в Railway → Variables."});
-    try {
-      const text = await callOpenAI(model,prepared.messages,prepared.image,instructions);
-      return send(res,200,{text:censorInappropriateText(text),provider:"openai",model});
-    } catch (e) {
-      console.warn("[AI] OpenAI request failed",{status:e.status||0,reason:String(e.message||"").slice(0,180)});
-      if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;
-      return send(res,e.status === 429 ? 429 : e.status === 400 ? 400 : 502,{error:e.message || "Не удалось связаться с OpenAI."});
-    }
-  }
+  if (provider === "openai") return send(res,400,{error:"OpenAI отключён в этой версии VORTEX AI. Выбери Gemini или DeepSeek."});
   if (provider !== "gemini" || !GEMINI_MODELS.has(model)) return send(res,400,{error:"Выбранная AI-модель не разрешена сервером."});
   if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini пока не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
 
@@ -421,7 +407,7 @@ const server = http.createServer(async (req,res) => {
     if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
     const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
     let webhook=null,menu=null;if(TELEGRAM_TOKEN){try{webhook=await telegramCall("getWebhookInfo",{});}catch{}try{menu=await telegramCall("getChatMenuButton",{});}catch{}}
-    return send(res,200,{maintenance:!!botMaintenance.enabled,maintenanceMessage:botMaintenance.message||"",botConfigured:!!TELEGRAM_TOKEN,webhookConfigured:!!webhook?.url,menuButtonConfigured:menu?.type==="web_app"&&!!menu?.web_app?.url,knownUsers:telegramHistories.size,memoryStore:hasSupabaseMemory?"Supabase":"Локальный файл",providers:{gemini:!!process.env.GEMINI_API_KEY,openai:!!process.env.OPENAI_API_KEY,deepseek:!!process.env.DEEPSEEK_API_KEY}});
+    return send(res,200,{maintenance:!!botMaintenance.enabled,maintenanceMessage:botMaintenance.message||"",botConfigured:!!TELEGRAM_TOKEN,webhookConfigured:!!webhook?.url,menuButtonConfigured:menu?.type==="web_app"&&!!menu?.web_app?.url,knownUsers:telegramHistories.size,memoryStore:hasSupabaseMemory?"Supabase":"Локальный файл",providers:{gemini:!!process.env.GEMINI_API_KEY,deepseek:!!process.env.DEEPSEEK_API_KEY}});
   }
   if (pathname === "/api/admin/maintenance") {
     if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
