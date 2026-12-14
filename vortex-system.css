@@ -207,3 +207,11 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{
   html.vortex-keyboard-open #view-assistant.active .composer{flex:0 0 auto!important;position:sticky!important;bottom:0!important}
   html.vortex-keyboard-open #view-assistant.active .chat-disclaimer{flex:0 0 auto!important}
 }
+
+/* Simplified assistant header: keep model and role selection internal, remove noisy status labels. */
+#view-assistant .chat-toolbar .ai-identity,
+#view-assistant .chat-toolbar .agent-mode-wrap,
+#view-assistant .chat-toolbar .ai-model-picker,
+#view-assistant .chat-toolbar #modelSelector{display:none!important}
+#view-assistant .chat-toolbar{justify-content:flex-end!important;min-height:0!important}
+#view-assistant .chat-toolbar-actions{margin-left:auto!important;width:auto!important;display:flex!important;justify-content:flex-end!important}
