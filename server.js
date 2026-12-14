@@ -297,7 +297,6 @@ async function chat(req, res) {
     try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text:censorInappropriateText(text),provider:"deepseek",model})}
     catch(e){const detail=String(e.message||"");console.warn("[AI] DeepSeek request failed",{status:e.status||0,reason:detail.slice(0,180)});if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Gemini не смог автоматически принять запрос. Выбери Gemini или проверь баланс DeepSeek.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
   }
-  if (provider === "openai") return send(res,400,{error:"OpenAI отключён в этой версии VORTEX AI. Выбери Gemini или DeepSeek."});
   if (provider !== "gemini" || !GEMINI_MODELS.has(model)) return send(res,400,{error:"Выбранная AI-модель не разрешена сервером."});
   if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini пока не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
 
