@@ -215,6 +215,8 @@ async function callDeepSeek(model,messages,image,instructions){
   return text.trim();
 }
 async function callOpenAI(model, messages, image, instructions) {
+  const attachments=image?(Array.isArray(image)?image:[image]):[];
+  if(attachments.some(item=>item.mimeType==="application/pdf"||item.mimeType.startsWith("video/")))throw Object.assign(new Error("Для анализа PDF и видео выбери Gemini."),{status:400});
   const input = messages.map((m,index) => {
     // Responses API accepts input_text for user messages and output_text
     // for assistant messages in the conversation history.
@@ -864,7 +866,7 @@ async function telegramHandleUpdate(update) {
 }
 const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
 const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
-  ? crypto.createHash("sha256").update("vortex-ai-webhook:" + TELEGRAM_TOKEN).digest("hex")
+  ? String(process.env.TELEGRAM_WEBHOOK_SECRET || crypto.createHash("sha256").update("vortex-ai-webhook:" + TELEGRAM_TOKEN).digest("hex"))
   : null;
 const processedTelegramWebhookUpdates = new Set();
 
