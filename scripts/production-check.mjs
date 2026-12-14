@@ -19,6 +19,7 @@ const checks=[
  ["Broadcast is server-side and length-limited",server.includes("message.length>2000")&&server.includes("broadcastToTelegramUsers(message)")],
  ["Telegram menu button opens the Mini App",server.includes("setChatMenuButton")&&server.includes('text:"Открыть"')&&server.includes("web_app:{url}")],
  ["Bot setup configures the Mini App menu automatically",server.includes("await configureTelegramMenuButton()")],
+ ["Telegram webhook setup retries after transient failures",server.includes("retrying in 60 seconds")&&server.includes("setTimeout(()=>startTelegramBot()")],
  ["Admin controls call authenticated endpoints",app.includes("X-Telegram-Init-Data")&&app.includes("API.adminMaintenance")&&app.includes("API.adminBroadcast")],
  ["Admin navigation is hidden until Telegram identity is verified",/id="adminNavItem"[^>]*hidden/.test(html)&&app.includes("if(data.admin){$('#adminNavItem').hidden=false}")],
  ["Mobile layout includes safe-area and overflow protection",css.includes("env(safe-area-inset-bottom)")&&css.includes("overflow-x:hidden")&&css.includes("@media(max-width:760px)")],
