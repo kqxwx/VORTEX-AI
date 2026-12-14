@@ -485,14 +485,33 @@ async function sendPanelPing(){
  if(!tg?.initData)return;
  try{await fetch(API.analytics,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_ping',initData:tg.initData})})}catch{}
 }
+let adminAccessConfirmed=false;
+let adminCheckAttempts=0;
 async function registerOpen(){
- if(!tg?.initData)return;
- try{const response=await fetch(API.analytics,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_open',initData:tg.initData})});if(!response.ok)return;const data=await response.json();if(data.admin){$('#adminNavItem').hidden=false}}catch{}
+ if(!tg?.initData){return}
+ try{
+  const response=await fetch(API.analytics,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'panel_open',initData:tg.initData}),cache:'no-store'});
+  if(!response.ok)throw new Error('Admin access check failed');
+  const data=await response.json();
+  if(data.admin){
+   adminAccessConfirmed=true;
+   const adminItem=$('#adminNavItem');
+   if(adminItem)adminItem.hidden=false;
+   const ownerTag=$('#levelsOwnerTag');
+   if(ownerTag)ownerTag.hidden=false;
+   return;
+  }
+  adminAccessConfirmed=true;
+ }catch(error){
+  adminCheckAttempts++;
+  if(adminCheckAttempts<12)setTimeout(registerOpen,Math.min(15000,1000*adminCheckAttempts));
+ }
  sendPanelPing();
 }
 registerOpen();
 setInterval(sendPanelPing,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendPanelPing()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sendPanelPing();if(!adminAccessConfirmed)registerOpen()}});
+window.addEventListener('pageshow',()=>{if(!adminAccessConfirmed)registerOpen()});
 async function loadAdminStats(){
  const root=$('#adminStatsContent');if(!root)return;root.textContent='Загружаем статистику…';
  try{
