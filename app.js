@@ -124,9 +124,9 @@ if(modelSelector){const saved=getText(KEYS.model,modelDefault);modelSelector.val
 function closeModelPicker(){const menu=$('#aiModelMenu'),trigger=$('#aiModelTrigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}
 function renderModelPicker(){
  if(!modelSelector)return;
- const groups=[{provider:'gemini',root:'#modelOptionsGemini',label:'Google Gemini',names:{'gemini-3.5-flash-lite':'Flash Lite','gemini-3.8-flash':'Flash','gemini-4-argon':'4 Argon'}},{provider:'deepseek',root:'#modelOptionsDeepSeek',label:'DeepSeek',names:{'deepseek-flash':'Flash','deepseek-v4-pro':'V4 Pro'}}];
+ const groups=[{provider:'gemini',root:'#modelOptionsGemini',label:'Google Gemini',names:{'gemini-3.5-flash-lite':'Flash-Lite'}}];
  groups.forEach(group=>{const root=$(group.root);if(!root)return;root.replaceChildren();Array.from(modelSelector.options).filter(option=>option.value.startsWith(group.provider+':')).forEach(option=>{const model=option.value.split(':')[1];const button=document.createElement('button');button.type='button';button.className='ai-model-option'+(option.value===modelSelector.value?' active':'');button.disabled=option.disabled;const name=document.createElement('b');name.textContent=group.names[model]||option.textContent;const meta=document.createElement('small');meta.textContent=option.disabled?'Нужен API-ключ':(option.value===modelSelector.value?'Выбрана':'Доступна');button.append(name,meta);button.addEventListener('click',()=>{if(option.disabled)return;modelSelector.value=option.value;setText(KEYS.model,option.value);renderModelPicker();closeModelPicker();checkConnection();toast('Выбрана модель '+group.label+' '+name.textContent)});root.append(button)})});
- const selected=modelSelector.selectedOptions[0];const name=$('#selectedModelName'),meta=$('#selectedModelMeta');if(name)name.textContent=selected?selected.textContent.replace(/ — нужен API-ключ$/,''):'Выбрать модель';if(meta){const provider=(modelSelector.value||'').split(':')[0];meta.textContent=({gemini:'Google Gemini',deepseek:'DeepSeek'})[provider]||'Выбрать модель'}
+ const selected=modelSelector.selectedOptions[0];const name=$('#selectedModelName'),meta=$('#selectedModelMeta');if(name)name.textContent=selected?selected.textContent.replace(/ — нужен API-ключ$/,''):'Выбрать модель';if(meta){const provider=(modelSelector.value||'').split(':')[0];meta.textContent=provider==='gemini'?'Google Gemini':'Выбрать модель'}
 }
 on('#aiModelTrigger','click',()=>{const menu=$('#aiModelMenu'),trigger=$('#aiModelTrigger');if(!menu||!trigger)return;menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))});
 document.addEventListener('click',e=>{if(!e.target.closest('#aiModelPicker'))closeModelPicker()});
@@ -426,9 +426,9 @@ async function sendToAI(overrideText){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
   placeholder.text=censorVortexText(data.text||'Не удалось получить текстовый ответ.');
-  if(data.fallback)toast('Основная модель недоступна — ответ получен через '+(data.provider==='gemini'?'Gemini':'DeepSeek'));window.VortexLevels?.award('ai_message');
+  window.VortexLevels?.award('ai_message');
   
- }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
+ }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text='Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
 }
 on('#agentModeSelector','change',e=>{agentMode=e.target.value;if(activeChat){activeChat.agentMode=agentMode;activeChat.updatedAt=Date.now()}updateChatMode();saveChats();toast('Режим AI изменён')});
@@ -452,8 +452,8 @@ async function checkConnection(){
  try{
   const response=await fetch(API.health,{cache:'no-store'});const data=await response.json();
   if(!response.ok)throw new Error('API offline');
-  const configured={gemini:!!data.geminiConfigured,deepseek:!!data.deepseekConfigured};
-  const names={gemini:'Gemini',deepseek:'DeepSeek'};
+  const configured={gemini:!!data.geminiConfigured};
+  const names={gemini:'Gemini'};
   if(modelSelector){
    Array.from(modelSelector.options).forEach(option=>{
     const provider=option.value.split(':')[0];const ready=!!configured[provider];
@@ -469,7 +469,7 @@ async function checkConnection(){
   }
   const provider=(modelSelector?.value||modelDefault).split(':')[0];
   const ready=!!configured[provider];
-  const label=ready?'Подключено · '+(names[provider]||provider):'Сервер доступен · нужен ключ '+({gemini:'GEMINI_API_KEY',deepseek:'DEEPSEEK_API_KEY'}[provider]||'провайдера');
+  const label=ready?'Подключено · '+(names[provider]||provider):'Сервер доступен · нужен ключ '+'GEMINI_API_KEY';
   if(status)status.textContent=label;
   if(pill){pill.classList.toggle('ready',ready);const pillText=pill.querySelector('span');if(pillText)pillText.textContent=ready?names[provider]+' подключён':'AI не настроен'}
   renderModelPicker();
