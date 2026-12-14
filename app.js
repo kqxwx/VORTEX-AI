@@ -4,6 +4,17 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const on=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);else console.warn('[VORTEX] Не найден элемент для обработчика:',selector)};
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
+const syncAppViewport=()=>{
+ const viewportHeight=window.visualViewport?.height||window.innerHeight;
+ document.documentElement.style.setProperty('--vortex-viewport-height',Math.round(viewportHeight)+'px');
+ document.documentElement.classList.toggle('vortex-keyboard-open',!!(window.visualViewport&&window.innerHeight-window.visualViewport.height>140));
+};
+syncAppViewport();
+window.addEventListener('resize',syncAppViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',syncAppViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',syncAppViewport,{passive:true});
+document.addEventListener('focusin',event=>{if(event.target.matches('input,textarea,[contenteditable="true"]'))setTimeout(syncAppViewport,80)});
+document.addEventListener('focusout',()=>setTimeout(syncAppViewport,180));
 const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats',adminControl:'/api/admin/control',adminMaintenance:'/api/admin/maintenance',adminBroadcast:'/api/admin/broadcast',adminMenu:'/api/admin/menu-button'};
 const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
