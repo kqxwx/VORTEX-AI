@@ -5,7 +5,6 @@ const crypto = require("node:crypto");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
-const ADMIN_TELEGRAM_USERNAME = "paxexe";
 const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-argon"]);
 const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
 const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
@@ -486,6 +485,7 @@ const server = http.createServer(async (req,res) => {
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_API = TELEGRAM_TOKEN ? "https://api.telegram.org/bot" + TELEGRAM_TOKEN : null;
 const telegramOffsets = new Map();
+const telegramRateHits = new Map();
 const telegramMemoryFile = path.join(process.env.DATA_DIR || "/tmp", "telegram-memory.json");
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -715,6 +715,19 @@ function isDisallowedSexualCodeRequest(text) {
 
 async function telegramAnswer(chatId, userText, mode = "chat", image = null) {
   const key = String(chatId);
+  const now=Date.now();
+  if(telegramRateHits.size>20000){
+    for(const [id,times] of telegramRateHits)if(!times.length||now-times[times.length-1]>120000)telegramRateHits.delete(id);
+    if(telegramRateHits.size>30000)telegramRateHits.clear();
+  }
+  const recent=(telegramRateHits.get(key)||[]).filter(time=>now-time<60000);
+  const limit=isAdminUser({id:chatId})?30:12;
+  if(recent.length>=limit){
+    await telegramSend(chatId,"Слишком много запросов за минуту. Подожди немного и попробуй снова.");
+    return;
+  }
+  recent.push(now);
+  telegramRateHits.set(key,recent);
   if (isDisallowedSexualCodeRequest(userText)) {
     await telegramSend(chatId,"Не могу выполнять сексуализированные ролевые запросы, эротические диалоги или создавать откровенно сексуальный контент. Могу продолжить обычное общение или безопасный несексуальный отыгрыш.");
     return;
