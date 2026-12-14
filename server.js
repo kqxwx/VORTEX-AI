@@ -52,8 +52,8 @@ function isAdminUser(user) {
   // Prefer Telegram's immutable numeric ID. Set TELEGRAM_OWNER_ID in Railway Variables.
   const ownerId = String(process.env.TELEGRAM_OWNER_ID || "").trim();
   if (ownerId) return String(user.id) === ownerId;
-  // Backward-compatible fallback; username can be changed or reassigned.
-  return String(user.username || "").toLowerCase() === ADMIN_TELEGRAM_USERNAME;
+  // Fail closed: usernames are mutable and must never grant owner privileges.
+  return false;
 }
 
 const USER_PROGRESS_FILE = path.join(process.env.DATA_DIR || "/tmp", "vortex-user-progress.json");
@@ -286,9 +286,9 @@ async function chat(req, res) {
   let body;
   try { body = await readBody(req); }
   catch (e) { return send(res,e.message === "BODY_TOO_LARGE" ? 413 : 400,{error:e.message === "BODY_TOO_LARGE" ? "Запрос слишком большой." : "Некорректный JSON."}); }
-  const websiteOrigin = origin === "https://vortexai-site.pages.dev";
-  const telegramUser = TELEGRAM_TOKEN && !websiteOrigin ? verifyTelegramInitData(body.initData) : null;
-  if (TELEGRAM_TOKEN && !telegramUser && !websiteOrigin) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
+  // Origin/CORS is not authentication. Every production chat request must carry valid Telegram initData.
+  const telegramUser = TELEGRAM_TOKEN ? verifyTelegramInitData(body.initData) : null;
+  if (TELEGRAM_TOKEN && !telegramUser) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
   const forwarded = String(req.headers["cf-connecting-ip"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
   const socketIp = String(req.socket.remoteAddress || "unknown");
   const ip = forwarded || socketIp;
@@ -318,7 +318,7 @@ async function chat(req, res) {
   const separator = selection.indexOf(":");
   const provider = separator > 0 ? selection.slice(0,separator) : "gemini";
   const model = separator > 0 ? selection.slice(separator+1) : selection;
-  if (prepared.image && prepared.image.mimeType.startsWith("video/") && provider !== "gemini") return send(res,400,{error:"Анализ видео сейчас поддерживается через Gemini. Выбери модель Gemini и отправь видео ещё раз."});
+  if (prepared.image && prepared.image.some(item => item.mimeType.startsWith("video/")) && provider !== "gemini") return send(res,400,{error:"Анализ видео сейчас поддерживается через Gemini. Выбери модель Gemini и отправь видео ещё раз."});
 
   if(provider==="deepseek"){
     if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
