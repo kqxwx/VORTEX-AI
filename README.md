@@ -5,7 +5,7 @@ VORTEX AI is a Telegram Mini App with a Dark Premium interface and a private AI 
 ## Features
 
 - Telegram Mini App integration and verified Telegram analytics.
-- AI chat with Google Gemini and DeepSeek provider selection. Providers without server API keys are shown as unavailable.
+- AI chat powered only by Google Gemini 3.5 Flash-Lite for low-latency responses.
 - AI secretary mode, study prompts, and text/file/image context in chat.
 - Translation, personal task planner, focus timer, idea generator, and project spaces.
 - Personal profile, AI preferences, chat history, settings export/import.
@@ -15,7 +15,7 @@ VORTEX AI is a Telegram Mini App with a Dark Premium interface and a private AI 
 ## Requirements
 
 - Node.js 20+
-- GEMINI_API_KEY and/or DEEPSEEK_API_KEY
+- GEMINI_API_KEY
 - TELEGRAM_BOT_TOKEN for verified Telegram Mini App sessions and Telegram bot polling
 - `TELEGRAM_OWNER_ID` for owner-only controls; use the numeric Telegram user ID. Owner access is disabled when this value is missing.
 
