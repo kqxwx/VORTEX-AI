@@ -5,7 +5,7 @@ VORTEX AI is a Telegram Mini App with a Dark Premium interface and a private AI 
 ## Features
 
 - Telegram Mini App integration and verified Telegram analytics.
-- AI chat with Google Gemini and DeepSeek provider selection. OpenAI is disabled. Providers without server API keys are shown as unavailable.
+- AI chat with Google Gemini and DeepSeek provider selection. Providers without server API keys are shown as unavailable.
 - AI secretary mode, study prompts, and text/file/image context in chat.
 - Translation, personal task planner, focus timer, idea generator, and project spaces.
 - Personal profile, AI preferences, chat history, settings export/import.
