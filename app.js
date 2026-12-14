@@ -451,7 +451,7 @@ async function checkConnection(){
   const response=await fetch(API.health,{cache:'no-store'});const data=await response.json();
   if(!response.ok)throw new Error('API offline');
   const configured={gemini:!!data.geminiConfigured,deepseek:!!data.deepseekConfigured};
-  const names={gemini:'Gemini',openai:'OpenAI',deepseek:'DeepSeek'};
+  const names={gemini:'Gemini',deepseek:'DeepSeek'};
   if(modelSelector){
    Array.from(modelSelector.options).forEach(option=>{
     const provider=option.value.split(':')[0];const ready=!!configured[provider];
