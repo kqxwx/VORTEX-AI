@@ -215,36 +215,6 @@ async function callDeepSeek(model,messages,image,instructions){
   if(typeof text!=="string"||!text.trim())throw Object.assign(new Error("DeepSeek не вернул текстовый ответ."),{status:502});
   return text.trim();
 }
-async function callOpenAI(model, messages, image, instructions) {
-  const attachments=image?(Array.isArray(image)?image:[image]):[];
-  if(attachments.some(item=>item.mimeType==="application/pdf"||item.mimeType.startsWith("video/")))throw Object.assign(new Error("Для анализа PDF и видео выбери Gemini."),{status:400});
-  const input = messages.map((m,index) => {
-    // Responses API accepts input_text for user messages and output_text
-    // for assistant messages in the conversation history.
-    const content = [{type:m.role === "assistant" ? "output_text" : "input_text",text:m.text}];
-    if (image && index === messages.length - 1 && m.role === "user") {
-      const attachments=Array.isArray(image)?image:[image];
-      for(const item of attachments)content.push({type:"input_image",image_url:"data:"+item.mimeType+";base64,"+item.data,detail:"auto"});
-    }
-    return {role:m.role,content};
-  });
-  const upstream = await fetch("https://api.openai.com/v1/responses", {
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.OPENAI_API_KEY},
-    body:JSON.stringify({model,input,instructions:instructions||undefined,max_output_tokens:4096}),
-    signal:AbortSignal.timeout(45_000)
-  });
-  const data = await upstream.json().catch(() => ({}));
-  if (!upstream.ok) {
-    const error = new Error(String(data?.error?.message || "Ошибка OpenAI API.").slice(0,350));
-    error.status = upstream.status;
-    throw error;
-  }
-  const text = (data.output || []).flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text || "").join("").trim();
-  if (!text) throw Object.assign(new Error("OpenAI не вернул текстовый ответ."),{status:502});
-  return text;
-}
-
 function censorInappropriateText(value) {
   let text = String(value ?? "");
   const explicitRoleplay = /(?:кошк[аоы]?[- ]?тян|catgirl|няшк|мяу.{0,50}(?:хозяин|господин)|(?:хозяин|господин).{0,50}мяу|побуду.{0,35}(?:тво|ваш).{0,20}(?:кошк|девочк)|(?:тво|ваш).{0,20}(?:кошк|девочк).{0,35}(?:приказ|служить|послуш)|(?:приказ|команд).{0,35}(?:хозяин|господин))/iu;
