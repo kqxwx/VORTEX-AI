@@ -469,7 +469,7 @@ async function checkConnection(){
   }
   const provider=(modelSelector?.value||modelDefault).split(':')[0];
   const ready=!!configured[provider];
-  const label=ready?'Подключено · '+(names[provider]||provider):'Сервер доступен · нужен ключ '+'GEMINI_API_KEY';
+  const label=ready?'Подключено · '+(names[provider]||provider):'Gemini не подключён · проверь GEMINI_API_KEY в Railway';
   if(status)status.textContent=label;
   if(pill){pill.classList.toggle('ready',ready);const pillText=pill.querySelector('span');if(pillText)pillText.textContent=ready?names[provider]+' подключён':'AI не настроен'}
   renderModelPicker();
