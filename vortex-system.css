@@ -193,3 +193,17 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{
   html.vortex-keyboard-open #view-assistant.active .chat-toolbar{padding-top:5px!important;padding-bottom:5px!important}
   html.vortex-keyboard-open #view-assistant.active .chat-messages{min-height:0!important}
 }
+
+/* Keyboard-open layout: prioritize the conversation and composer over navigation. */
+@media(max-width:760px){
+  html.vortex-keyboard-open,html.vortex-keyboard-open body{height:var(--vortex-viewport-height,100dvh)!important;min-height:0!important;overflow:hidden!important}
+  html.vortex-keyboard-open #appShell.app-shell{height:var(--vortex-viewport-height,100dvh)!important;min-height:0!important;max-height:var(--vortex-viewport-height,100dvh)!important;overflow:hidden!important}
+  html.vortex-keyboard-open #appShell>.main-content{height:100%!important;min-height:0!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:0!important}
+  html.vortex-keyboard-open #view-assistant.active{min-height:0!important;height:auto!important;overflow:visible!important}
+  html.vortex-keyboard-open #view-assistant.active>.page-heading{display:none!important}
+  html.vortex-keyboard-open #view-assistant.active>.chat-shell{height:calc(var(--vortex-viewport-height,100dvh) - 12px)!important;min-height:0!important;max-height:none!important;display:flex!important;flex-direction:column!important}
+  html.vortex-keyboard-open #view-assistant.active .chat-toolbar{flex:0 0 auto!important}
+  html.vortex-keyboard-open #view-assistant.active .chat-messages{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+  html.vortex-keyboard-open #view-assistant.active .composer{flex:0 0 auto!important;position:sticky!important;bottom:0!important}
+  html.vortex-keyboard-open #view-assistant.active .chat-disclaimer{flex:0 0 auto!important}
+}
