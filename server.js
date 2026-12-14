@@ -5,10 +5,7 @@ const crypto = require("node:crypto");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
-const ADMIN_TELEGRAM_USERNAME = "paxexe";
-const GEMINI_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-argon"]);
-const OPENAI_MODELS = new Set(["gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"]);
-const DEEPSEEK_MODELS = new Set(["deepseek-flash","deepseek-v4-pro"]);
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const CHAT_SYSTEM_PROMPT = [
   "Ты — VORTEX AI, универсальный помощник. Помогай с широким кругом задач, а не только в выбранном режиме.",
   "Твои сильные стороны: объяснения, обучение, анализ, программирование, отладка, архитектура, математика, переводы, тексты, письма, идеи, планирование, организация дел и разбор предоставленных файлов или изображений.",
@@ -52,8 +49,8 @@ function isAdminUser(user) {
   // Prefer Telegram's immutable numeric ID. Set TELEGRAM_OWNER_ID in Railway Variables.
   const ownerId = String(process.env.TELEGRAM_OWNER_ID || "").trim();
   if (ownerId) return String(user.id) === ownerId;
-  // Backward-compatible fallback; username can be changed or reassigned.
-  return String(user.username || "").toLowerCase() === ADMIN_TELEGRAM_USERNAME;
+  // Fail closed: usernames are mutable and must never grant owner privileges.
+  return false;
 }
 
 const USER_PROGRESS_FILE = path.join(process.env.DATA_DIR || "/tmp", "vortex-user-progress.json");
@@ -182,7 +179,8 @@ async function callGemini(model, messages, image, instructions) {
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":process.env.GEMINI_API_KEY},
-    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}})
+    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}}),
+    signal:AbortSignal.timeout(45_000)
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
@@ -194,54 +192,6 @@ async function callGemini(model, messages, image, instructions) {
   if (!text) throw Object.assign(new Error("Gemini не вернул текстовый ответ."),{status:502});
   return text;
 }
-async function callDeepSeek(model,messages,image,instructions){
-  const attachments=image?(Array.isArray(image)?image:[image]):[];
-  if(attachments.some(item=>item.mimeType==="application/pdf"||item.mimeType.startsWith("video/")))throw Object.assign(new Error("Для анализа PDF и видео выбери Gemini."),{status:400});
-  if(attachments.length&&model!=="deepseek-flash")throw Object.assign(new Error("DeepSeek V4 Pro не принимает изображения. Выбери DeepSeek Flash для работы с фото."),{status:400});
-  const input=messages.map((m,index)=>{
-    let content=m.text;
-    if(attachments.length&&index===messages.length-1&&m.role==="user")content=[{type:"text",text:m.text},...attachments.map(item=>({type:"image_url",image_url:{url:"data:"+item.mimeType+";base64,"+item.data,detail:"auto"}}))];
-    return {role:m.role,content};
-  });
-  if(instructions)input.unshift({role:"system",content:instructions});
-  const upstream=await fetch("https://api.deepseek.com/chat/completions",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.DEEPSEEK_API_KEY},
-    body:JSON.stringify({model,messages:input,max_tokens:4096,stream:false,thinking:{type:"disabled"},reasoning_effort:"none"})
-  });
-  const data=await upstream.json().catch(()=>({}));
-  if(!upstream.ok){const error=new Error(String(data?.error?.message||"Ошибка DeepSeek API.").slice(0,350));error.status=upstream.status;throw error}
-  const text=data.choices?.[0]?.message?.content;
-  if(typeof text!=="string"||!text.trim())throw Object.assign(new Error("DeepSeek не вернул текстовый ответ."),{status:502});
-  return text.trim();
-}
-async function callOpenAI(model, messages, image, instructions) {
-  const input = messages.map((m,index) => {
-    // Responses API accepts input_text for user messages and output_text
-    // for assistant messages in the conversation history.
-    const content = [{type:m.role === "assistant" ? "output_text" : "input_text",text:m.text}];
-    if (image && index === messages.length - 1 && m.role === "user") {
-      const attachments=Array.isArray(image)?image:[image];
-      for(const item of attachments)content.push({type:"input_image",image_url:"data:"+item.mimeType+";base64,"+item.data,detail:"auto"});
-    }
-    return {role:m.role,content};
-  });
-  const upstream = await fetch("https://api.openai.com/v1/responses", {
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+process.env.OPENAI_API_KEY},
-    body:JSON.stringify({model,input,instructions:instructions||undefined,max_output_tokens:4096})
-  });
-  const data = await upstream.json().catch(() => ({}));
-  if (!upstream.ok) {
-    const error = new Error(String(data?.error?.message || "Ошибка OpenAI API.").slice(0,350));
-    error.status = upstream.status;
-    throw error;
-  }
-  const text = (data.output || []).flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text || "").join("").trim();
-  if (!text) throw Object.assign(new Error("OpenAI не вернул текстовый ответ."),{status:502});
-  return text;
-}
-
 function censorInappropriateText(value) {
   let text = String(value ?? "");
   const explicitRoleplay = /(?:кошк[аоы]?[- ]?тян|catgirl|няшк|мяу.{0,50}(?:хозяин|господин)|(?:хозяин|господин).{0,50}мяу|побуду.{0,35}(?:тво|ваш).{0,20}(?:кошк|девочк)|(?:тво|ваш).{0,20}(?:кошк|девочк).{0,35}(?:приказ|служить|послуш)|(?:приказ|команд).{0,35}(?:хозяин|господин))/iu;
@@ -259,26 +209,6 @@ function censorInappropriateText(value) {
 }
 
 
-async function fallbackChatResponse(res, provider, messages, image, instructions, originalError) {
-  const status=Number(originalError?.status||0);
-  if (!(status===402 || status===429 || status>=500)) return false;
-  const fallback = provider==="gemini"
-    ? (process.env.OPENAI_API_KEY ? {provider:"openai",model:"gpt-6.2-sol"} : null)
-    : (process.env.GEMINI_API_KEY ? {provider:"gemini",model:"gemini-3.5-flash-lite"} : null);
-  if (!fallback) return false;
-  try {
-    console.warn("[AI] primary provider failed; trying fallback", {provider,status,reason:String(originalError?.message||"").slice(0,180),fallback:fallback.provider});
-    const answer = fallback.provider==="gemini"
-      ? await callGemini(fallback.model,messages,image,instructions)
-      : await callOpenAI(fallback.model,messages,image,instructions);
-    send(res,200,{text:censorInappropriateText(answer),provider:fallback.provider,model:fallback.model,fallback:true,requestedProvider:provider});
-    return true;
-  } catch (fallbackError) {
-    console.error("[AI] fallback provider failed", {provider:fallback.provider,status:fallbackError?.status||0,reason:String(fallbackError?.message||"").slice(0,180)});
-    return false;
-  }
-}
-
 async function chat(req, res) {
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return send(res,405,{error:"Method not allowed"}); }
   const origin = req.headers.origin;
@@ -286,9 +216,9 @@ async function chat(req, res) {
   let body;
   try { body = await readBody(req); }
   catch (e) { return send(res,e.message === "BODY_TOO_LARGE" ? 413 : 400,{error:e.message === "BODY_TOO_LARGE" ? "Запрос слишком большой." : "Некорректный JSON."}); }
-  const websiteOrigin = origin === "https://vortexai-site.pages.dev";
-  const telegramUser = TELEGRAM_TOKEN && !websiteOrigin ? verifyTelegramInitData(body.initData) : null;
-  if (TELEGRAM_TOKEN && !telegramUser && !websiteOrigin) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
+  // Origin/CORS is not authentication. Every production chat request must carry valid Telegram initData.
+  const telegramUser = TELEGRAM_TOKEN ? verifyTelegramInitData(body.initData) : null;
+  if (TELEGRAM_TOKEN && !telegramUser) return send(res,401,{error:"Открой VORTEX AI через Telegram, чтобы продолжить."});
   const forwarded = String(req.headers["cf-connecting-ip"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
   const socketIp = String(req.socket.remoteAddress || "unknown");
   const ip = forwarded || socketIp;
@@ -314,41 +244,16 @@ async function chat(req, res) {
   catch (e) { return send(res,e.status || 400,{error:e.message}); }
   const instructions = [CHAT_SYSTEM_PROMPT, prepared.instructions].filter(Boolean).join("\n\n");
 
-  const selection = String(body.model || "gemini:gemini-3.5-flash-lite");
-  const separator = selection.indexOf(":");
-  const provider = separator > 0 ? selection.slice(0,separator) : "gemini";
-  const model = separator > 0 ? selection.slice(separator+1) : selection;
-  if (prepared.image && prepared.image.mimeType.startsWith("video/") && provider !== "gemini") return send(res,400,{error:"Анализ видео сейчас поддерживается через Gemini. Выбери модель Gemini и отправь видео ещё раз."});
-
-  if(provider==="deepseek"){
-    if(!DEEPSEEK_MODELS.has(model))return send(res,400,{error:"Выбранная модель DeepSeek не разрешена сервером."});
-    if(!process.env.DEEPSEEK_API_KEY)return send(res,503,{error:"DeepSeek не подключён: добавь DEEPSEEK_API_KEY в Railway → Variables."});
-    try{const text=await callDeepSeek(model,prepared.messages,prepared.image,instructions);return send(res,200,{text:censorInappropriateText(text),provider:"deepseek",model})}
-    catch(e){const detail=String(e.message||"");console.warn("[AI] DeepSeek request failed",{status:e.status||0,reason:detail.slice(0,180)});if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;if(/insufficient balance|balance is insufficient|account balance/i.test(detail))return send(res,402,{error:"У DeepSeek закончился баланс API. Gemini не смог автоматически принять запрос. Выбери Gemini или проверь баланс DeepSeek.",code:"INSUFFICIENT_BALANCE"});return send(res,e.status===429?429:e.status===400?400:502,{error:detail||"Не удалось связаться с DeepSeek."})}
-  }
-  if (provider === "openai") {
-    if (!OPENAI_MODELS.has(model)) return send(res,400,{error:"Выбранная модель OpenAI не разрешена сервером."});
-    if (!process.env.OPENAI_API_KEY) return send(res,503,{error:"ChatGPT пока не подключён: добавь OPENAI_API_KEY в Railway → Variables."});
-    try {
-      const text = await callOpenAI(model,prepared.messages,prepared.image,instructions);
-      return send(res,200,{text:censorInappropriateText(text),provider:"openai",model});
-    } catch (e) {
-      console.warn("[AI] OpenAI request failed",{status:e.status||0,reason:String(e.message||"").slice(0,180)});
-      if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;
-      return send(res,e.status === 429 ? 429 : e.status === 400 ? 400 : 502,{error:e.message || "Не удалось связаться с OpenAI."});
-    }
-  }
-  if (provider !== "gemini" || !GEMINI_MODELS.has(model)) return send(res,400,{error:"Выбранная AI-модель не разрешена сервером."});
-  if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini пока не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
-
+  const selection = String(body.model || "gemini:"+GEMINI_MODEL);
+  if (selection !== "gemini:"+GEMINI_MODEL && selection !== GEMINI_MODEL) return send(res,400,{error:"В VORTEX AI доступна только Gemini Flash-Lite."});
+  if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
   try {
-    const text = await callGemini(model,prepared.messages,prepared.image,instructions);
-    return send(res,200,{text:censorInappropriateText(text),provider:"gemini",model});
+    const text = await callGemini(GEMINI_MODEL,prepared.messages,prepared.image,instructions);
+    return send(res,200,{text:censorInappropriateText(text),provider:"gemini",model:GEMINI_MODEL});
   } catch (e) {
     console.warn("[AI] Gemini request failed",{status:e.status||0,reason:String(e.message||"").slice(0,180)});
-    if(await fallbackChatResponse(res,provider,prepared.messages,prepared.image,instructions,e))return;
     const status = e.status === 429 ? 429 : e.status === 400 ? 400 : 502;
-    return send(res,status,{error:e.message || "Выбранная модель Gemini сейчас недоступна. Попробуй повторить запрос позже."});
+    return send(res,status,{error:e.message || "Gemini Flash-Lite сейчас недоступна. Попробуй позже."});
   }
 }
 let activeAiRequests = 0;
@@ -417,7 +322,7 @@ const server = http.createServer(async (req,res) => {
     if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed"})}
     const user=verifyTelegramInitData(String(req.headers["x-telegram-init-data"]||""));if(!isAdminUser(user))return send(res,403,{error:"Доступ закрыт"});
     let webhook=null,menu=null;if(TELEGRAM_TOKEN){try{webhook=await telegramCall("getWebhookInfo",{});}catch{}try{menu=await telegramCall("getChatMenuButton",{});}catch{}}
-    return send(res,200,{maintenance:!!botMaintenance.enabled,maintenanceMessage:botMaintenance.message||"",botConfigured:!!TELEGRAM_TOKEN,webhookConfigured:!!webhook?.url,menuButtonConfigured:menu?.type==="web_app"&&!!menu?.web_app?.url,knownUsers:telegramHistories.size,memoryStore:hasSupabaseMemory?"Supabase":"Локальный файл",providers:{gemini:!!process.env.GEMINI_API_KEY,openai:!!process.env.OPENAI_API_KEY,deepseek:!!process.env.DEEPSEEK_API_KEY}});
+    return send(res,200,{maintenance:!!botMaintenance.enabled,maintenanceMessage:botMaintenance.message||"",botConfigured:!!TELEGRAM_TOKEN,webhookConfigured:!!webhook?.url,menuButtonConfigured:menu?.type==="web_app"&&!!menu?.web_app?.url,knownUsers:telegramHistories.size,memoryStore:hasSupabaseMemory?"Supabase":"Локальный файл",providers:{gemini:!!process.env.GEMINI_API_KEY}});
   }
   if (pathname === "/api/admin/maintenance") {
     if(req.method!=="POST"){res.setHeader("Allow","POST");return send(res,405,{error:"Method not allowed"})}
@@ -486,6 +391,7 @@ const server = http.createServer(async (req,res) => {
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_API = TELEGRAM_TOKEN ? "https://api.telegram.org/bot" + TELEGRAM_TOKEN : null;
 const telegramOffsets = new Map();
+const telegramRateHits = new Map();
 const telegramMemoryFile = path.join(process.env.DATA_DIR || "/tmp", "telegram-memory.json");
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -715,6 +621,19 @@ function isDisallowedSexualCodeRequest(text) {
 
 async function telegramAnswer(chatId, userText, mode = "chat", image = null) {
   const key = String(chatId);
+  const now=Date.now();
+  if(telegramRateHits.size>20000){
+    for(const [id,times] of telegramRateHits)if(!times.length||now-times[times.length-1]>120000)telegramRateHits.delete(id);
+    if(telegramRateHits.size>30000)telegramRateHits.clear();
+  }
+  const recent=(telegramRateHits.get(key)||[]).filter(time=>now-time<60000);
+  const limit=isAdminUser({id:chatId})?30:12;
+  if(recent.length>=limit){
+    await telegramSend(chatId,"Слишком много запросов за минуту. Подожди немного и попробуй снова.");
+    return;
+  }
+  recent.push(now);
+  telegramRateHits.set(key,recent);
   if (isDisallowedSexualCodeRequest(userText)) {
     await telegramSend(chatId,"Не могу выполнять сексуализированные ролевые запросы, эротические диалоги или создавать откровенно сексуальный контент. Могу продолжить обычное общение или безопасный несексуальный отыгрыш.");
     return;
@@ -851,7 +770,7 @@ async function telegramHandleUpdate(update) {
 }
 const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
 const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
-  ? crypto.createHash("sha256").update("vortex-ai-webhook:" + TELEGRAM_TOKEN).digest("hex")
+  ? String(process.env.TELEGRAM_WEBHOOK_SECRET || crypto.createHash("sha256").update("vortex-ai-webhook:" + TELEGRAM_TOKEN).digest("hex"))
   : null;
 const processedTelegramWebhookUpdates = new Set();
 

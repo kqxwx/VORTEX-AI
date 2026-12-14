@@ -4,6 +4,19 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const on=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);else console.warn('[VORTEX] Не найден элемент для обработчика:',selector)};
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
+let vortexInputFocused=false;
+const syncAppViewport=()=>{
+ const viewportHeight=window.visualViewport?.height||window.innerHeight;
+ document.documentElement.style.setProperty('--vortex-viewport-height',Math.round(viewportHeight)+'px');
+ const viewportShrunk=!!(window.visualViewport&&window.innerHeight-window.visualViewport.height>100);
+ document.documentElement.classList.toggle('vortex-keyboard-open',vortexInputFocused||viewportShrunk);
+};
+syncAppViewport();
+window.addEventListener('resize',syncAppViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',syncAppViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',syncAppViewport,{passive:true});
+document.addEventListener('focusin',event=>{if(event.target.matches('input,textarea,[contenteditable="true"]')){vortexInputFocused=true;setTimeout(syncAppViewport,80)}});
+document.addEventListener('focusout',()=>{vortexInputFocused=false;setTimeout(syncAppViewport,180)});
 const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats',adminControl:'/api/admin/control',adminMaintenance:'/api/admin/maintenance',adminBroadcast:'/api/admin/broadcast',adminMenu:'/api/admin/menu-button'};
 const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
 const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
@@ -111,9 +124,9 @@ if(modelSelector){const saved=getText(KEYS.model,modelDefault);modelSelector.val
 function closeModelPicker(){const menu=$('#aiModelMenu'),trigger=$('#aiModelTrigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}
 function renderModelPicker(){
  if(!modelSelector)return;
- const groups=[{provider:'gemini',root:'#modelOptionsGemini',label:'Google Gemini',names:{'gemini-3.5-flash-lite':'Flash Lite','gemini-3.8-flash':'Flash','gemini-4-argon':'4 Argon'}},{provider:'openai',root:'#modelOptionsOpenAI',label:'OpenAI',names:{'gpt-6.2-sol':'GPT-6.2 Sol','gpt-6-luna':'GPT-6 Luna','gpt-6.2-astra':'GPT-6.2 Astra'}},{provider:'deepseek',root:'#modelOptionsDeepSeek',label:'DeepSeek',names:{'deepseek-flash':'Flash','deepseek-v4-pro':'V4 Pro'}}];
+ const groups=[{provider:'gemini',root:'#modelOptionsGemini',label:'Google Gemini',names:{'gemini-3.5-flash-lite':'Flash-Lite'}}];
  groups.forEach(group=>{const root=$(group.root);if(!root)return;root.replaceChildren();Array.from(modelSelector.options).filter(option=>option.value.startsWith(group.provider+':')).forEach(option=>{const model=option.value.split(':')[1];const button=document.createElement('button');button.type='button';button.className='ai-model-option'+(option.value===modelSelector.value?' active':'');button.disabled=option.disabled;const name=document.createElement('b');name.textContent=group.names[model]||option.textContent;const meta=document.createElement('small');meta.textContent=option.disabled?'Нужен API-ключ':(option.value===modelSelector.value?'Выбрана':'Доступна');button.append(name,meta);button.addEventListener('click',()=>{if(option.disabled)return;modelSelector.value=option.value;setText(KEYS.model,option.value);renderModelPicker();closeModelPicker();checkConnection();toast('Выбрана модель '+group.label+' '+name.textContent)});root.append(button)})});
- const selected=modelSelector.selectedOptions[0];const name=$('#selectedModelName'),meta=$('#selectedModelMeta');if(name)name.textContent=selected?selected.textContent.replace(/ — нужен API-ключ$/,''):'Выбрать модель';if(meta){const provider=(modelSelector.value||'').split(':')[0];meta.textContent=({gemini:'Google Gemini',openai:'OpenAI',deepseek:'DeepSeek'})[provider]||'Выбрать модель'}
+ const selected=modelSelector.selectedOptions[0];const name=$('#selectedModelName'),meta=$('#selectedModelMeta');if(name)name.textContent=selected?selected.textContent.replace(/ — нужен API-ключ$/,''):'Выбрать модель';if(meta){const provider=(modelSelector.value||'').split(':')[0];meta.textContent=provider==='gemini'?'Google Gemini':'Выбрать модель'}
 }
 on('#aiModelTrigger','click',()=>{const menu=$('#aiModelMenu'),trigger=$('#aiModelTrigger');if(!menu||!trigger)return;menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))});
 document.addEventListener('click',e=>{if(!e.target.closest('#aiModelPicker'))closeModelPicker()});
@@ -413,9 +426,9 @@ async function sendToAI(overrideText){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
   placeholder.text=censorVortexText(data.text||'Не удалось получить текстовый ответ.');
-  if(data.fallback)toast('Основная модель недоступна — ответ получен через '+(data.provider==='gemini'?'Gemini':'OpenAI'));window.VortexLevels?.award('ai_message');
+  window.VortexLevels?.award('ai_message');
   
- }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text=/insufficient balance|balance is insufficient|account balance/i.test(detail)?'У DeepSeek закончился баланс API. Пополни баланс в аккаунте DeepSeek или выбери другую подключённую модель.':'Не удалось получить ответ: '+detail;}
+ }catch(error){const detail=String(error.message||'ошибка соединения');placeholder.text='Не удалось получить ответ: '+detail;}
  finally{setSending(false);await saveChats();renderChat();input.focus()}
 }
 on('#agentModeSelector','change',e=>{agentMode=e.target.value;if(activeChat){activeChat.agentMode=agentMode;activeChat.updatedAt=Date.now()}updateChatMode();saveChats();toast('Режим AI изменён')});
@@ -439,8 +452,8 @@ async function checkConnection(){
  try{
   const response=await fetch(API.health,{cache:'no-store'});const data=await response.json();
   if(!response.ok)throw new Error('API offline');
-  const configured={gemini:!!data.geminiConfigured,openai:!!data.openaiConfigured,deepseek:!!data.deepseekConfigured};
-  const names={gemini:'Gemini',openai:'OpenAI',deepseek:'DeepSeek'};
+  const configured={gemini:!!data.geminiConfigured};
+  const names={gemini:'Gemini'};
   if(modelSelector){
    Array.from(modelSelector.options).forEach(option=>{
     const provider=option.value.split(':')[0];const ready=!!configured[provider];
@@ -456,7 +469,7 @@ async function checkConnection(){
   }
   const provider=(modelSelector?.value||modelDefault).split(':')[0];
   const ready=!!configured[provider];
-  const label=ready?'Подключено · '+(names[provider]||provider):'Сервер доступен · нужен ключ '+({gemini:'GEMINI_API_KEY',openai:'OPENAI_API_KEY',deepseek:'DEEPSEEK_API_KEY'}[provider]||'провайдера');
+  const label=ready?'Подключено · '+(names[provider]||provider):'Gemini не подключён · проверь GEMINI_API_KEY в Railway';
   if(status)status.textContent=label;
   if(pill){pill.classList.toggle('ready',ready);const pillText=pill.querySelector('span');if(pillText)pillText.textContent=ready?names[provider]+' подключён':'AI не настроен'}
   renderModelPicker();
@@ -493,7 +506,7 @@ async function loadAdminStats(){
  }catch(error){root.textContent=error.message||'Не удалось загрузить статистику'}
 }
 async function adminApi(path,method='GET',payload=null){const headers={'X-Telegram-Init-Data':tg?.initData||''};if(payload)headers['Content-Type']='application/json';const response=await fetch(path,{method,headers,body:payload?JSON.stringify(payload):undefined,cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Ошибка управления ботом');return data}
-async function loadAdminControl(){const root=$('#adminSystemStatus');if(!root)return;try{const data=await adminApi(API.adminControl);$('#adminMaintenanceToggle').checked=!!data.maintenance;$('#adminMaintenanceMessage').value=data.maintenanceMessage||'';root.replaceChildren();const rows=[['Telegram API',data.botConfigured?'Подключён':'Нет токена'],['Webhook',data.webhookConfigured?'Активен':'Не подключён'],['Кнопка «Открыть»',data.menuButtonConfigured?'Настроена':'Не настроена'],['Пользователи',Number(data.knownUsers||0).toLocaleString('ru-RU')],['Хранение памяти',data.memoryStore||'Локально'],['Gemini',data.providers?.gemini?'Подключён':'Нет ключа'],['OpenAI',data.providers?.openai?'Подключён':'Нет ключа'],['DeepSeek',data.providers?.deepseek?'Подключён':'Нет ключа']];rows.forEach(([label,value])=>{const row=document.createElement('div');row.className='admin-status-row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('b');b.textContent=value;row.append(a,b);root.append(row)})}catch(error){root.textContent=error.message||'Не удалось проверить сервисы'}}
+async function loadAdminControl(){const root=$('#adminSystemStatus');if(!root)return;try{const data=await adminApi(API.adminControl);$('#adminMaintenanceToggle').checked=!!data.maintenance;$('#adminMaintenanceMessage').value=data.maintenanceMessage||'';root.replaceChildren();const rows=[['Telegram API',data.botConfigured?'Подключён':'Нет токена'],['Webhook',data.webhookConfigured?'Активен':'Не подключён'],['Кнопка «Открыть»',data.menuButtonConfigured?'Настроена':'Не настроена'],['Пользователи',Number(data.knownUsers||0).toLocaleString('ru-RU')],['Хранение памяти',data.memoryStore||'Локально'],['Gemini',data.providers?.gemini?'Подключён':'Нет ключа']];rows.forEach(([label,value])=>{const row=document.createElement('div');row.className='admin-status-row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('b');b.textContent=value;row.append(a,b);root.append(row)})}catch(error){root.textContent=error.message||'Не удалось проверить сервисы'}}
 on('#adminSetMenuButton','click',async()=>{const b=$('#adminSetMenuButton');b.disabled=true;try{const d=await adminApi(API.adminMenu,'POST',{});toast('Кнопка «Открыть» настроена');if(d.url)$('#adminBroadcastResult').textContent='Mini App: '+d.url;await loadAdminControl()}catch(e){toast(e.message)}finally{b.disabled=false}});
 on('#adminSaveMaintenance','click',async()=>{const b=$('#adminSaveMaintenance');b.disabled=true;try{const d=await adminApi(API.adminMaintenance,'POST',{enabled:$('#adminMaintenanceToggle').checked,message:$('#adminMaintenanceMessage').value.trim()});toast(d.maintenance?'Технический режим включён':'Бот открыт');await loadAdminControl()}catch(e){toast(e.message)}finally{b.disabled=false}});
 on('#adminBroadcastButton','click',async()=>{const text=$('#adminBroadcastText').value.trim();if(!text){toast('Напиши текст рассылки');return}if(!confirm('Отправить это сообщение всем известным пользователям бота?'))return;const b=$('#adminBroadcastButton');b.disabled=true;try{const d=await adminApi(API.adminBroadcast,'POST',{text});$('#adminBroadcastResult').textContent='Отправлено: '+d.sent+' · ошибок: '+d.failed+' · всего: '+d.total;$('#adminBroadcastText').value='';toast('Рассылка завершена')}catch(e){toast(e.message)}finally{b.disabled=false}});
