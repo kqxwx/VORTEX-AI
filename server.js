@@ -880,7 +880,7 @@ async function telegramHandleUpdate(update) {
         model: preferences.model,
         temperature: preferences.temperature,
         prompt: preferences.systemPrompt.slice(0, 100)
-      }));
+      }), { reply_markup: botPreferenceActionKeyboard(language) });
       return;
     }
     await telegramSend(chatId, botText(language, "unknownCommand"));
