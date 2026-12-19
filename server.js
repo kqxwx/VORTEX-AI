@@ -887,16 +887,12 @@ async function startTelegramBot() {
     return;
   }
   const commands = [
-    {command:"start",description:"Запустить VORTEX AI"},
-    {command:"help",description:"Список команд"},
-    {command:"programming",description:"Программирование и отладка"},
-    {command:"code",description:"Режим написания кода"},
-    {command:"study",description:"Учёба и объяснения"},
-    {command:"translate",description:"Переводчик"},
-    {command:"writing",description:"Написание и редактура текстов"},
-    {command:"chat",description:"Обычное общение"},
-    {command:"clear",description:"Очистить контекст диалога"},
-    {command:"ask",description:"Задать вопрос"}
+    {command:"start",description:"Start VORTEX AI"},
+    {command:"help",description:"Show help"},
+    {command:"model",description:"Choose AI model"},
+    {command:"lang",description:"Choose reply language"},
+    {command:"reset",description:"Clear this conversation"},
+    {command:"settings",description:"Show your preferences"}
   ];
   const domain = String(process.env.RAILWAY_PUBLIC_DOMAIN || "vortex-ai-production-202dd523.up.railway.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
   const webhookUrl = "https://" + domain + TELEGRAM_WEBHOOK_PATH;
@@ -904,7 +900,7 @@ async function startTelegramBot() {
     await telegramCall("setWebhook", {
       url: webhookUrl,
       secret_token: TELEGRAM_WEBHOOK_SECRET,
-      allowed_updates: ["message"],
+      allowed_updates: ["message","callback_query"],
       drop_pending_updates: false
     });
     await telegramCall("setMyCommands",{commands});
