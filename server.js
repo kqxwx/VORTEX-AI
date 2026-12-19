@@ -580,14 +580,19 @@ const BOT_SYSTEM_PROMPT = [
 ].join("\n");
 
 async function telegramCall(method, payload = {}) {
+  if (!TELEGRAM_API) throw new Error("Telegram is not configured");
   const response = await fetch(TELEGRAM_API + "/" + method, {
     method:"POST",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify(payload),
-    signal:AbortSignal.timeout(40_000)
+    signal:AbortSignal.timeout(15_000)
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.ok) throw new Error(data.description || "Telegram API error " + response.status);
+  if (!response.ok || !data.ok) {
+    const error = new Error("Telegram request failed");
+    error.status = response.status;
+    throw error;
+  }
   return data.result;
 }
 async function telegramDownloadMedia(fileId,mimeType,maxBytes){
