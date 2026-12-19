@@ -841,7 +841,10 @@ async function telegramHandleUpdate(update) {
 
   const promptReply = message.reply_to_message?.text || "";
   const waitingForPrompt = telegramModes.get(String(userId)) === "system-prompt";
-  if (waitingForPrompt && promptReply && !telegramCommand(text)) {
+
+
+  const command = telegramCommand(text);
+  if (waitingForPrompt && promptReply && !command) {
     telegramModes.delete(String(userId));
     if (text.length > 3000) {
       await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
@@ -852,7 +855,6 @@ async function telegramHandleUpdate(update) {
     return;
   }
 
-  const command = telegramCommand(text);
   if (command) {
     const { name } = command;
     if (name === "start") {
@@ -891,16 +893,18 @@ async function telegramHandleUpdate(update) {
     return;
   }
 
+  if (botMaintenance.enabled && !owner && !command) {
+    await telegramSend(chatId, botMaintenance.message);
+    return;
+  }
+
   // The owner controls stay isolated from normal user commands.
   if (owner && text === "⚙️ Управление ботом") {
     await telegramSend(chatId, "VORTEX AI\n" + (botMaintenance.enabled ? "Техработы включены" : "Бот работает"), { reply_markup: ownerBotKeyboard() });
     return;
   }
 
-  if (botMaintenance.enabled && !owner && !["start","help","model","lang","settings","reset"].includes(command?.name)) {
-    await telegramSend(chatId, botMaintenance.message);
-    return;
-  }
+
 
   const photo = Array.isArray(message.photo) && message.photo.length ? message.photo[message.photo.length - 1] : null;
   const document = message.document && /^(image\/(jpeg|png|webp)|application\/pdf|text\/plain)$/.test(String(message.document.mime_type || "")) ? message.document : null;
