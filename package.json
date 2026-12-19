@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check bot/i18n.js && node --check bot/preferences.js && node --check app.js && node --check levels.js && node scripts/production-check.mjs",
+    "check": "npm run check:bot && node --check app.js && node --check levels.js && node scripts/production-check.mjs",
     "check:bot": "node --check server.js && node --check bot/i18n.js && node --check bot/preferences.js"
   }
 }
