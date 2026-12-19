@@ -841,7 +841,7 @@ async function telegramHandleUpdate(update) {
 
   const promptReply = message.reply_to_message?.text || "";
   const waitingForPrompt = telegramModes.get(String(userId)) === "system-prompt";
-  if (waitingForPrompt && promptReply) {
+  if (waitingForPrompt && promptReply && !telegramCommand(text)) {
     telegramModes.delete(String(userId));
     if (text.length > 3000) {
       await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
