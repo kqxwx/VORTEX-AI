@@ -887,6 +887,8 @@ async function telegramHandleUpdate(update) {
 
 
 
+
+
   if (waitingForPrompt && promptReply && !command) {
     telegramModes.delete(String(userId));
     if (text.length > 3000) {
