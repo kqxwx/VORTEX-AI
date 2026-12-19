@@ -600,15 +600,17 @@ async function telegramCall(method, payload = {}) {
   }
   return data.result;
 }
-async function telegramDownloadMedia(fileId,mimeType,maxBytes){
-  const file=await telegramCall("getFile",{file_id:fileId});
-  if(!file?.file_path)throw new Error("Telegram не вернул файл для загрузки.");
-  if(file.file_size&&file.file_size>maxBytes)throw new Error("Файл слишком большой. Лимит: "+Math.floor(maxBytes/1024/1024)+" МБ.");
-  const response=await fetch(TELEGRAM_API+"/file/bot"+TELEGRAM_TOKEN+"/"+file.file_path,{signal:AbortSignal.timeout(30_000)});
-  if(!response.ok)throw new Error("Не удалось скачать файл из Telegram.");
-  const bytes=Buffer.from(await response.arrayBuffer());
-  if(bytes.length>maxBytes)throw new Error("Файл слишком большой. Лимит: "+Math.floor(maxBytes/1024/1024)+" МБ.");
-  return {mimeType,data:bytes.toString("base64")};
+async function telegramDownloadMedia(fileId,mimeType,maxBytes) {
+  const file = await telegramCall("getFile", { file_id: fileId });
+  if (!file?.file_path) throw new Error("Unsupported attachment");
+  if (file.file_size && file.file_size > maxBytes) throw new Error("Attachment is too large");
+  const response = await fetch(TELEGRAM_API + "/file/bot" + TELEGRAM_TOKEN + "/" + file.file_path, {
+    signal: AbortSignal.timeout(12_000)
+  });
+  if (!response.ok) throw new Error("Attachment download failed");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > maxBytes) throw new Error("Attachment is too large");
+  return { mimeType, data: bytes.toString("base64") };
 }
 async function telegramSend(chatId, text, extra = {}) {
   const value = String(text || "Не получилось сформировать ответ. Попробуй ещё раз.").trim();
