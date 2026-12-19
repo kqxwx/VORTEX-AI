@@ -419,7 +419,7 @@ async function broadcastToTelegramUsers(text) {
   let sent=0,failed=0;
   for(let i=0;i<recipients.length;i++){
     try{await telegramSend(recipients[i],text);sent++;}
-    catch(error){failed++;console.warn("Telegram broadcast failed for chat",recipients[i],error.message);}
+    catch{failed++;console.warn("[telegram-broadcast] Delivery failed.");}
     if((i+1)%25===0)await new Promise(resolve=>setTimeout(resolve,1000));
   }
   return {total:recipients.length,sent,failed};
