@@ -790,7 +790,6 @@ async function telegramHandleUpdate(update) {
   const chatId = message.chat.id;
   const userId = message.from.id;
   const key = String(chatId);
-  const userKey = String(userId);
   if (!telegramHistories.has(key)) {
     telegramHistories.set(key, []);
     saveTelegramMemory(chatId).catch(() => {});
