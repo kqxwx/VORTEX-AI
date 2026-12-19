@@ -716,6 +716,13 @@ function botSettingsKeyboard(language, selected = "language") {
   return botInlineKeyboard(selected === "model" ? [models] : [languages]);
 }
 
+function botPreferenceActionKeyboard(language) {
+  return botInlineKeyboard([
+    [{ text: "🌡 Temperature", callback_data: "bot:action:temperature" }],
+    [{ text: "✍️ System prompt", callback_data: "bot:action:prompt" }]
+  ]);
+}
+
 async function telegramHandleCallback(update) {
   const query = update.callback_query;
   if (!query?.from || query.from.is_bot || !query.message?.chat?.id) return;
@@ -725,6 +732,49 @@ async function telegramHandleCallback(update) {
   const preferences = botPreferences.get(userId);
   const language = normaliseLanguage(preferences.language);
   try {
+    if (data === "bot:action:temperature") {
+      const current = botPreferences.get(userId);
+      const levels = [0.2, 0.5, 0.7, 1, 1.3];
+      const buttons = levels.map(value => ({
+        text: (value === current.temperature ? "✓ " : "") + value.toFixed(1),
+        callback_data: "bot:temperature:" + value.toFixed(1)
+      }));
+      await telegramCall("answerCallbackQuery", { callback_query_id: query.id });
+      await telegramCall("editMessageText", {
+        chat_id: chatId, message_id: query.message.message_id,
+        text: botText(language, "chooseModel") + "\n\nTemperature: " + current.temperature,
+        reply_markup: botInlineKeyboard([buttons])
+      });
+      return;
+    }
+    if (data.startsWith("bot:temperature:")) {
+      const temperature = Number(data.slice("bot:temperature:".length));
+      if (!Number.isFinite(temperature) || temperature < 0 || temperature > 1.5) {
+        await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(language, "aiUnavailable"), show_alert: true });
+        return;
+      }
+      const saved = await botPreferences.set(userId, { temperature });
+      await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(saved.language, "temperature", { value: saved.temperature.toFixed(1) }) });
+      await telegramCall("editMessageText", {
+        chat_id: chatId, message_id: query.message.message_id,
+        text: botText(saved.language, "settings", {
+          language: saved.language.toUpperCase(), model: saved.model,
+          temperature: saved.temperature, prompt: saved.systemPrompt.slice(0, 80)
+        }),
+        reply_markup: botPreferenceActionKeyboard(saved.language)
+      });
+      return;
+    }
+    if (data === "bot:action:prompt") {
+      await telegramCall("answerCallbackQuery", { callback_query_id: query.id });
+      await telegramSend(chatId, language === "ru"
+        ? "Пришли новый системный промт одним сообщением (до 3000 символов)."
+        : language === "uk"
+          ? "Надішли новий системний промт одним повідомленням (до 3000 символів)."
+          : "Send your new system prompt in one message (up to 3000 characters).",
+        { reply_markup: { force_reply: true, selective: true } });
+      return;
+    }
     if (data.startsWith("bot:lang:")) {
       const nextLanguage = data.slice("bot:lang:".length);
       if (!["ru", "en", "uk"].includes(nextLanguage)) {
