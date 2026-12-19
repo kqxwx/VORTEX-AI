@@ -804,14 +804,17 @@ async function telegramHandleCallback(update) {
 
 async function telegramHandleUpdate(update) {
   if (update?.callback_query) return telegramHandleCallback(update);
+
   const message = update?.message;
   if (!message?.chat || message.chat.type !== "private" || !message.from || message.from.is_bot) return;
 
   const chatId = message.chat.id;
   const userId = message.from.id;
-  const key = String(chatId);
-  if (!telegramHistories.has(key)) {
-    telegramHistories.set(key, []);
+  const chatKey = String(chatId);
+  const userKey = String(userId);
+
+  if (!telegramHistories.has(chatKey)) {
+    telegramHistories.set(chatKey, []);
     saveTelegramMemory(chatId).catch(() => {});
   }
 
@@ -821,81 +824,87 @@ async function telegramHandleUpdate(update) {
   const owner = isAdminUser(message.from);
   const command = telegramCommand(text);
 
+  // Commands always have priority over reply prompts or maintenance mode.
   if (command) {
-    const { name } = command;
-    if (name === "start") {
-      recordBotStart(userId, update.update_id);
-      await telegramSend(chatId, botText(language, "welcome"), { reply_markup: botAppKeyboard(language) });
-      return;
+    switch (command.name) {
+      case "start":
+        recordBotStart(userId, update.update_id);
+        await telegramSend(chatId, botText(language, "welcome"), { reply_markup: botAppKeyboard(language) });
+        return;
+      case "help":
+        await telegramSend(chatId, botText(language, "help"), { reply_markup: botAppKeyboard(language) });
+        return;
+      case "model":
+        await telegramSend(chatId, botText(language, "chooseModel"), { reply_markup: botSettingsKeyboard(language, "model") });
+        return;
+      case "lang":
+        await telegramSend(chatId, botText(language, "chooseLanguage"), { reply_markup: botSettingsKeyboard(language, "language") });
+        return;
+      case "reset":
+        telegramHistories.delete(chatKey);
+        await deleteTelegramMemory(chatId);
+        telegramPendingPrompts.delete(userKey);
+        await telegramSend(chatId, botText(language, "resetDone"));
+        return;
+      case "settings":
+        await telegramSend(chatId, botText(language, "settings", {
+          language: language.toUpperCase(),
+          model: preferences.model,
+          temperature: preferences.temperature,
+          prompt: preferences.systemPrompt.slice(0, 100)
+        }), { reply_markup: botPreferenceActionKeyboard(language) });
+        return;
+      default:
+        await telegramSend(chatId, botText(language, "unknownCommand"));
+        return;
     }
-    if (name === "help") {
-      await telegramSend(chatId, botText(language, "help"), { reply_markup: botAppKeyboard(language) });
-      return;
-    }
-    if (name === "reset") {
-      telegramHistories.delete(key);
-      await deleteTelegramMemory(chatId);
-      await telegramSend(chatId, botText(language, "resetDone"));
-      return;
-    }
-    if (name === "lang") {
-      await telegramSend(chatId, botText(language, "chooseLanguage"), { reply_markup: botSettingsKeyboard(language, "language") });
-      return;
-    }
-    if (name === "model") {
-      await telegramSend(chatId, botText(language, "chooseModel"), { reply_markup: botSettingsKeyboard(language, "model") });
-      return;
-    }
-    if (name === "settings") {
-      await telegramSend(chatId, botText(language, "settings", {
-        language: language.toUpperCase(),
-        model: preferences.model,
-        temperature: preferences.temperature,
-        prompt: preferences.systemPrompt.slice(0, 100)
-      }), { reply_markup: botPreferenceActionKeyboard(language) });
-      return;
-    }
-    await telegramSend(chatId, botText(language, "unknownCommand"));
-    return;
   }
 
-
-
-  if (botMaintenance.enabled && !owner && !command) {
+  // Public users are blocked by maintenance; owners may continue using the bot.
+  if (botMaintenance.enabled && !owner) {
     await telegramSend(chatId, botMaintenance.message);
     return;
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  if (telegramPendingPrompts.has(String(userId)) && message.reply_to_message?.text && !command) {
-    telegramPendingPrompts.delete(String(userId));
-    if (text.length > 3000) {
-      await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
+  // The system prompt is only updated when the user explicitly replies to our ForceReply message.
+  if (telegramPendingPrompts.has(userKey)) {
+    const repliedToBotPrompt = Boolean(message.reply_to_message?.from?.is_bot);
+    if (!repliedToBotPrompt) {
+      const hint = language === "ru"
+        ? "Ответь именно на сообщение с запросом системного промта, чтобы сохранить его."
+        : language === "uk"
+          ? "Відповідай саме на повідомлення із запитом системного промту, щоб зберегти його."
+          : "Reply directly to the system-prompt request message so I can save it.";
+      await telegramSend(chatId, hint);
+      return;
+    }
+    telegramPendingPrompts.delete(userKey);
+    if (!text || text.length > 3000) {
+      const lengthHint = language === "ru"
+        ? "Промт должен содержать от 1 до 3000 символов."
+        : language === "uk"
+          ? "Промт має містити від 1 до 3000 символів."
+          : "The prompt must contain 1 to 3000 characters.";
+      await telegramSend(chatId, lengthHint);
       return;
     }
     const saved = await botPreferences.set(userId, { systemPrompt: text });
-    await telegramSend(chatId, botText(saved.language, "promptSaved"), { reply_markup: botPreferenceActionKeyboard(saved.language) });
+    await telegramSend(chatId, botText(saved.language, "promptSaved"), {
+      reply_markup: botPreferenceActionKeyboard(saved.language)
+    });
     return;
   }
 
-  const photo = Array.isArray(message.photo) && message.photo.length ? message.photo[message.photo.length - 1] : null;
-  const document = message.document && /^(image\/(jpeg|png|webp)|application\/pdf|text\/plain)$/.test(String(message.document.mime_type || "")) ? message.document : null;
-  const video = message.video && String(message.video.mime_type || "video/mp4") === "video/mp4" ? message.video : null;
+  const photo = Array.isArray(message.photo) && message.photo.length
+    ? message.photo[message.photo.length - 1]
+    : null;
+  const video = message.video && String(message.video.mime_type || "video/mp4") === "video/mp4"
+    ? message.video
+    : null;
+  const document = message.document && /^(image\/(jpeg|png|webp)|application\/pdf|text\/plain)$/.test(String(message.document.mime_type || ""))
+    ? message.document
+    : null;
+
   const media = photo
     ? { fileId: photo.file_id, mimeType: "image/jpeg", limit: 5 * 1024 * 1024 }
     : video
@@ -921,6 +930,7 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId, botText(language, "attachmentUnsupported"));
     return;
   }
+
   await telegramAnswer(chatId, text, "chat", null, userId);
 }
 const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
