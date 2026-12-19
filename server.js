@@ -169,7 +169,7 @@ function prepareMessages(body) {
   const instructions=typeof body.instructions==='string'?body.instructions.trim().slice(0,5000):'';
   return {messages:clean,image,instructions};
 }
-async function callGemini(model, messages, image, instructions) {
+async function callGemini(model, messages, image, instructions, temperature=0.7) {
   const contents = messages.map(m => ({role:m.role === "assistant" ? "model" : "user",parts:[{text:m.text}]}));
   if (image) {
     const last = [...contents].reverse().find(x => x.role === "user");
@@ -179,7 +179,7 @@ async function callGemini(model, messages, image, instructions) {
   const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
     method:"POST",
     headers:{"Content-Type":"application/json","x-goog-api-key":process.env.GEMINI_API_KEY},
-    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature:0.7,maxOutputTokens:4096}}),
+    body:JSON.stringify({contents,...(instructions?{systemInstruction:{parts:[{text:instructions}]}}:{}),generationConfig:{temperature,maxOutputTokens:4096}}),
     signal:AbortSignal.timeout(45_000)
   });
   const data = await upstream.json().catch(() => ({}));
@@ -248,7 +248,8 @@ async function chat(req, res) {
   if (selection !== "gemini:"+GEMINI_MODEL && selection !== GEMINI_MODEL) return send(res,400,{error:"В VORTEX AI доступна только Gemini Flash-Lite."});
   if (!process.env.GEMINI_API_KEY) return send(res,503,{error:"Gemini не настроен: добавь GEMINI_API_KEY в Railway → Variables."});
   try {
-    const text = await callGemini(GEMINI_MODEL,prepared.messages,prepared.image,instructions);
+    const temperature=Number.isFinite(Number(body.temperature))?Math.max(0,Math.min(1.5,Number(body.temperature))):0.7;
+    const text = await callGemini(GEMINI_MODEL,prepared.messages,prepared.image,instructions,temperature);
     return send(res,200,{text:censorInappropriateText(text),provider:"gemini",model:GEMINI_MODEL});
   } catch (e) {
     console.warn("[AI] Gemini request failed",{status:e.status||0,reason:String(e.message||"").slice(0,180)});
