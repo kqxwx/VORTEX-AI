@@ -2,6 +2,8 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { translate: botText, normaliseLanguage } = require("./bot/i18n");
+const { PreferenceStore, ALLOWED_MODELS, DEFAULT_SYSTEM_PROMPT } = require("./bot/preferences");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
@@ -400,6 +402,7 @@ const hasSupabaseMemory = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const telegramHistories = new Map();
 const telegramModes = new Map();
 const telegramMemoryQueues = new Map();
+const botPreferences = new PreferenceStore({dataDir:process.env.DATA_DIR||"/tmp",supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_SERVICE_ROLE_KEY});
 const BOT_MAINTENANCE_FILE=path.join(process.env.DATA_DIR||"/tmp","bot-maintenance.json");
 // Default to maintenance on first boot; after that, restore the saved state from the persistent DATA_DIR volume.
 let botMaintenance={enabled:true,message:"Бот временно закрыт на технические работы. Попробуй немного позже."};
