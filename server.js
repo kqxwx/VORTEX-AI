@@ -406,6 +406,7 @@ const hasSupabaseMemory = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const telegramHistories = new Map();
 const telegramMemoryQueues = new Map();
 const botPreferences = new PreferenceStore({dataDir:process.env.DATA_DIR||"/tmp",supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_SERVICE_ROLE_KEY});
+const telegramPendingPrompts = new Set();
 const BOT_MAINTENANCE_FILE=path.join(process.env.DATA_DIR||"/tmp","bot-maintenance.json");
 // Default to maintenance on first boot; after that, restore the saved state from the persistent DATA_DIR volume.
 let botMaintenance={enabled:true,message:"Бот временно закрыт на технические работы. Попробуй немного позже."};
@@ -767,7 +768,7 @@ async function telegramHandleCallback(update) {
     }
     if (data === "bot:action:prompt") {
       await telegramCall("answerCallbackQuery", { callback_query_id: query.id });
-      telegramModes.set(String(userId), "system-prompt");
+      telegramPendingPrompts.add(String(userId));
       await telegramSend(chatId, language === "ru"
         ? "Пришли новый системный промт одним сообщением (до 3000 символов)."
         : language === "uk"
@@ -895,8 +896,8 @@ async function telegramHandleUpdate(update) {
 
 
 
-  if (telegramModes.get(String(userId)) === "system-prompt" && message.reply_to_message?.text && !command) {
-    telegramModes.delete(String(userId));
+  if (telegramPendingPrompts.has(String(userId)) && message.reply_to_message?.text && !command) {
+    telegramPendingPrompts.delete(String(userId));
     if (text.length > 3000) {
       await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
       return;
