@@ -628,54 +628,70 @@ function isDisallowedSexualCodeRequest(text) {
   return minorSexual || (asksForCreation && explicitSexual) || (roleplayOrPersona && sexualized) || eroticConversation;
 }
 
-async function telegramAnswer(chatId, userText, mode = "chat", image = null) {
+async function telegramAnswer(chatId, userText, mode = "chat", image = null, userId = chatId) {
   const key = String(chatId);
-  const now=Date.now();
-  if(telegramRateHits.size>20000){
-    for(const [id,times] of telegramRateHits)if(!times.length||now-times[times.length-1]>120000)telegramRateHits.delete(id);
-    if(telegramRateHits.size>30000)telegramRateHits.clear();
-  }
-  const recent=(telegramRateHits.get(key)||[]).filter(time=>now-time<60000);
-  const limit=isAdminUser({id:chatId})?30:12;
-  if(recent.length>=limit){
-    await telegramSend(chatId,"Слишком много запросов за минуту. Подожди немного и попробуй снова.");
+  const userPrefs = botPreferences.get(userId);
+  const language = normaliseLanguage(userPrefs.language);
+  const recent = (telegramRateHits.get(key) || []).filter(time => Date.now() - time < 60_000);
+  const limit = isAdminUser({ id: userId }) ? 30 : 12;
+  if (recent.length >= limit) {
+    await telegramSend(chatId, botText(language, "aiBusy"));
     return;
   }
-  recent.push(now);
-  telegramRateHits.set(key,recent);
+  recent.push(Date.now());
+  telegramRateHits.set(key, recent);
+
   if (isDisallowedSexualCodeRequest(userText)) {
-    await telegramSend(chatId,"Не могу выполнять сексуализированные ролевые запросы, эротические диалоги или создавать откровенно сексуальный контент. Могу продолжить обычное общение или безопасный несексуальный отыгрыш.");
+    await telegramSend(chatId, language === "ru"
+      ? "Не могу помочь с откровенным сексуальным контентом. Могу предложить безопасную альтернативу."
+      : language === "uk"
+        ? "Не можу допомогти зі відвертим сексуальним контентом. Можу запропонувати безпечну альтернативу."
+        : "I can’t help create explicit sexual content. I can suggest a safe alternative.");
     return;
   }
+
   const history = mode === "translate" ? [] : (telegramHistories.get(key) || []);
   const modePrompt = {
-    chat:"Режим: обычное общение и универсальная помощь. Не превращай обычные реплики в код.",
-    programming:"Режим программирования. Помогай с архитектурой, кодом, отладкой и объяснением. Если деталей недостаточно, задай уточняющий вопрос.",
-    study:"Режим обучения. Объясняй пошагово и понятно, помогай разобраться, а не только выдавай ответ.",
-    translate:"СТРОГИЙ РЕЖИМ ПЕРЕВОДЧИКА. Переводи ВСЁ сообщение целиком, не отвечай на его содержание и не начинай разговор. По умолчанию переводи на русский, если исходный язык не русский; если текст уже на русском — переводи на английский. Если пользователь явно указал целевой язык, используй его. Выводи только готовый перевод без приветствий, пояснений, кавычек и фраз вроде «вот перевод». Сохраняй смысл, имена, числа, абзацы и тон. Не сокращай и не пропускай предложения.",
-    writing:"Режим текстов. Помогай писать, редактировать и улучшать тексты."
-  }[mode] || "Режим обычного общения.";
-  // Keep the conversation in chronological order. System instructions belong in
-  // Gemini's systemInstruction field, never as a fake user message in the chat.
-  const messages = [
-    ...history.slice(-10),
-    {role:"user",text:userText.slice(0,12000)}
-  ];
-  const contextAndAccuracyRules = [
-    "КОНТЕКСТ ДИАЛОГА: история сообщений расположена строго по времени. Отвечай прежде всего на последнее сообщение пользователя. Короткие реплики «почему?», «как?», «а это?» относятся к последнему обмену репликами, а не к старым темам. Не переноси числа, формулы и вопросы из предыдущих тем в новый ответ. Если связь с последней репликой действительно неясна — задай короткий уточняющий вопрос.",
-    "МАТЕМАТИКА: внимательно перепроверь каждый числовой результат до отправки. Для приближённых корней проверь обратным возведением в степень; не подменяй точность выдуманными цифрами. Не называй приближение точным значением. Если приводишь промежуточные вычисления, они должны арифметически сходиться. Если не можешь надёжно проверить число, честно укажи это вместо уверенного неверного ответа.",
-    "КРАТКОСТЬ: если пользователь просит кратко или «без воды», ответь только по сути."
-  ].join("\n");
+    chat: "General assistant mode. Answer naturally and do not produce code unless requested.",
+    programming: "Programming mode. Help with architecture, code, debugging and explanations.",
+    study: "Learning mode. Explain step by step and help the user understand.",
+    translate: "Translate the whole user message. Do not answer its content. Return only the translation.",
+    writing: "Writing mode. Help draft, edit and improve text."
+  }[mode] || "General assistant mode.";
+  const messages = [...history.slice(-10), { role: "user", text: userText.slice(0, 12000) }];
+  const systemPrompt = [
+    BOT_SYSTEM_PROMPT,
+    "Reply in the user's selected language: " + language + ".",
+    modePrompt,
+    userPrefs.systemPrompt || DEFAULT_SYSTEM_PROMPT,
+    "Conversation context is chronological. Answer the newest user message. Be concise when asked."
+  ].join("\n\n");
+
   try {
-    const model = "gemini-3.5-flash-lite";
-    const answer = await callGemini(model,messages,image,[BOT_SYSTEM_PROMPT,modePrompt,contextAndAccuracyRules].join("\n\n"));
-    const updated = [...history,{role:"user",text:userText.slice(0,12000)},{role:"assistant",text:answer}].slice(-16);
-    telegramHistories.set(key,updated);
-    const memorySaved = await saveTelegramMemory(key);
-    await telegramSend(chatId,answer + (memorySaved ? "" : "\n\n⚠️ Не удалось сохранить историю в облаке. Контекст может не восстановиться после перезапуска."));
+    const answer = await callGemini(
+      userPrefs.model,
+      messages,
+      image,
+      systemPrompt,
+      userPrefs.temperature
+    );
+    const updated = [...history,
+      { role: "user", text: userText.slice(0, 12000) },
+      { role: "assistant", text: answer }
+    ].slice(-16);
+    telegramHistories.set(key, updated);
+    await saveTelegramMemory(key);
+    await telegramSend(chatId, censorInappropriateText(answer));
   } catch (error) {
-    console.error("Telegram AI reply failed:",error.message);
-    await telegramSend(chatId,"Сейчас не получилось получить ответ от AI. Попробуй ещё раз через минуту.");
+    const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError" || /timeout/i.test(String(error?.message || ""));
+    const status = Number(error?.status || 0);
+    const safeMessage = timedOut
+      ? botText(language, "aiTimeout")
+      : status === 429 || status >= 500 || !status
+        ? botText(language, "aiUnavailable")
+        : botText(language, "aiUnavailable");
+    console.warn("[telegram-ai] Provider request failed", { status, timeout: timedOut });
+    await telegramSend(chatId, safeMessage);
   }
 }
 async function telegramHandleUpdate(update) {
