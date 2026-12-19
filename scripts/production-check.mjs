@@ -1,7 +1,7 @@
 import fs from "node:fs";
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
-const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css","interface-fix.css","vortex-system.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
+const css=["styles.css","polish.css","release-polish.css","mobile-final.css","levels.css","interface-fix.css","vortex-system.css","production-ui.css"].map(file=>fs.readFileSync(file,"utf8")).join("\n");
 const server=fs.readFileSync("server.js","utf8");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,index)=>ids.indexOf(id)!==index);
@@ -30,7 +30,7 @@ const checks=[
  ["Chat upload input is hidden while the attach button remains wired",html.includes('id="chatFileInput" style="display:none!important"')&&app.includes("on('#attachFileButton','click'")&&css.includes("#view-assistant.active #chatFileInput{display:none!important;")],
  ["Only Gemini Flash-Lite is available",server.includes('const GEMINI_MODEL = "gemini-3.5-flash-lite"')&&app.includes("'gemini-3.5-flash-lite':'Flash-Lite'")&&html.includes('value="gemini:gemini-3.5-flash-lite"')&&!/deepseek|openai|gpt-6|gemini-3.8-flash|gemini-4-argon/i.test(server+app+html)],
  ["Feature icons use inline SVG artwork",!/<span class="tool-icon [^"]+">[^<]*[▤⌘◷✧◌✎◎◉]/u.test(html)&&css.includes(".tool-icon svg")],
- ["Mobile navigation has five balanced destinations",css.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important")],
+ ["Mobile navigation has four balanced destinations",html.includes('<nav class="mobile-nav"')&&((html.match(/<nav class="mobile-nav"[\s\S]*?<\/nav>/)||[""])[0].match(/data-view=/g)||[]).length===4&&css.includes("grid-template-columns:repeat(4,minmax(0,1fr))!important")],
  ["Default release appearance avoids animated snowfall",app.includes("snow:false")&&app.includes("ambientGlow:false")&&app.includes("vortex-release-visual-v1")],
  ["Telegram direct chat accepts photos and MP4 video",server.includes("telegramDownloadMedia")&&server.includes("message.photo")&&server.includes("message.video")&&server.includes("callGemini(model,messages,image")],
  ["AI uses one provider without hidden fallback",server.includes("await callGemini(GEMINI_MODEL")&&!server.includes("fallbackChatResponse")&&!server.includes("callDeepSeek")&&!server.includes("callOpenAI")],
@@ -59,7 +59,7 @@ const checks=[
  ["Theme picker has four working theme controls",["galaxy","winter","midnight","light"].every(theme=>html.includes('data-theme-choice="'+theme+'"'))&&app.includes("const button=event.target.closest('[data-theme-choice]')")&&app.includes("appearance.theme=theme")],
  ["Quick access command palette has navigation, chat search and keyboard shortcut",html.includes('id="commandDialog"')&&html.includes('id="commandResults"')&&app.includes("function openCommandPalette()")&&app.includes("event.metaKey||event.ctrlKey")&&app.includes("data-command-chat")],
  ["Unified design layer loads last after legacy styles",html.indexOf("/vortex-system.css?v=")>html.indexOf("/interface-fix.css?v=")&&css.includes(".command-dialog")],
- ["Final mobile navigation uses five equal columns",/\.mobile-nav\{[\s\S]*?grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/.test(css)&&css.includes("env(safe-area-inset-bottom)")],
+ ["Final mobile navigation uses four equal columns",/\.mobile-nav\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/.test(css)&&css.includes("env(safe-area-inset-bottom)")],
  ["Galaxy Ice uses a restrained ice-blue palette",app.includes("theme:'galaxy'")&&css.includes("body[data-theme=\"galaxy\"]")&&css.includes("--vx-ice:#91dff1")]
 
 ];
