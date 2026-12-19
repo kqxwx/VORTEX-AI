@@ -19,7 +19,9 @@ const EN = {
   openApp: "Open VORTEX AI",
   settingsHint: "To change a setting, use /model or /lang.",
   invalidModel: "That model is not available. Choose one from the buttons below.",
-  invalidLanguage: "Choose RU, EN or UK using the buttons below."
+  invalidLanguage: "Choose RU, EN or UK using the buttons below.",
+  temperature: "Temperature saved: {value}",
+  promptSaved: "System prompt saved."
 };
 
 const RU = {
@@ -41,7 +43,9 @@ const RU = {
   openApp: "Открыть VORTEX AI",
   settingsHint: "Чтобы изменить настройку, используй /model или /lang.",
   invalidModel: "Эта модель недоступна. Выбери модель кнопкой ниже.",
-  invalidLanguage: "Выбери RU, EN или UK кнопками ниже."
+  invalidLanguage: "Выбери RU, EN или UK кнопками ниже.",
+  temperature: "Температура сохранена: {value}",
+  promptSaved: "Системный промт сохранён."
 };
 
 const UK = {
@@ -63,7 +67,9 @@ const UK = {
   openApp: "Відкрити VORTEX AI",
   settingsHint: "Щоб змінити налаштування, використовуй /model або /lang.",
   invalidModel: "Ця модель недоступна. Вибери модель кнопкою нижче.",
-  invalidLanguage: "Вибери RU, EN або UK кнопками нижче."
+  invalidLanguage: "Вибери RU, EN або UK кнопками нижче.",
+  temperature: "Температуру збережено: {value}",
+  promptSaved: "Системний промт збережено."
 };
 
 const CATALOG = Object.freeze({ en: EN, ru: RU, uk: UK });
