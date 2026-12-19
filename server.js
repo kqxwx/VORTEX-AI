@@ -296,7 +296,9 @@ const server = http.createServer(async (req,res) => {
     processedTelegramWebhookUpdates.add(updateId);
     if (processedTelegramWebhookUpdates.size > 5000) processedTelegramWebhookUpdates.clear();
     send(res,200,{ok:true});
-    setImmediate(() => telegramHandleUpdate(update).catch(error => console.error("Telegram webhook update failed:",error.message)));
+    setImmediate(() => telegramHandleUpdate(update).catch(error => {
+      console.warn("[telegram-webhook] Update failed", { updateId, reason: "handler_error" });
+    }));
     return;
   }
   if (pathname === "/api/progress") {
