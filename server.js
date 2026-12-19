@@ -294,7 +294,10 @@ const server = http.createServer(async (req,res) => {
     if (!updateId) return send(res,200,{ok:true,ignored:true});
     if (processedTelegramWebhookUpdates.has(updateId)) return send(res,200,{ok:true,duplicate:true});
     processedTelegramWebhookUpdates.add(updateId);
-    if (processedTelegramWebhookUpdates.size > 5000) processedTelegramWebhookUpdates.clear();
+    if (processedTelegramWebhookUpdates.size > 5000) {
+      const oldest = [...processedTelegramWebhookUpdates].slice(0, 1000);
+      for (const id of oldest) processedTelegramWebhookUpdates.delete(id);
+    }
     send(res,200,{ok:true});
     setImmediate(() => telegramHandleUpdate(update).catch(error => {
       console.warn("[telegram-webhook] Update failed", { updateId, reason: "handler_error" });
