@@ -800,7 +800,7 @@ async function telegramHandleUpdate(update) {
 
   const command = telegramCommand(text);
   if (command) {
-    const { name, args } = command;
+    const { name } = command;
     if (name === "start") {
       recordBotStart(userId, update.update_id);
       await telegramSend(chatId, botText(language, "welcome"), { reply_markup: botAppKeyboard(language) });
