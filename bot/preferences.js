@@ -112,6 +112,7 @@ class PreferenceStore {
       });
       if (!response.ok) throw new Error("storage unavailable");
     } catch {
+      this.saveLocal();
       console.warn("[bot-preferences] Remote preferences unavailable; local copy retained.");
     }
   }
