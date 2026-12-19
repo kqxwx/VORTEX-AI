@@ -887,16 +887,16 @@ const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
 const processedTelegramWebhookUpdates = new Set();
 
 async function configureTelegramMenuButton(){
-  const configuredUrl=String(process.env.TELEGRAM_MINI_APP_URL||"").trim();
+  const configuredUrl = String(process.env.TELEGRAM_MINI_APP_URL || "").trim();
   if (!/^https:\/\/[^ ]+$/i.test(configuredUrl)) {
-    await telegramCall("setChatMenuButton",{menu_button:{type:"default"}});
-    return {url:null};
+    await telegramCall("setChatMenuButton", { menu_button: { type: "default" } });
+    return { url: null };
   }
-  const url=configuredUrl;
-  await telegramCall("setChatMenuButton",{menu_button:{type:"web_app",text:"Открыть",web_app:{url}}});
-  return {url};
+  await telegramCall("setChatMenuButton", {
+    menu_button: { type: "web_app", text: "Open", web_app: { url: configuredUrl } }
+  });
+  return { url: configuredUrl };
 }
-
 async function startTelegramBot() {
   if (!TELEGRAM_TOKEN) {
     console.log("Telegram bot is not started: TELEGRAM_BOT_TOKEN is not set.");
