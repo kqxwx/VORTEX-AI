@@ -414,26 +414,6 @@ let botMaintenanceStateLoaded=false;
 try{const saved=JSON.parse(fs.readFileSync(BOT_MAINTENANCE_FILE,"utf8"));if(saved&&typeof saved.enabled==="boolean"){botMaintenance={...botMaintenance,...saved};botMaintenanceStateLoaded=true;}}catch{}
 function saveBotMaintenance(){try{fs.mkdirSync(path.dirname(BOT_MAINTENANCE_FILE),{recursive:true});const temp=BOT_MAINTENANCE_FILE+".tmp";fs.writeFileSync(temp,JSON.stringify(botMaintenance),{mode:0o600});fs.renameSync(temp,BOT_MAINTENANCE_FILE);return true;}catch(error){console.error("Bot maintenance state save failed:",error.message);return false;}}
 if(!botMaintenanceStateLoaded)saveBotMaintenance();
-function ownerBotKeyboard(){return {keyboard:[[{text:"⚙️ Управление ботом"}],[{text:botMaintenance.enabled?"🟢 Открыть бота":"🔴 Закрыть на техработы"},{text:"📊 Статус бота"}],[{text:"👥 Пользователи"}],[{text:"📢 Разослать всем"}],[{text:"✏️ Изменить сообщение техработ"}]],resize_keyboard:true,is_persistent:true};}
-async function sendOwnerUserList(chatId){
-  const ids=[...telegramHistories.keys()];
-  if(!ids.length){await telegramSend(chatId,"Пока нет пользователей в списке.",{reply_markup:ownerBotKeyboard()});return;}
-  await telegramSend(chatId,"👥 Пользователи бота\nВсего чатов: "+ids.length);
-  for(let offset=0;offset<ids.length;offset+=15){
-    const lines=[];
-    for(const id of ids.slice(offset,offset+15)){
-      try{
-        const user=await telegramCall("getChat",{chat_id:id});
-        const fullName=[user.first_name,user.last_name].filter(Boolean).join(" ")||"Без имени";
-        lines.push((offset+lines.length+1)+". "+fullName+(user.username?" (@"+user.username+")":" (без username)")+"\nID: "+id);
-      }catch(error){lines.push((offset+lines.length+1)+". Пользователь недоступен\nID: "+id);}
-    }
-    await telegramSend(chatId,lines.join("\n\n"));
-  }
-  await telegramSend(chatId,"Конец списка.",{reply_markup:ownerBotKeyboard()});
-}
-
-
 async function broadcastToTelegramUsers(text) {
   const recipients=[...telegramHistories.keys()];
   let sent=0,failed=0;
@@ -907,11 +887,7 @@ async function telegramHandleUpdate(update) {
     return;
   }
 
-  // The owner controls stay isolated from normal user commands.
-  if (owner && text === "⚙️ Управление ботом") {
-    await telegramSend(chatId, "VORTEX AI\n" + (botMaintenance.enabled ? "Техработы включены" : "Бот работает"), { reply_markup: ownerBotKeyboard() });
-    return;
-  }
+
 
 
 
