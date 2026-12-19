@@ -694,104 +694,179 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
     await telegramSend(chatId, safeMessage);
   }
 }
-async function telegramHandleUpdate(update) {
-  const message = update.message;
-  if (!message || !message.chat || message.chat.type !== "private" || !message.from || message.from.is_bot) return;
-  const chatId = message.chat.id;
-  if(!telegramHistories.has(String(chatId))){telegramHistories.set(String(chatId),[]);saveTelegramMemory(chatId).catch(error=>console.warn("Could not register Telegram user:",error.message));}
-  const text = String(message.text || message.caption || "").trim();
-  const photo=Array.isArray(message.photo)&&message.photo.length?message.photo[message.photo.length-1]:null;
-  const mediaDocument=message.document&&/^(image\/(jpeg|png|webp)|video\/mp4)$/.test(String(message.document.mime_type||""))?message.document:null;
-  const video=message.video&&String(message.video.mime_type||"video/mp4")==="video/mp4"?message.video:null;
-  const media=photo?{fileId:photo.file_id,mimeType:"image/jpeg",limit:5*1024*1024}:video?{fileId:video.file_id,mimeType:"video/mp4",limit:6*1024*1024}:mediaDocument?{fileId:mediaDocument.file_id,mimeType:mediaDocument.mime_type,limit:mediaDocument.mime_type.startsWith("video/")?6*1024*1024:5*1024*1024}:null;
-  if (!text&&!media) {
-    await telegramSend(chatId,"Пришли текст, фото или видео MP4 — я помогу разобрать содержимое.");
-    return;
-  }
+function botInlineKeyboard(rows) {
+  return { inline_keyboard: rows };
+}
 
-  const owner=isAdminUser(message.from);
-  if(owner&&text==="⚙️ Управление ботом"){await telegramSend(chatId,"Панель управления VORTEX AI\n\n"+(botMaintenance.enabled?"🔴 Бот закрыт":"🟢 Бот работает"),{reply_markup:ownerBotKeyboard()});return;}
-  if(owner&&text==="👥 Пользователи"){await sendOwnerUserList(chatId);return;}
+function botAppKeyboard(language) {
+  const url = String(process.env.TELEGRAM_MINI_APP_URL || "").trim();
+  if (!/^https:\/\/[^ ]+$/i.test(url)) return undefined;
+  return { inline_keyboard: [[{ text: botText(language, "openApp"), web_app: { url } }]] };
+}
 
-  if(owner&&text==="📢 Разослать всем"){
-    telegramModes.set("owner-broadcast:"+chatId,"compose");
-    await telegramSend(chatId,"📢 Рассылка всем пользователям\n\nОтправь одним сообщением текст, который нужно доставить всем пользователям, ранее запускавшим бота. Перед отправкой будет подтверждение.",{reply_markup:{force_reply:true}});
-    return;
-  }
-  if(owner&&telegramModes.get("owner-broadcast:"+chatId)==="compose"){
-    telegramModes.set("owner-broadcast:"+chatId,"confirm");
-    telegramModes.set("owner-broadcast-text:"+chatId,text.slice(0,4000));
-    await telegramSend(chatId,"Предпросмотр рассылки:\n\n"+text.slice(0,3500)+ "\n\nПолучателей: "+telegramHistories.size,{reply_markup:{keyboard:[[{text:"✅ Подтвердить рассылку"},{text:"❌ Отменить рассылку"}]],resize_keyboard:true}});
-    return;
-  }
-  if(owner&&telegramModes.get("owner-broadcast:"+chatId)==="confirm"&&(text==="✅ Подтвердить рассылку"||text==="❌ Отменить рассылку")){
-    const content=telegramModes.get("owner-broadcast-text:"+chatId)||"";
-    telegramModes.delete("owner-broadcast:"+chatId);telegramModes.delete("owner-broadcast-text:"+chatId);
-    if(text==="❌ Отменить рассылку"){await telegramSend(chatId,"Рассылка отменена.",{reply_markup:ownerBotKeyboard()});return;}
-    await telegramSend(chatId,"Рассылка началась. Не закрывай бота до завершения.");
-    const result=await broadcastToTelegramUsers(content);
-    await telegramSend(chatId, "📢 Рассылка завершена\nУспешно: "+result.sent+ "\nОшибок: "+result.failed+ "\nВсего получателей: "+result.total,{reply_markup:ownerBotKeyboard()});
-    return;
-  }
-  if(owner&&text==="📊 Статус бота"){const me=await telegramCall("getMe").catch(()=>null);await telegramSend(chatId,"📊 Статус VORTEX AI\nРежим: "+(botMaintenance.enabled?"техработы":"работает")+"\nБот: "+(me?"@"+me.username:"ошибка проверки")+"\nПамять: "+(telegramMemoryAvailable?"доступна":"недоступна"),{reply_markup:ownerBotKeyboard()});return;}
-  if(owner&&(text==="🔴 Закрыть на техработы"||text==="🟢 Открыть бота")){botMaintenance.enabled=text.startsWith("🔴");saveBotMaintenance();await telegramSend(chatId,botMaintenance.enabled?"🔴 Бот закрыт для пользователей. Ты можешь продолжать управление.":"🟢 Бот снова открыт для всех.",{reply_markup:ownerBotKeyboard()});return;}
-  if(owner&&text==="✏️ Изменить сообщение техработ"){telegramModes.set("owner-maintenance-message:"+chatId,"pending");await telegramSend(chatId,"Отправь новое сообщение для пользователей во время техработ.",{reply_markup:{force_reply:true}});return;}
-  if(owner&&telegramModes.get("owner-maintenance-message:"+chatId)==="pending"){telegramModes.delete("owner-maintenance-message:"+chatId);botMaintenance.message=text.slice(0,1000);saveBotMaintenance();await telegramSend(chatId,"✅ Сообщение обновлено.",{reply_markup:ownerBotKeyboard()});return;}
-  if(botMaintenance.enabled&&!owner){await telegramSend(chatId,botMaintenance.message);return;}
-  if(media){
-    try{
-      const image=await telegramDownloadMedia(media.fileId,media.mimeType,media.limit);
-      const prompt=text||(media.mimeType.startsWith("video/")?"Проанализируй видео: опиши происходящее, ключевые сцены и важные детали.":"Посмотри на изображение и подробно опиши, что на нём.");
-      await telegramAnswer(chatId,prompt,telegramModes.get(String(chatId))||"chat",image);
-    }catch(error){
-      console.warn("Telegram media processing failed:",error.message);
-      await telegramSend(chatId,error.message||"Не удалось обработать файл. Попробуй отправить его ещё раз.");
+function botSettingsKeyboard(language, selected = "language") {
+  const languages = [
+    { text: "Русский", callback_data: "bot:lang:ru" },
+    { text: "English", callback_data: "bot:lang:en" },
+    { text: "Українська", callback_data: "bot:lang:uk" }
+  ];
+  const models = Object.keys(ALLOWED_MODELS).map(model => ({
+    text: ALLOWED_MODELS[model].label,
+    callback_data: "bot:model:" + model
+  }));
+  return botInlineKeyboard(selected === "model" ? [models] : [languages]);
+}
+
+async function telegramHandleCallback(update) {
+  const query = update.callback_query;
+  if (!query?.from || query.from.is_bot || !query.message?.chat?.id) return;
+  const chatId = query.message.chat.id;
+  const userId = query.from.id;
+  const data = String(query.data || "");
+  const preferences = botPreferences.get(userId);
+  const language = normaliseLanguage(preferences.language);
+  try {
+    if (data.startsWith("bot:lang:")) {
+      const nextLanguage = data.slice("bot:lang:".length);
+      if (!["ru", "en", "uk"].includes(nextLanguage)) {
+        await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(language, "invalidLanguage"), show_alert: true });
+        return;
+      }
+      const saved = await botPreferences.set(userId, { language: nextLanguage });
+      await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(saved.language, "languageSaved", { value: saved.language.toUpperCase() }) });
+      await telegramCall("editMessageText", {
+        chat_id: chatId, message_id: query.message.message_id,
+        text: botText(saved.language, "settings", {
+          language: saved.language.toUpperCase(),
+          model: saved.model,
+          temperature: saved.temperature,
+          prompt: saved.systemPrompt.slice(0, 80)
+        })
+      });
+      return;
     }
-    return;
+    if (data.startsWith("bot:model:")) {
+      const model = data.slice("bot:model:".length);
+      if (!Object.hasOwn(ALLOWED_MODELS, model)) {
+        await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(language, "invalidModel"), show_alert: true });
+        return;
+      }
+      const saved = await botPreferences.set(userId, { model });
+      await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(saved.language, "modelSaved", { value: ALLOWED_MODELS[model].label }) });
+      await telegramCall("editMessageText", {
+        chat_id: chatId, message_id: query.message.message_id,
+        text: botText(saved.language, "settings", {
+          language: saved.language.toUpperCase(),
+          model: saved.model,
+          temperature: saved.temperature,
+          prompt: saved.systemPrompt.slice(0, 80)
+        })
+      });
+      return;
+    }
+  } catch {
+    await telegramCall("answerCallbackQuery", { callback_query_id: query.id, text: botText(language, "aiUnavailable"), show_alert: true }).catch(() => {});
   }
+}
+
+async function telegramHandleUpdate(update) {
+  if (update?.callback_query) return telegramHandleCallback(update);
+  const message = update?.message;
+  if (!message?.chat || message.chat.type !== "private" || !message.from || message.from.is_bot) return;
+
+  const chatId = message.chat.id;
+  const userId = message.from.id;
+  const key = String(chatId);
+  const userKey = String(userId);
+  if (!telegramHistories.has(key)) {
+    telegramHistories.set(key, []);
+    saveTelegramMemory(chatId).catch(() => {});
+  }
+
+  const text = String(message.text || message.caption || "").trim();
+  const preferences = botPreferences.get(userId);
+  const language = normaliseLanguage(preferences.language);
+  const owner = isAdminUser(message.from);
+
   const command = telegramCommand(text);
   if (command) {
-    const {name,args} = command;
-    const modes = {
-      programming:["programming","🧑‍💻 Режим программирования включён. Могу писать код, искать ошибки, объяснять технологии и помогать с проектами."],
-      code:["programming","🧑‍💻 Режим программирования включён. Напиши задачу — подготовлю решение."],
-      study:["study","📚 Режим обучения включён. Могу объяснять темы, решать задачи и помогать с учёбой."],
-      translate:["translate","🌍 Режим переводчика включён. Отправь текст для перевода."],
-      writing:["writing","✍️ Режим работы с текстами включён. Пришли текст или опиши, что нужно написать."],
-      chat:["chat","💬 Обычный режим общения включён."]
-    };
-    if (name === "start" || name === "help") {
-      if(name==="start")recordBotStart(message.from.id,update.update_id);
-      if(!telegramHistories.has(String(chatId)))telegramHistories.set(String(chatId),[]);
-      await saveTelegramMemory(chatId);
-      telegramModes.set(String(chatId),"chat");
-      await telegramSend(chatId,
-        "Привет! Я VORTEX AI 👋\n\nМожешь просто написать мне что угодно — отвечу обычным сообщением, без ненужного кода.\n\nКоманды:\n/programming — программирование и отладка\n/code — режим написания кода\n/study — учёба и объяснения\n/translate — переводчик\n/writing — тексты и редактура\n/chat — обычное общение\n/clear — очистить контекст диалога\n/help — помощь\n\nИли просто напиши «ку» 🙂",owner?{reply_markup:ownerBotKeyboard()}:{});
+    const { name, args } = command;
+    if (name === "start") {
+      recordBotStart(userId, update.update_id);
+      await telegramSend(chatId, botText(language, "welcome"), { reply_markup: botAppKeyboard(language) });
       return;
     }
-    if (name === "clear" || name === "reset") {
-      telegramHistories.delete(String(chatId));
+    if (name === "help") {
+      await telegramSend(chatId, botText(language, "help"), { reply_markup: botAppKeyboard(language) });
+      return;
+    }
+    if (name === "reset") {
+      telegramHistories.delete(key);
       await deleteTelegramMemory(chatId);
-      await telegramSend(chatId,"История и сохранённая память этого чата удалены.");
+      await telegramSend(chatId, botText(language, "resetDone"));
       return;
     }
-    if (modes[name]) {
-      const [mode,reply] = modes[name];
-      telegramModes.set(String(chatId),mode);
-      await telegramSend(chatId,reply);
-      if (args) await telegramAnswer(chatId,args,mode);
+    if (name === "lang") {
+      await telegramSend(chatId, botText(language, "chooseLanguage"), { reply_markup: botSettingsKeyboard(language, "language") });
       return;
     }
-    if (name === "ask") {
-      if (!args) { await telegramSend(chatId,"После /ask напиши свой вопрос."); return; }
-      await telegramAnswer(chatId,args,telegramModes.get(String(chatId)) || "chat");
+    if (name === "model") {
+      await telegramSend(chatId, botText(language, "chooseModel"), { reply_markup: botSettingsKeyboard(language, "model") });
       return;
     }
-    await telegramSend(chatId,"Не знаю такую команду. Напиши /help — покажу список доступных команд.");
+    if (name === "settings") {
+      await telegramSend(chatId, botText(language, "settings", {
+        language: language.toUpperCase(),
+        model: preferences.model,
+        temperature: preferences.temperature,
+        prompt: preferences.systemPrompt.slice(0, 100)
+      }));
+      return;
+    }
+    await telegramSend(chatId, botText(language, "unknownCommand"));
     return;
   }
-  const mode = telegramModes.get(String(chatId)) || "chat";
-  await telegramAnswer(chatId,text,mode);
+
+  // The owner controls stay isolated from normal user commands.
+  if (owner && text === "⚙️ Управление ботом") {
+    await telegramSend(chatId, "VORTEX AI\n" + (botMaintenance.enabled ? "Техработы включены" : "Бот работает"), { reply_markup: ownerBotKeyboard() });
+    return;
+  }
+
+  if (botMaintenance.enabled && !owner) {
+    await telegramSend(chatId, botMaintenance.message);
+    return;
+  }
+
+  const photo = Array.isArray(message.photo) && message.photo.length ? message.photo[message.photo.length - 1] : null;
+  const document = message.document && /^(image\/(jpeg|png|webp)|application\/pdf|text\/plain)$/.test(String(message.document.mime_type || "")) ? message.document : null;
+  const video = message.video && String(message.video.mime_type || "video/mp4") === "video/mp4" ? message.video : null;
+  const media = photo
+    ? { fileId: photo.file_id, mimeType: "image/jpeg", limit: 5 * 1024 * 1024 }
+    : video
+      ? { fileId: video.file_id, mimeType: "video/mp4", limit: 6 * 1024 * 1024 }
+      : document
+        ? { fileId: document.file_id, mimeType: document.mime_type, limit: 5 * 1024 * 1024 }
+        : null;
+
+  if (media) {
+    try {
+      const file = await telegramDownloadMedia(media.fileId, media.mimeType, media.limit);
+      const prompt = text || (media.mimeType.startsWith("video/")
+        ? "Describe the video and its key details."
+        : "Describe the attached image or document.");
+      await telegramAnswer(chatId, prompt, "chat", file, userId);
+    } catch {
+      await telegramSend(chatId, botText(language, "attachmentUnsupported"));
+    }
+    return;
+  }
+
+  if (!text) {
+    await telegramSend(chatId, botText(language, "attachmentUnsupported"));
+    return;
+  }
+  await telegramAnswer(chatId, text, "chat", null, userId);
 }
 const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
 const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
