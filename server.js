@@ -398,14 +398,12 @@ const server = http.createServer(async (req,res) => {
 // Telegram private-chat bot. It is activated when TELEGRAM_BOT_TOKEN is set in Railway.
 const TELEGRAM_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_API = TELEGRAM_TOKEN ? "https://api.telegram.org/bot" + TELEGRAM_TOKEN : null;
-const telegramOffsets = new Map();
 const telegramRateHits = new Map();
 const telegramMemoryFile = path.join(process.env.DATA_DIR || "/tmp", "telegram-memory.json");
 const SUPABASE_URL = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const hasSupabaseMemory = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const telegramHistories = new Map();
-const telegramModes = new Map();
 const telegramMemoryQueues = new Map();
 const botPreferences = new PreferenceStore({dataDir:process.env.DATA_DIR||"/tmp",supabaseUrl:SUPABASE_URL,supabaseKey:SUPABASE_SERVICE_ROLE_KEY});
 const BOT_MAINTENANCE_FILE=path.join(process.env.DATA_DIR||"/tmp","bot-maintenance.json");
