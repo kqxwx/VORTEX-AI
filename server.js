@@ -905,8 +905,15 @@ async function startTelegramBot() {
     {command:"reset",description:"Clear this conversation"},
     {command:"settings",description:"Show your preferences"}
   ];
-  const domain = String(process.env.RAILWAY_PUBLIC_DOMAIN || "vortex-ai-production-202dd523.up.railway.app").replace(/^https?:\/\//, "").replace(/\/$/, "");
-  const webhookUrl = "https://" + domain + TELEGRAM_WEBHOOK_PATH;
+  const webhookUrl = String(process.env.TELEGRAM_WEBHOOK_URL || (
+    process.env.RAILWAY_PUBLIC_DOMAIN
+      ? "https://" + String(process.env.RAILWAY_PUBLIC_DOMAIN).replace(/^https?:\/\//, "").replace(/\/$/, "") + TELEGRAM_WEBHOOK_PATH
+      : ""
+  )).trim();
+  if (!/^https:\/\/[^ ]+\/telegram\/webhook$/i.test(webhookUrl)) {
+    console.error("[telegram-webhook] Configure TELEGRAM_WEBHOOK_URL or RAILWAY_PUBLIC_DOMAIN.");
+    return;
+  }
   try {
     await telegramCall("setWebhook", {
       url: webhookUrl,
