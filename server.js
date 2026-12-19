@@ -791,7 +791,8 @@ async function telegramHandleCallback(update) {
           model: saved.model,
           temperature: saved.temperature,
           prompt: saved.systemPrompt.slice(0, 80)
-        })
+        }),
+        reply_markup: botPreferenceActionKeyboard(saved.language)
       });
       return;
     }
@@ -810,7 +811,8 @@ async function telegramHandleCallback(update) {
           model: saved.model,
           temperature: saved.temperature,
           prompt: saved.systemPrompt.slice(0, 80)
-        })
+        }),
+        reply_markup: botPreferenceActionKeyboard(saved.language)
       });
       return;
     }
