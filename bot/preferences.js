@@ -41,6 +41,9 @@ class PreferenceStore {
     this.records = new Map();
     this.queues = new Map();
     this.loadLocal();
+    this.loadRemote().catch(() => {
+      console.warn("[bot-preferences] Remote preferences unavailable; local fallback remains active.");
+    });
   }
 
   loadLocal() {
@@ -94,6 +97,24 @@ class PreferenceStore {
     return next.finally(() => {
       if (this.queues.get(key) === next) this.queues.delete(key);
     });
+  }
+
+  async loadRemote() {
+    if (!this.supabaseEnabled) return;
+    const headers = { apikey: this.supabaseKey };
+    if (!this.supabaseKey.startsWith("sb_secret_")) headers.Authorization = "Bearer " + this.supabaseKey;
+    const response = await fetch(this.supabaseUrl + "/rest/v1/telegram_preferences?select=user_id,preferences", {
+      headers,
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error("storage unavailable");
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("invalid storage response");
+    for (const row of rows) {
+      if (!row || row.user_id === undefined) continue;
+      if (!this.records.has(String(row.user_id))) this.records.set(String(row.user_id), normalisePreferences(row.preferences));
+    }
+    this.saveLocal();
   }
 
   async saveRemote(userId, preferences) {
