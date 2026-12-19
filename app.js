@@ -19,7 +19,7 @@ document.addEventListener('focusin',event=>{if(event.target.matches('input,texta
 document.addEventListener('focusout',()=>{vortexInputFocused=false;setTimeout(syncAppViewport,180)});
 const API={chat:'/api/chat',health:'/api/health',analytics:'/api/analytics/open',admin:'/api/admin/stats',adminControl:'/api/admin/control',adminMaintenance:'/api/admin/maintenance',adminBroadcast:'/api/admin/broadcast',adminMenu:'/api/admin/menu-button'};
 const KEYS={appearance:'vortex-appearance',name:'vortex-name',bio:'vortex-profile-bio',status:'vortex-profile-status',goal:'vortex-profile-goal',model:'vortex-model',prefs:'vortex-ai-prefs',history:'vortex-conversations',tasks:'vortex-tasks',projects:'vortex-projects',layout:'vortex-dashboard',save:'vortex-save-history'};
-const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',saveHistory:true};
+const defaults={language:'Автоматически',style:'Естественный и дружелюбный',detail:'Сбалансированно',instructions:'',temperature:0.7,saveHistory:true};
 const cardDefaults=[{id:'hero',label:'Главный баннер',hidden:false},{id:'assistant',label:'AI-ассистент',hidden:false},{id:'study',label:'Обучение',hidden:false},{id:'planner',label:'Планировщик',hidden:false},{id:'translate',label:'Переводчик',hidden:false},{id:'secretary',label:'AI-секретарь',hidden:false},{id:'play',label:'Перезагрузка',hidden:false},{id:'tasks',label:'Задачи на сегодня',hidden:false},{id:'projects',label:'Проекты',hidden:false}];
 const modelDefault='gemini:gemini-3.5-flash-lite';
 function read(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw)}catch{return fallback}}
@@ -422,7 +422,7 @@ async function sendToAI(overrideText){
  chatHistory.push({role:'user',text:text});input.value='';attachedFile=null;$('#attachmentPreview').hidden=true;$('#chatFileInput').value='';saveChats();renderChat();setSending(true);
  const placeholder={role:'assistant',text:'Думаю…'};chatHistory.push(placeholder);renderChat();
  try{
-  const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||modelDefault,messages:chatHistory.filter(m=>m!==placeholder).slice(-20),image:image,instructions:buildInstructions(),initData:tg?.initData||''})});
+  const response=await fetch(API.chat,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modelSelector?.value||modelDefault,messages:chatHistory.filter(m=>m!==placeholder).slice(-20),image:image,instructions:buildInstructions(),temperature:prefs.temperature??0.7,initData:tg?.initData||''})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Ошибка AI-сервера ('+response.status+')');
   placeholder.text=censorVortexText(data.text||'Не удалось получить текстовый ответ.');
@@ -607,9 +607,10 @@ document.addEventListener('keydown',event=>{
  next.focus();
 });
 activateSettingsTab(document.querySelector('.settings-tab.active')?.dataset.settingsTab||'design');
-function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#saveChatHistory').checked=prefs.saveHistory}
+function syncPrefsUI(){$('#prefLanguage').value=prefs.language;$('#prefStyle').value=prefs.style;$('#prefDetail').value=prefs.detail;$('#customInstructions').value=prefs.instructions;$('#aiTemperature').value=String(prefs.temperature??0.7);$('#aiTemperatureValue').textContent=Number(prefs.temperature??0.7).toFixed(1);$('#saveChatHistory').checked=prefs.saveHistory}
 syncPrefsUI();
-on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200)};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
+on('#aiTemperature','input',e=>{$('#aiTemperatureValue').textContent=Number(e.target.value).toFixed(1)});
+on('#saveAIPrefs','click',()=>{prefs={...prefs,language:$('#prefLanguage').value,style:$('#prefStyle').value,detail:$('#prefDetail').value,instructions:$('#customInstructions').value.trim().slice(0,1200),temperature:Math.max(0,Math.min(1.5,Number($('#aiTemperature').value)||0))};write(KEYS.prefs,prefs);toast('Настройки AI сохранены')});
 on('#saveChatHistory','change',e=>{prefs.saveHistory=e.target.checked;write(KEYS.prefs,prefs);if(!prefs.saveHistory){remove(KEYS.history);remove('vortex-chat');clearCloudChats()}else saveChats();toast(prefs.saveHistory?'История будет сохраняться':'История больше не сохраняется')});
 function renderPersonalProfile(){
  const name=savedNameState||tgUser?.first_name||'Пользователь VORTEX';
