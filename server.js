@@ -833,7 +833,7 @@ async function telegramHandleUpdate(update) {
     return;
   }
 
-  if (botMaintenance.enabled && !owner) {
+  if (botMaintenance.enabled && !owner && !["start","help","model","lang","settings","reset"].includes(command?.name)) {
     await telegramSend(chatId, botMaintenance.message);
     return;
   }
