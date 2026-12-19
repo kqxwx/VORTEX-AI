@@ -843,16 +843,6 @@ async function telegramHandleUpdate(update) {
 
 
   const command = telegramCommand(text);
-  if (waitingForPrompt && promptReply && !command) {
-    telegramModes.delete(String(userId));
-    if (text.length > 3000) {
-      await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
-      return;
-    }
-    const saved = await botPreferences.set(userId, { systemPrompt: text });
-    await telegramSend(chatId, botText(saved.language, "promptSaved"), { reply_markup: botPreferenceActionKeyboard(saved.language) });
-    return;
-  }
 
   if (command) {
     const { name } = command;
@@ -894,12 +884,12 @@ async function telegramHandleUpdate(update) {
 
 
 
-  if (botMaintenance.enabled && !owner) {
+  if (botMaintenance.enabled && !owner && !command) {
     await telegramSend(chatId, botMaintenance.message);
     return;
   }
 
-  if (waitingForPrompt && promptReply) {
+  if (waitingForPrompt && promptReply && !command) {
     telegramModes.delete(String(userId));
     if (text.length > 3000) {
       await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
