@@ -767,6 +767,7 @@ async function telegramHandleCallback(update) {
     }
     if (data === "bot:action:prompt") {
       await telegramCall("answerCallbackQuery", { callback_query_id: query.id });
+      telegramModes.set(String(userId), "system-prompt");
       await telegramSend(chatId, language === "ru"
         ? "Пришли новый системный промт одним сообщением (до 3000 символов)."
         : language === "uk"
@@ -835,6 +836,17 @@ async function telegramHandleUpdate(update) {
   const preferences = botPreferences.get(userId);
   const language = normaliseLanguage(preferences.language);
   const owner = isAdminUser(message.from);
+
+  if (telegramModes.get(String(userId)) === "system-prompt") {
+    telegramModes.delete(String(userId));
+    if (text.length > 3000) {
+      await telegramSend(chatId, language === "ru" ? "Слишком длинный промт: максимум 3000 символов." : language === "uk" ? "Промт задовгий: максимум 3000 символів." : "Prompt too long: maximum 3000 characters.");
+      return;
+    }
+    const saved = await botPreferences.set(userId, { systemPrompt: text });
+    await telegramSend(chatId, botText(saved.language, "promptSaved"), { reply_markup: botPreferenceActionKeyboard(saved.language) });
+    return;
+  }
 
   const command = telegramCommand(text);
   if (command) {
