@@ -613,7 +613,7 @@ async function telegramDownloadMedia(fileId,mimeType,maxBytes) {
   return { mimeType, data: bytes.toString("base64") };
 }
 async function telegramSend(chatId, text, extra = {}) {
-  const value = String(text || "Не получилось сформировать ответ. Попробуй ещё раз.").trim();
+  const value = String(text || "Unable to generate a response. Please try again.").trim();
   const chunks = [];
   for (let i=0;i<value.length;i+=3900) chunks.push(value.slice(i,i+3900));
   for (const chunk of chunks) {
