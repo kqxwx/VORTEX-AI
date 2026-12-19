@@ -639,6 +639,12 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
   const key = String(chatId);
   const userPrefs = botPreferences.get(userId);
   const language = normaliseLanguage(userPrefs.language);
+  if (telegramRateHits.size > 20000) {
+    for (const [id, times] of telegramRateHits) {
+      if (!times.length || Date.now() - times[times.length - 1] > 120_000) telegramRateHits.delete(id);
+    }
+    if (telegramRateHits.size > 30000) telegramRateHits.clear();
+  }
   const recent = (telegramRateHits.get(key) || []).filter(time => Date.now() - time < 60_000);
   const limit = isAdminUser({ id: userId }) ? 30 : 12;
   if (recent.length >= limit) {
