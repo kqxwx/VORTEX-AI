@@ -186,7 +186,7 @@ async function callGemini(model, messages, image, instructions, temperature=0.7)
   });
   const data = await upstream.json().catch(() => ({}));
   if (!upstream.ok) {
-    const error = new Error(String(data?.error?.message || "Ошибка Gemini API.").slice(0,350));
+    const error = new Error("Gemini provider returned an unsuccessful response");
     error.status = upstream.status;
     throw error;
   }
