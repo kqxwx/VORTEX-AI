@@ -11,7 +11,7 @@ VORTEX AI is a Telegram bot with an optional Telegram Mini App and a private AI 
 - \`/reset\` — clear this conversation.
 - \`/settings\` — show the active user preferences.
 
-Language and model selection use inline buttons. The bot does not send repeated promotional Mini App links; an optional **Open VORTEX AI** button is shown only when \`TELEGRAM_MINI_APP_URL\` is set to a valid HTTPS URL.
+Language and model selection use inline buttons; the same settings screen exposes temperature and system-prompt editing. The bot does not send repeated promotional Mini App links; an optional **Open VORTEX AI** button is shown only when \`TELEGRAM_MINI_APP_URL\` is set to a valid HTTPS URL.
 
 ## Requirements
 
@@ -60,6 +60,14 @@ alter table public.telegram_preferences enable row level security;
 \`\`\`
 
 The service role key remains on the server only. If Supabase is unavailable, the local preferences file remains the fallback.
+
+## AI provider limits
+
+The current bot adapter is Gemini Flash-Lite only. `ALLOWED_MODELS` intentionally rejects unknown model IDs; adding another provider requires a server-side adapter and a corresponding environment variable. There is no silent provider switch: provider failures return a localized retry message while user preferences and chat history remain available.
+
+## Checks
+
+`npm run check:bot` runs JavaScript syntax checks and the built-in preference/i18n self-tests. `npm run check` also runs the existing web-app production checks. This repository's bot code is plain JavaScript, so there is no TypeScript compiler or TypeScript typecheck step.
 
 ## Deploy
 
