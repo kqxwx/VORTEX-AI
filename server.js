@@ -902,6 +902,8 @@ async function telegramHandleUpdate(update) {
 
 
 
+
+
   // The owner controls stay isolated from normal user commands.
   if (owner && text === "⚙️ Управление ботом") {
     await telegramSend(chatId, "VORTEX AI\n" + (botMaintenance.enabled ? "Техработы включены" : "Бот работает"), { reply_markup: ownerBotKeyboard() });
