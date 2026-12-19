@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { translate: botText, normaliseLanguage } = require("./bot/i18n");
-const { PreferenceStore, ALLOWED_MODELS, DEFAULT_SYSTEM_PROMPT } = require("./bot/preferences");
+const { PreferenceStore, ALLOWED_MODELS, DEFAULT_MODEL, DEFAULT_SYSTEM_PROMPT } = require("./bot/preferences");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
@@ -194,6 +194,63 @@ async function callGemini(model, messages, image, instructions, temperature=0.7)
   if (!text) throw Object.assign(new Error("Gemini не вернул текстовый ответ."),{status:502});
   return text;
 }
+
+async function callOpenAICompatible(model, messages, instructions, temperature = 0.7) {
+  const apiKey = String(process.env.AI_COMPATIBLE_API_KEY || "").trim();
+  const baseUrl = String(process.env.AI_COMPATIBLE_BASE_URL || "").trim().replace(/\/+$/, "");
+  if (!apiKey || !baseUrl) {
+    const error = new Error("AI-compatible provider is not configured");
+    error.status = 503;
+    throw error;
+  }
+
+  const endpoint = /\/chat\/completions$/i.test(baseUrl)
+    ? baseUrl
+    : baseUrl + "/chat/completions";
+  const requestMessages = [];
+  if (instructions) requestMessages.push({ role: "system", content: instructions });
+  for (const item of messages) {
+    requestMessages.push({
+      role: item.role === "assistant" ? "assistant" : "user",
+      content: String(item.text || "")
+    });
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + apiKey
+    },
+    body: JSON.stringify({
+      model,
+      messages: requestMessages,
+      temperature,
+      max_tokens: 4096
+    }),
+    signal: AbortSignal.timeout(45_000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error("AI-compatible provider returned an unsuccessful response");
+    error.status = response.status;
+    throw error;
+  }
+
+  const content = data?.choices?.[0]?.message?.content;
+  const answer = typeof content === "string"
+    ? content.trim()
+    : Array.isArray(content)
+      ? content.map(part => typeof part?.text === "string" ? part.text : "").join("").trim()
+      : "";
+  if (!answer) {
+    const error = new Error("AI-compatible provider returned an empty response");
+    error.status = 502;
+    throw error;
+  }
+  return answer;
+}
+
 function censorInappropriateText(value) {
   let text = String(value ?? "");
   const explicitRoleplay = /(?:кошк[аоы]?[- ]?тян|catgirl|няшк|мяу.{0,50}(?:хозяин|господин)|(?:хозяин|господин).{0,50}мяу|побуду.{0,35}(?:тво|ваш).{0,20}(?:кошк|девочк)|(?:тво|ваш).{0,20}(?:кошк|девочк).{0,35}(?:приказ|служить|послуш)|(?:приказ|команд).{0,35}(?:хозяин|господин))/iu;
