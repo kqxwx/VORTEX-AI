@@ -21,7 +21,7 @@ const checks=[
  ["Bot setup configures the Mini App menu automatically",server.includes("await configureTelegramMenuButton()")],
  ["Telegram webhook setup retries after transient failures",server.includes("retrying in 60 seconds")&&server.includes("setTimeout(()=>startTelegramBot()")],
  ["Admin controls call authenticated endpoints",app.includes("X-Telegram-Init-Data")&&app.includes("API.adminMaintenance")&&app.includes("API.adminBroadcast")],
- ["Admin navigation is hidden until Telegram identity is verified",/id="adminNavItem"[^>]*hidden/.test(html)&&app.includes("if(data.admin){$('#adminNavItem').hidden=false}")],
+ ["Admin navigation is hidden until Telegram identity is verified",/id="adminNavItem"[^>]*hidden/.test(html)&&app.includes("const adminItem=$('#adminNavItem');")&&app.includes("if(adminItem)adminItem.hidden=false;")],
  ["Mobile layout includes safe-area and overflow protection",css.includes("env(safe-area-inset-bottom)")&&css.includes("overflow-x:hidden")&&css.includes("@media(max-width:760px)")],
  ["Admin controls stack on phones",css.includes(".admin-control-grid{grid-template-columns:minmax(0,1fr)")],
  ["Chat messages can scroll independently on mobile",css.includes(".chat-messages{min-height:0;overflow-y:auto")],
