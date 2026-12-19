@@ -931,8 +931,13 @@ async function startTelegramBot() {
     const me = await telegramCall("getMe");
     console.log("Telegram webhook enabled: @" + me.username + " -> " + webhookUrl);
   } catch (error) {
-    console.error("Telegram webhook setup failed; retrying in 60 seconds:",error.message);
-    const retry=setTimeout(()=>startTelegramBot().catch(err=>console.error("Telegram setup retry failed:",err.message)),60_000);
+    console.error("[telegram-webhook] Setup failed; retrying in 60 seconds.", {
+      status: Number(error?.status || 0),
+      reason: error?.name === "TimeoutError" ? "timeout" : "request_failed"
+    });
+    const retry = setTimeout(() => startTelegramBot().catch(() => {
+      console.error("[telegram-webhook] Retry failed.");
+    }), 60_000);
     retry.unref?.();
   }
 }
