@@ -838,10 +838,6 @@ async function telegramHandleUpdate(update) {
   const preferences = botPreferences.get(userId);
   const language = normaliseLanguage(preferences.language);
   const owner = isAdminUser(message.from);
-
-
-
-
   const command = telegramCommand(text);
 
   if (command) {
@@ -888,6 +884,8 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId, botMaintenance.message);
     return;
   }
+
+
 
   if (waitingForPrompt && promptReply && !command) {
     telegramModes.delete(String(userId));
