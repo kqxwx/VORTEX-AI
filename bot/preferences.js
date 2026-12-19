@@ -1,0 +1,126 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ALLOWED_MODELS = Object.freeze({
+  "gemini-3.5-flash-lite": { label: "Gemini Flash-Lite", temperature: 0.7, provider: "gemini" }
+});
+const DEFAULT_SYSTEM_PROMPT = "You are VORTEX AI, a helpful assistant. Be clear, accurate and concise. Reply in the user's selected language.";
+
+function normaliseTemperature(value, fallback = 0.7) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(0, Math.min(1.5, Math.round(number * 10) / 10));
+}
+
+function normalisePreferences(value = {}) {
+  const model = Object.hasOwn(ALLOWED_MODELS, String(value.model || ""))
+    ? String(value.model)
+    : "gemini-3.5-flash-lite";
+  const language = ["ru", "en", "uk"].includes(String(value.language))
+    ? String(value.language)
+    : "en";
+  const prompt = typeof value.systemPrompt === "string"
+    ? value.systemPrompt.trim().slice(0, 3000)
+    : "";
+  return {
+    language,
+    model,
+    temperature: normaliseTemperature(value.temperature, ALLOWED_MODELS[model].temperature),
+    systemPrompt: prompt || DEFAULT_SYSTEM_PROMPT
+  };
+}
+
+class PreferenceStore {
+  constructor({ dataDir = process.env.DATA_DIR || "/tmp", supabaseUrl = "", supabaseKey = "" } = {}) {
+    this.file = path.join(dataDir, "telegram-user-preferences.json");
+    this.supabaseUrl = String(supabaseUrl || "").replace(/\/$/, "");
+    this.supabaseKey = String(supabaseKey || "");
+    this.supabaseEnabled = Boolean(this.supabaseUrl && this.supabaseKey);
+    this.records = new Map();
+    this.queues = new Map();
+    this.loadLocal();
+  }
+
+  loadLocal() {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(this.file, "utf8"));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+      for (const [id, value] of Object.entries(parsed)) this.records.set(String(id), normalisePreferences(value));
+    } catch (error) {
+      if (error.code !== "ENOENT") console.warn("[bot-preferences] Local preferences could not be loaded.");
+    }
+  }
+
+  get(userId) {
+    return { ...normalisePreferences(this.records.get(String(userId))) };
+  }
+
+  async set(userId, patch) {
+    const key = String(userId);
+    const current = this.get(key);
+    const next = normalisePreferences({ ...current, ...patch });
+    this.records.set(key, next);
+    this.saveLocal();
+    if (this.supabaseEnabled) await this.enqueue(key, () => this.saveRemote(key, next));
+    return { ...next };
+  }
+
+  async reset(userId) {
+    return this.set(userId, {
+      language: "en",
+      model: "gemini-3.5-flash-lite",
+      temperature: 0.7,
+      systemPrompt: DEFAULT_SYSTEM_PROMPT
+    });
+  }
+
+  saveLocal() {
+    try {
+      fs.mkdirSync(path.dirname(this.file), { recursive: true });
+      const tmp = this.file + ".tmp";
+      fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(this.records)), { mode: 0o600 });
+      fs.renameSync(tmp, this.file);
+    } catch {
+      console.warn("[bot-preferences] Local preferences could not be saved.");
+    }
+  }
+
+  enqueue(key, operation) {
+    const previous = this.queues.get(key) || Promise.resolve();
+    const next = previous.catch(() => {}).then(operation);
+    this.queues.set(key, next);
+    return next.finally(() => {
+      if (this.queues.get(key) === next) this.queues.delete(key);
+    });
+  }
+
+  async saveRemote(userId, preferences) {
+    const headers = {
+      apikey: this.supabaseKey,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    };
+    if (!this.supabaseKey.startsWith("sb_secret_")) headers.Authorization = "Bearer " + this.supabaseKey;
+    try {
+      const response = await fetch(this.supabaseUrl + "/rest/v1/telegram_preferences?on_conflict=user_id", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ user_id: userId, preferences, updated_at: new Date().toISOString() }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) throw new Error("storage unavailable");
+    } catch {
+      console.warn("[bot-preferences] Remote preferences unavailable; local copy retained.");
+    }
+  }
+}
+
+module.exports = {
+  PreferenceStore,
+  ALLOWED_MODELS,
+  DEFAULT_SYSTEM_PROMPT,
+  normalisePreferences,
+  normaliseTemperature
+};
