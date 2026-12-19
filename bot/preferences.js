@@ -3,9 +3,34 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const ALLOWED_MODELS = Object.freeze({
-  "gemini-3.5-flash-lite": { label: "Gemini Flash-Lite", temperature: 0.7, provider: "gemini" }
-});
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const compatibleApiKey = String(process.env.AI_COMPATIBLE_API_KEY || "").trim();
+const compatibleBaseUrl = String(process.env.AI_COMPATIBLE_BASE_URL || "").trim();
+const compatibleModel = String(process.env.AI_COMPATIBLE_MODEL || "").trim();
+const compatibleEnabled = Boolean(compatibleApiKey && compatibleBaseUrl && compatibleModel);
+
+const models = {
+  [GEMINI_MODEL]: {
+    label: "Gemini Flash-Lite",
+    temperature: 0.7,
+    provider: "gemini",
+    model: GEMINI_MODEL
+  }
+};
+
+if (compatibleEnabled) {
+  models["compatible:" + compatibleModel] = {
+    label: String(process.env.AI_COMPATIBLE_LABEL || compatibleModel).slice(0, 64),
+    temperature: 0.7,
+    provider: "openai-compatible",
+    model: compatibleModel
+  };
+}
+
+const ALLOWED_MODELS = Object.freeze(models);
+const DEFAULT_MODEL = !process.env.GEMINI_API_KEY && compatibleEnabled
+  ? "compatible:" + compatibleModel
+  : GEMINI_MODEL;
 const DEFAULT_SYSTEM_PROMPT = "You are VORTEX AI, a helpful assistant. Be clear, accurate and concise. Reply in the user's selected language.";
 
 function normaliseTemperature(value, fallback = 0.7) {
@@ -17,7 +42,7 @@ function normaliseTemperature(value, fallback = 0.7) {
 function normalisePreferences(value = {}) {
   const model = Object.hasOwn(ALLOWED_MODELS, String(value.model || ""))
     ? String(value.model)
-    : "gemini-3.5-flash-lite";
+    : DEFAULT_MODEL;
   const language = ["ru", "en", "uk"].includes(String(value.language))
     ? String(value.language)
     : "en";
@@ -73,7 +98,7 @@ class PreferenceStore {
   async reset(userId) {
     return this.set(userId, {
       language: "en",
-      model: "gemini-3.5-flash-lite",
+      model: DEFAULT_MODEL,
       temperature: 0.7,
       systemPrompt: DEFAULT_SYSTEM_PROMPT
     });
@@ -142,6 +167,7 @@ class PreferenceStore {
 module.exports = {
   PreferenceStore,
   ALLOWED_MODELS,
+  DEFAULT_MODEL,
   DEFAULT_SYSTEM_PROMPT,
   normalisePreferences,
   normaliseTemperature
