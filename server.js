@@ -876,6 +876,12 @@ async function telegramHandleUpdate(update) {
 
 
 
+
+
+
+
+
+
   if (telegramPendingPrompts.has(String(userId)) && message.reply_to_message?.text && !command) {
     telegramPendingPrompts.delete(String(userId));
     if (text.length > 3000) {
@@ -886,10 +892,6 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId, botText(saved.language, "promptSaved"), { reply_markup: botPreferenceActionKeyboard(saved.language) });
     return;
   }
-
-
-
-
 
   const photo = Array.isArray(message.photo) && message.photo.length ? message.photo[message.photo.length - 1] : null;
   const document = message.document && /^(image\/(jpeg|png|webp)|application\/pdf|text\/plain)$/.test(String(message.document.mime_type || "")) ? message.document : null;
