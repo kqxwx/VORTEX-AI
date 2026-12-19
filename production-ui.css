@@ -117,3 +117,9 @@ body[data-theme="light"]{--vx-accent:#416b91;--vx-accent-soft:rgba(75,125,170,.1
  .theme-choice small{font-size:9px!important;line-height:1.35}
 }
 @media(prefers-reduced-motion:reduce){.telegram-sidebar-link,.settings-tab,.theme-choice,.suggestions button{transition:none!important}}
+
+.api-key-notice{display:grid;gap:6px;margin:16px 0 4px;padding:13px 14px;border:1px solid var(--vx-border);border-radius:12px;background:var(--vx-accent-soft)}
+.api-key-notice b{font-size:11px;color:var(--text)}
+.api-key-notice span{font-size:10px;line-height:1.6;color:var(--vx-muted)}
+#aiTemperature{height:34px;padding:0 10px;accent-color:var(--vx-accent);cursor:pointer}
+#aiTemperatureValue{float:right;color:var(--vx-accent);font-variant-numeric:tabular-nums}
