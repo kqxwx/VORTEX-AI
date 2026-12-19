@@ -885,6 +885,16 @@ async function telegramHandleUpdate(update) {
     return;
   }
 
+
+
+
+
+
+
+
+
+
+
   if (telegramModes.get(String(userId)) === "system-prompt" && message.reply_to_message?.text && !command) {
     telegramModes.delete(String(userId));
     if (text.length > 3000) {
@@ -895,14 +905,6 @@ async function telegramHandleUpdate(update) {
     await telegramSend(chatId, botText(saved.language, "promptSaved"), { reply_markup: botPreferenceActionKeyboard(saved.language) });
     return;
   }
-
-
-
-
-
-
-
-
 
   // The owner controls stay isolated from normal user commands.
   if (owner && text === "⚙️ Управление ботом") {
