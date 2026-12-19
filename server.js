@@ -637,12 +637,14 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
   const key = String(chatId);
   const userPrefs = botPreferences.get(userId);
   const language = normaliseLanguage(userPrefs.language);
+
   if (telegramRateHits.size > 20000) {
     for (const [id, times] of telegramRateHits) {
       if (!times.length || Date.now() - times[times.length - 1] > 120_000) telegramRateHits.delete(id);
     }
     if (telegramRateHits.size > 30000) telegramRateHits.clear();
   }
+
   const recent = (telegramRateHits.get(key) || []).filter(time => Date.now() - time < 60_000);
   const limit = isAdminUser({ id: userId }) ? 30 : 12;
   if (recent.length >= limit) {
@@ -661,31 +663,17 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
     return;
   }
 
-  const history = mode === "translate" ? [] : (telegramHistories.get(key) || []);
-  const modePrompt = {
-    chat: "General assistant mode. Answer naturally and do not produce code unless requested.",
-    programming: "Programming mode. Help with architecture, code, debugging and explanations.",
-    study: "Learning mode. Explain step by step and help the user understand.",
-    translate: "Translate the whole user message. Do not answer its content. Return only the translation.",
-    writing: "Writing mode. Help draft, edit and improve text."
-  }[mode] || "General assistant mode.";
+  const history = telegramHistories.get(key) || [];
   const messages = [...history.slice(-10), { role: "user", text: userText.slice(0, 12000) }];
   const systemPrompt = [
     BOT_SYSTEM_PROMPT,
     "Reply in the user's selected language: " + language + ".",
-    modePrompt,
     userPrefs.systemPrompt || DEFAULT_SYSTEM_PROMPT,
     "Conversation context is chronological. Answer the newest user message. Be concise when asked."
   ].join("\n\n");
 
   try {
-    const answer = await callGemini(
-      userPrefs.model,
-      messages,
-      image,
-      systemPrompt,
-      userPrefs.temperature
-    );
+    const answer = await callGemini(userPrefs.model, messages, image, systemPrompt, userPrefs.temperature);
     const updated = [...history,
       { role: "user", text: userText.slice(0, 12000) },
       { role: "assistant", text: answer }
