@@ -701,6 +701,12 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
     return;
   }
 
+  const modelConfig = ALLOWED_MODELS[userPrefs.model];
+  if (!modelConfig) {
+    await telegramSend(chatId, botText(language, "aiNotConfigured"));
+    return;
+  }
+
   const history = telegramHistories.get(key) || [];
   const messages = [...history.slice(-10), { role: "user", text: userText.slice(0, 12000) }];
   const systemPrompt = [
@@ -711,7 +717,27 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
   ].join("\n\n");
 
   try {
-    const answer = await callGemini(userPrefs.model, messages, image, systemPrompt, userPrefs.temperature);
+    let answer;
+    if (modelConfig.provider === "gemini") {
+      if (!process.env.GEMINI_API_KEY) {
+        const error = new Error("Gemini API key is not configured");
+        error.status = 503;
+        throw error;
+      }
+      answer = await callGemini(modelConfig.model, messages, image, systemPrompt, userPrefs.temperature);
+    } else if (modelConfig.provider === "openai-compatible") {
+      if (image) {
+        const error = new Error("This provider does not accept Telegram media");
+        error.status = 415;
+        throw error;
+      }
+      answer = await callOpenAICompatible(modelConfig.model, messages, systemPrompt, userPrefs.temperature);
+    } else {
+      const error = new Error("Unknown AI provider");
+      error.status = 503;
+      throw error;
+    }
+
     const updated = [...history,
       { role: "user", text: userText.slice(0, 12000) },
       { role: "assistant", text: answer }
@@ -724,10 +750,14 @@ async function telegramAnswer(chatId, userText, mode = "chat", image = null, use
     const status = Number(error?.status || 0);
     const safeMessage = timedOut
       ? botText(language, "aiTimeout")
-      : status === 429 || status >= 500 || !status
-        ? botText(language, "aiUnavailable")
-        : botText(language, "aiUnavailable");
-    console.warn("[telegram-ai] Provider request failed", { status, timeout: timedOut });
+      : status === 401 || status === 403 || status === 503
+        ? botText(language, "aiNotConfigured")
+        : status === 429
+          ? botText(language, "aiBusy")
+          : status === 415
+            ? botText(language, "modelMediaUnsupported")
+            : botText(language, "aiUnavailable");
+    console.warn("[telegram-ai] Provider request failed", { provider: modelConfig.provider, status, timeout: timedOut });
     await telegramSend(chatId, safeMessage);
   }
 }
