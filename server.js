@@ -723,7 +723,7 @@ async function telegramHandleCallback(update) {
       await telegramCall("answerCallbackQuery", { callback_query_id: query.id });
       await telegramCall("editMessageText", {
         chat_id: chatId, message_id: query.message.message_id,
-        text: botText(language, "chooseModel") + "\n\nTemperature: " + current.temperature,
+        text: botText(language, "temperature", { value: current.temperature.toFixed(1) }),
         reply_markup: botInlineKeyboard([buttons])
       });
       return;
