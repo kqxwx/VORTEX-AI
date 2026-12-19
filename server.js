@@ -875,8 +875,12 @@ const TELEGRAM_WEBHOOK_SECRET = TELEGRAM_TOKEN
 const processedTelegramWebhookUpdates = new Set();
 
 async function configureTelegramMenuButton(){
-  const domain=String(process.env.RAILWAY_PUBLIC_DOMAIN||"vortex-ai-production-202dd523.up.railway.app").replace(/^https?:\/\//,"").replace(/\/$/,"");
-  const url="https://"+domain+"/";
+  const configuredUrl=String(process.env.TELEGRAM_MINI_APP_URL||"").trim();
+  if (!/^https:\/\/[^ ]+$/i.test(configuredUrl)) {
+    await telegramCall("setChatMenuButton",{menu_button:{type:"default"}});
+    return {url:null};
+  }
+  const url=configuredUrl;
   await telegramCall("setChatMenuButton",{menu_button:{type:"web_app",text:"Открыть",web_app:{url}}});
   return {url};
 }
